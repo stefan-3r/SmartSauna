@@ -1,0 +1,6 @@
+{
+  "name": "sauna_mqtt",
+  "version": "0.1.0",
+  "description": "MQTT-Vertrag: Topics, Befehls-Parser, Zustands-Publisher (rein, ohne Netzwerk/Arduino)",
+  "build": { "flags": "-std=gnu++17" }
+}

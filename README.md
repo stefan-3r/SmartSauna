@@ -1,0 +1,57 @@
+# SmartSauna
+
+🇩🇪 [Deutsche Version](README.de.md)
+
+![SmartSauna: the finished device on the sauna wall](docs/img/gehaeuse-render.png)
+*The finished device (3D render of the printed case with the display UI).*
+
+An ESP32 replacement for the hand control ("Griffin") of Harvia Combi sauna heaters. It might also work on non-Combi heaters (without steam generator) that use the same control, but this is untested. It talks to the heater's power unit over the 4-wire RS-485 bus, shows everything on a 3.5" touch display and offers a web UI and MQTT for smart-home systems. Local only, no cloud. The bus protocol was reverse-engineered; it is documented here.
+
+**A drop-in replacement for the Griffin:** the SmartSauna hand control hangs exactly where the Griffin hangs (same wall-mounting dimensions and cable pass-through) and plugs into the power unit with the same RJ10 connector. Unlike the Griffin it offers smart-home integration to observe and control the heater. The only addition is a 5 V supply at the hand control.
+
+> **Not affiliated with Harvia.** "Harvia" and "Griffin" are trademarks of their owners and are used only to say what this project is compatible with. This is a hobby project, shared as-is.
+
+**Status:** runs daily on the author's sauna (one Harvia Combi with Griffin control). Everything else is untested. Optional parts (reed door contact) are untested. Implemented with the help of Claude Code, see [How it was made](#how-it-was-made).
+
+> ⚠️ **Safety.** The power unit switches 400 V and contains the over-temperature protection. You work only on the low-voltage bus connector of the hand control, never inside the power unit. This project is **not** a safety device. Read [SAFETY.md](SAFETY.md) before building. Controlling the heater (write mode) is **off by default** and must be enabled consciously, see [firmware/write_mode.ini](firmware/write_mode.ini).
+
+## Pictures
+![Display UI](docs/img/ui-display.png)
+*Display UI (rendered from the real firmware code).*
+
+![Display UI without steam generator](docs/img/ui-display-ohne-verdampfer.png)
+*Variant for heaters without steam generator (`-DHAS_STEAMER=0`).*
+
+<img src="docs/img/platine-v0.5.1-vorne.png" width="420"> <img src="docs/img/platine-v0.5.1-hinten.png" width="420">
+
+*PCB v0.5.1, 80 × 95 mm, through-hole only: component side and solder side (KiCad render).*
+
+<img src="docs/img/gehaeuse-front-vorne.png" width="280"> <img src="docs/img/gehaeuse-front-hinten.png" width="280"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="280">
+
+*The two printed parts: front (from the front and from behind) and body (rear side).*
+
+## What you need
+- A Harvia Combi heater with Griffin control (4-wire modular-plug bus) and the means to unplug the original hand control
+- The PCB in [hardware/schaltplan/pcb](hardware/schaltplan/pcb) (KiCad), ~25 through-hole parts, D1 mini32, Waveshare 3.5" RPi LCD (F), 5 V DIN-rail supply (HDR-15-5)
+- 3D-printed case ([hardware/gehaeuse](hardware/gehaeuse))
+
+Step-by-step (German): **[docs/de/bauanleitung.md](docs/de/bauanleitung.md)**. More (German): [overview](docs/de/uebersicht.md), [bus protocol](docs/de/protokoll.md), [MQTT](docs/de/mqtt.md), [architecture](docs/de/architektur.md), [PCB](docs/de/platine.md), [case](docs/de/gehaeuse.md), [UI](docs/de/ui.md), [safety details](docs/de/sicherheit.md).
+
+## Quick start (firmware)
+```
+cp firmware/include/secrets.example.h firmware/include/secrets.h     # enter Wi-Fi, OTA password, optional MQTT
+python3 -I firmware/scripts/fw.py test                               # host tests
+python3 -I firmware/scripts/fw.py build --env d1mini32_display       # build
+python3 -I firmware/scripts/fw.py usb --env d1mini32_display         # first flash via USB, later OTA
+```
+Options (build flags in `[sauna_options]` of [firmware/platformio.ini](firmware/platformio.ini), see [firmware/include/config.h](firmware/include/config.h)): reed door contact (untested), NTP server, Wi-Fi/MQTT in `secrets.h`. Heaters without steam generator: `-DHAS_STEAMER=0` (single "Start" program, no humidity; tested in the host test suite and simulator, not on a real heater). No ready-made binaries are provided (Wi-Fi and OTA passwords are compiled in); you build it yourself with PlatformIO.
+
+## Contributing, support, spare PCBs
+Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). This is a spare-time project: **no support, no response time**. Issues may stay unanswered.
+Two spare bare PCBs (v0.5) are available at cost, shipped privately: ask in the [Discussions](https://github.com/stefan-3r/SmartSauna/discussions) (category *PCBs*); we exchange details there. (Removed from here once gone.)
+
+## How it was made
+This project was implemented with the help of [Claude Code](https://claude.com/claude-code) (an AI coding assistant by Anthropic): firmware, tools, documentation and the PCB generator were written together with it. The author directs the work, reviews the results and tests them on the real heater.
+
+## License
+Code: [PolyForm Noncommercial 1.0.0](LICENSE). Hardware, documentation, 3D models: [CC BY-NC-SA 4.0](LICENSE-HARDWARE-DOCS). Non-commercial use only; please credit "Stefan3R / SmartSauna". Note: these licenses forbid commercial use, so this is source-available, not "Open Source" in the sense of the Open Source Definition. Third-party components: [NOTICE](NOTICE).

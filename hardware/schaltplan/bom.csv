@@ -1,0 +1,42 @@
+Ref;Wert;Footprint;Quelle/Status
+F1;Polytronics RLD60P135XF (Reichelt RLD60P135XF), Ihold 1,35 A / Itrip 2,7 A / 60 V, radial RM 5,1, LIEGEND montiert;Sauna:PTC_RLD60P135XF_liegend (im PCB-Generator, nach Datenblatt);"Datenblatt rld60p-xf_polytronics.pdf S. 7 (Fig. 1): A 14,5 x B 19,6 mm Körper, Dicke E max 3,1 mm, Draht 0,81 mm (Bohrung 1,1), RM 5,1+-0,7, Beine min 7,6 mm; Ihold bei 40 C 1,09 A, bei 60 C 0,85 A; liegend: Beine 3 mm hinter dem Körper um 90 Grad abwinkeln, Körper liegt flach (14,5 x 19,6 mm Fläche, ca. 4 mm hoch)"
+D1;P6KE6.8A (TVS 5-V-Eingang, DO-15, Standoff 5,8 V);Diode_THT:D_DO-15_P10.16mm_Horizontal;"Littelfuse-Datenblatt gelesen: Klemmung 10,5 V bei 58,1 A; bei Verpolung leitet sie in Durchlassrichtung und loest F1 aus; Reichelt P6KE 6,8A"
+D2;"1N5819 (Verpolschutz in Reihe hinter J3, DO-41; Bruecke statt Diode moeglich)";Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal;"Reihen-Schottky 1N5819 (40 V, 1 A, UF ca. 0,3-0,45 V, Reichelt 1N 5819); Fallback: Draht durch beide Loecher statt Diode (dann HDR-15-5 am Board auf 5,1-5,2 V, kein Verpolschutz)"
+C1;470 uF/16 V (5-V-Eingang, WLAN-Spitzen);Capacitor_THT:CP_Radial_D8.0mm_P3.50mm;"gemessen (Haiku 470 uF/16 V): Becher D8,3 x 12,6, Bein 0,45, RM 3,5; der 1000-uF-Elko (D10,2 x 17,35, RM 5) wird nicht verbaut"
+C4;100 nF;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm;-
+J3;5-V-Eingang, Schraubklemme 2-polig RM 5,0 (gemessen), Pin 1 = +5 V, Pin 2 = GND;Sauna:Schraubklemme_2p_RM5.0 (im PCB-Generator, am Teil gemessen );"Schraubklemme statt JST (Hutschienennetzteil HDR-15-5, Kabel 2 x 0,75 mm2); Teil gemessen Beine 0,9, Rastermaß 4,9 (Teil RM 5,0), Körper 10,0 x 7,6 x 10,1 mm, Bohrung 1,3, Drahteinführung zur Platinenkante"
+JP1;Jumper 5V-Trennung (ESP);Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical;Layout: gesteckt blockiert er den Micro-USB des D1 mini 
+TP2;TP 5 V;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm;-
+TP3;TP GND;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm;-
+J1;RJ10/4P4C seitlich, Encitech RJJU-44-143-E7V-011 (Conrad 1897252);Sauna:RJ10_Encitech_RJJU-44-143-E7V-011 (im PCB-Generator, nach Zeichnung);"; Belegung GND,B,A,+12V nach "
+D3;P6KE8.2CA (TVS bidirektional, A gegen GND);Diode_THT:D_DO-15_P10.16mm_Horizontal;"Littelfuse-Datenblatt gelesen: Klemmung 11,3 V bei 50,4 A, unter 15 V Abs-Max SN75176B; Reichelt P6KE 8,2CA"
+D4;P6KE8.2CA (TVS bidirektional, B gegen GND);Diode_THT:D_DO-15_P10.16mm_Horizontal;wie D3
+R3;22;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal;hardware.md SN75176BP (Entwurf)
+R4;22;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal;hardware.md SN75176BP (Entwurf)
+U1;SN75176BP DIP-8;Package_DIP:DIP-8_W7.62mm;TI SLLS101I (gelesen)
+R1;100k (DE Pull-down);Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal;hardware.md SN75176BP
+C5;100 nF;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm;hardware.md SN75176BP
+C6;10 uF/16 V (Bestand 25 V, D4,2 x 8,2);Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;"hardware.md SN75176BP; Bestandsteil 10 uF/25 V gemessen D4,2 x 8,2, Bein 0,4, RM 1,4 (Footprint RM 2,0, Beine spreizen)"
+U2;74HC4049 (DIP-16, INVERTIERENDER Pegelwandler RO, VCC 3V3);Package_DIP:DIP-16_W7.62mm;"Reichelt 74HC 4049 (ST M74HC4049/TI CD74HC4049E); Pinout wie HC4050 (TI SCHS205I, ST-Datenblatt). Ausgang invertiert: UART-RX im ESP32 invertieren; Gatter 2 = 5-V-tauglicher Reserveeingang IN1 (J5.6) -> IO34"
+R2;10k (Pull-up Wandlereingang);Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal;Entwurf, RO beim Senden hochohmig
+C7;100 nF (U2);Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm;-
+R7;2k (DNP, Fallback-Teiler Rb);Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal;Fallback ohne U2: Ra 1k in U2-Loecher 3/2, Rb hier, R2 weglassen
+R8;10k (Pull-up IN1);Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal;offener Eingang IN1 schwebt nicht, Reedkontakt gegen GND geht direkt
+U3;D1 mini32 (eingeloetet);Sauna:D1mini32 (im PCB-Generator, vermessen);Foto/Messung: 31,4 x 39,2 mm, Reihen innen 22,86 / aussen 27,94 mm
+J2;Displayanschluss Stiftleiste 1x13 (2,54 mm), Reihenfolge wie am Display-Modul (Pin 1 = TP_RST, Pin 13 = VCC);Connector_PinHeader_2.54mm:PinHeader_1x13_P2.54mm_Vertical;"13 Loecher im 2,54-mm-Raster; Reihenfolge umgekehrt, Netze bleiben an ihrer Lage"
+J4;"Display-Pogo-Pads (12 Kontaktflaechen auf der Loetseite, parallel zu J2; nur eine der beiden Verbindungen benutzen)";Sauna:Display_Pogo_12 (im PCB-Generator, PLATZHALTER);"; Padlage = Pi-40-Pin-Header-Raster (HAT+-Spezifikation S. 14, deckt sich mit Waveshare-STEP PIN-01); Pin-Nummern wie J2, MISO (3) hat kein Pad"
+J5;Reserve-Stiftleiste 1x8 (nur Loecher): GND, 3V3, 5V, IO4, IO13, IN1 (5-V-Eingang ueber U2), IO39 (analog), GND;Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical;IO39 direkt, 0-3,3 V ohne Schutz
+C8;220 uF/10 V (am D1 mini);Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;gemessen 220 uF/10 V D5,2 x 11,6, Bein 0,5, RM 1,8 (Footprint RM 2,0, Beine leicht spreizen)
+TP4;TP Bus A;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm;-
+TP5;TP Bus B;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm;-
+TP6;TP 3V3;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm;-
+TP7;TP DE/RE;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm;-
+H1;M4;MountingHole:MountingHole_4.3mm_M4;-
+H2;M4;MountingHole:MountingHole_4.3mm_M4;-
+H3;M4;MountingHole:MountingHole_4.3mm_M4;-
+H4;M4;MountingHole:MountingHole_4.3mm_M4;-
+H5;Fingerloch 8 mm;Sauna:Fingerloch_8mm (im PCB-Generator, nur Loch);Zugang zur Haltenase des RJ10-Steckers (nur Loch, kein Schraubenloch)
+HD1;M2.5 Display;MountingHole:MountingHole_2.7mm_M2.5;Datenblatt-Skizze Waveshare 30896, 
+HD2;M2.5 Display;MountingHole:MountingHole_2.7mm_M2.5;Datenblatt-Skizze Waveshare 30896, 
+HD3;M2.5 Display;MountingHole:MountingHole_2.7mm_M2.5;Datenblatt-Skizze Waveshare 30896, 
+HD4;M2.5 Display;MountingHole:MountingHole_2.7mm_M2.5;Datenblatt-Skizze Waveshare 30896, 

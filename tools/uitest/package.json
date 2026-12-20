@@ -1,0 +1,8 @@
+{
+  "name": "sauna-uitest",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser-Tests der ESP32-Web-UI (Mock). Version muss zum Playwright-Browser-Image passen (sichtpruefung: 1.64.0).",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.64.0" }
+}

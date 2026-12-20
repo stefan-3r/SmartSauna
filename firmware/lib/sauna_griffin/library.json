@@ -1,0 +1,6 @@
+{
+  "name": "sauna_griffin",
+  "version": "0.1.0",
+  "description": "GriffinPlant: IPlant auf Basis der dekodierten Busdaten (Status aus Busdaten; Schreibweg: Sitzung, Planer, Treiber, nur über TxGate)",
+  "build": { "flags": "-std=gnu++17" }
+}

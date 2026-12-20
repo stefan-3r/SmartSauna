@@ -1,0 +1,1 @@
+{ "name": "sauna_lvgl", "version": "0.1.0", "description": "LVGL-Views der Sauna-UI (rendern nur das UiModel, keine Hardware)", "frameworks": "*", "platforms": "*" }

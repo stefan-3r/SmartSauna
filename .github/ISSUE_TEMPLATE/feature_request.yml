@@ -1,0 +1,10 @@
+name: Idee / Wunsch
+description: Vorschlag für eine Funktion (Umsetzung nicht zugesagt)
+body:
+  - type: textarea
+    id: idee
+    attributes: { label: Was soll möglich sein, und wozu? }
+    validations: { required: true }
+  - type: dropdown
+    id: pr
+    attributes: { label: Würdest du es selbst als Pull Request umsetzen?, options: ["ja", "nein", "vielleicht"] }

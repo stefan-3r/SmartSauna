@@ -1,0 +1,4 @@
+*.csv whitespace=cr-at-eol
+*.step binary
+*.stl binary
+*.pdf binary

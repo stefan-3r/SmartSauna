@@ -1,0 +1,6 @@
+{
+  "name": "sauna_proto",
+  "version": "0.1.0",
+  "description": "Griffin-Busprotokoll: Telegramm-Codec, CRC, Wertedekodierung (rein, ohne Arduino/FreeRTOS)",
+  "build": { "flags": "-std=gnu++17" }
+}

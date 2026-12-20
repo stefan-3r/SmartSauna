@@ -1,0 +1,203 @@
+name;wert_mm;status;quelle
+pcb_w;80;G;layout.json
+pcb_h;95;G;layout.json
+pcb_t;1.51;G;sauna.step (KiCad); Fertiger bestaetigt bei Bestellung
+post_x1;4;G;bestueckung.md H1-H4
+post_x2;76;G;bestueckung.md H1-H4
+post_y1;4;G;bestueckung.md H1-H4
+post_y2;91;G;bestueckung.md H1-H4
+post_hole_d;3.2;G;M3, bestueckung.md
+disp_w;61;G;hardware.md
+disp_h;92.44;G;hardware.md
+disp_glas_w;49.36;G;aktive Flaeche, Rand fehlt
+disp_glas_h;73.84;G;aktive Flaeche, Rand fehlt
+disp_t;14.62;G;STEP Waveshare: Glasfront bis Standoff-Ende 14,62 mm (LCD-Paket 8,1 mm); alter Wert 7 war falsch
+disp_t_stecker;15.1;G;STEP Waveshare: Glasfront bis tiefstes Teil der Modulplatine
+disp_x0;9.5;H;aus Standoff-Loechern abgeleitet
+disp_y0;0.16;H;aus Standoff-Loechern abgeleitet
+standoff_h;8;G;bestueckung.md HD1-HD4
+standoff_x1;15.5;G;HD1-HD4
+standoff_x2;64.5;G;HD1-HD4
+standoff_y1;31.12;G;HD1-HD4
+standoff_y2;89.12;G;HD1-HD4
+standoff_screw_d;2.7;G;M2.5
+pogo_x0;12.2;G;platine.md Display-Anschluss
+pogo_x1;18.8;G;dto
+pogo_y0;54.2;G;dto
+pogo_y1;83.7;G;dto
+rj10_x;23.5;G;bestueckung.md J1
+rj10_y;67.5;G;bestueckung.md J1
+rj10_overhang;10.65;G;Ueberstand Vorderkante
+rj10_h;15.8;G;Messung (Datenblatt 16,0)
+rj10_d;20.5;G;Messung (Datenblatt 20,6): Tiefe des Koerpers
+rj10_w;11;G;Messung (Datenblatt 11,2): Breite des Koerpers
+rj10_collar_w;13.6;G;Messung (Datenblatt 13,7): Breite am Kragen
+rj10_post_d;3;G;Messung: Pfosten, Loch 3,2
+rj10_post_dx;7.65;G;Messung (Datenblatt 7,62): Pfosten Mitte-Mitte
+finger_x;25.4;G;bestueckung.md H5
+finger_y;89.2;G;H5
+finger_d;8;G;H5
+j3_x;11;G;bestueckung.md J3 (Pin 1)
+j3_y;11;G;bestueckung.md J3 (Pin 1)
+j3_w;10;G;Messung, Koerper breit (entlang der Pinreihe)
+j3_d;7.6;G;Messung, Koerper tief; Lage der Pinreihe im Koerper offen
+j3_h;10.1;G;Messung, hoch ohne Beinchen
+j3_pitch;5;G;Messung (Beinabstand aussen-aussen 5,8, Bein 0,9)
+c1_d;8.3;G;Messung: Haiku 470 uF/16 V, Becher; Footprint CP_Radial_D8.0mm_P3.50mm
+c1_h;12.6;G;Messung: Becherhoehe ohne Beine
+c6_d;4.2;G;Messung: 10 uF/25 V (Bestand), Becher
+c6_h;8.2;G;Messung
+c8_d;5.2;G;Messung: 220 uF/10 V, Becher
+c8_h;11.6;G;Messung
+f1_h;3.1;G;bestueckung.md F1 (Datenblatt max; gemessen RLD60P135XF: Scheibe D13,2 x 2,5 dick, Beine 0,8, Rastermass 5,2)
+u3_x0;38.8;G;layout.json bodies
+u3_x1;78;G;layout.json bodies
+u3_y0;53;G;layout.json bodies
+u3_y1;84.4;G;layout.json bodies
+u3_h;8;T;Typwert: ESP-Quader ueber der Auflage (Platine bzw. Sockel u3_sock_h)
+u3_sock_h;5.5;H;Hoehe einer Buchsenleiste (Rundloch, 1x40) unter dem ESP; 0 bei eingeloetetem ESP (so gebaut: mit Buchsenleiste fehlten 2 mm am Schraubenauge). Hoehe nur grob ablesbar (Koerper ca. 3,3-5,3 mm, Fahnen ca. 3 mm); Typ-Rundloch kann bis 8,5 mm hoch sein und kollidiert (kollision_esp.py)
+u3_sock_tail;3;H;Fahnen der Buchsenleiste ca. 3 mm lang, davon pcb_t in der Platine
+u3_usb;1.5;G;USB-Ueberstand rechts
+ant_x0;32.5;H;layout.json keepout, Lesart x0y0x1y1
+ant_x1;45.2;H;dto
+ant_y0;52.5;H;dto
+ant_y1;84.9;H;dto
+wall_side;2.4;G;G8
+wall_front;2;G;G8
+wall_back;2;G;G8
+clr;0.2;T;Spiel je Passflaeche, Passprobe
+nut_w;5.5;T;DIN 562 M3
+nut_t;1.8;T;DIN 562 M3
+nut_slot_w;5.7;T;G9
+nut_slot_t;2.0;T;G9
+mag_d;8;T;G6
+mag_h;3;T;G6
+mag_pocket_d;8.2;T;G6
+mag_pocket_h;3.2;T;G6
+mag_x1;8.6;H;Magnetmitte links; Zunge hinter dem Aussenradius
+mag_x2;71.4;H;= pcb_w - mag_x1
+corner_r;6;G;G13
+chamfer_front;1;G;G15
+chamfer_rear;4;H;G15
+bezel_w;2;H;G14
+fuge_z;20.13;H;= disp_t + wall_front + pcb_t + fuge_hinter_pcb (Fusion: Ausdruck)
+cable_slack;150;G;G11
+dowel_dx;22.5;G;Messliste A3
+dowel_dy;68;G;Messliste A3
+dowel_flange_d;9;H;Foto
+dowel_protrusion;1;G;Messliste A6
+cabin_wall_t;12.5;H;Standard-Rigips
+screw_d;4;G;
+screw_l;25;G;Senkkopf
+screw_head_d;8;H;Typwert
+screw_head_h;2.3;H;Typwert 90 Grad
+cable_5v_w;8;?;OFFEN: Platzhalter
+cable_5v_h;2;?;OFFEN: Platzhalter
+wallhole_w;15;G;Messliste A1
+wallhole_h;22;G;Messliste A1
+wallhole_x;13.5;H;aus Messliste A3a: 21 - wallhole_w/2
+wallhole_y;14.5;H;aus Messliste A3a: 3,5 + wallhole_h/2
+cable_hole_w;15;H;Kabeldurchlass = wallhole_w (Fusion: Ausdruck)
+cable_hole_h;22.5;H;Kabeldurchlass = wallhole_h + 0,5 (Fusion: Ausdruck)
+rj10_plug_w;8;G;
+rj10_plug_h;12;G;
+cable_bus_d;4.3;H;Foto
+m25_d;2.5;T;M2.5 Schraube, Standoff-Befestigung
+m25_head_d;5.0;T;Zylinderkopf, am Teil messen
+m25_head_h;2.0;T;Kopfhoehe
+m25_l;6.0;T;Laenge unter Kopf, greift ca. 4,5 mm in den Standoff
+j2_h;2.5;T;Stiftleiste J2 gewinkelt, Hoehe unter der Platine
+pcb_air;2.1;H;Luft Platine-Gehaeuseinnenwand
+body_w;89;H;= pcb_w + 2*wall_side + 2*pcb_air
+body_h;113.7;H;= pcb_h + 2 wall_side + 2 pcb_air + ext_down
+wall_z;20.31;H;= pcb_t + rj10_h + 1 + wall_back (Fusion: Ausdruck); Wandoberflaeche, Annahme Luft 1 mm ueber RJ10
+front_z;-16.62;H;= -disp_t - wall_front (Fusion: Ausdruck); Frontaussenflaeche 2 mm vor dem Glas
+fuge_abs;3.51;H;Fuge absolut z
+wall_off_x;0;H;OFFEN: Lage Gehaeuse zur Wand, Verschiebung der Duebelmitte gegen Platinenmitte (x)
+wall_off_y;0;H;OFFEN: dto (y)
+screw_seat_z;15.31;H;= wall_z - wall_back - eye_h (Fusion: Ausdruck); Kopfoberseite Wandschraube = Vorderflaeche Schraubenauge
+dowel_d;6;H;Duebelschaft, Typwert
+dowel_l;12.5;H;Duebellaenge = Plattendicke, Typwert
+dowel_x1;51.25;H;= pcb_w/2 + wall_off_x + dowel_dx/2
+dowel_y1;81.5;H;= pcb_h/2 + wall_off_y + dowel_dy/2
+dowel_x2;28.75;H;= pcb_w/2 + wall_off_x - dowel_dx/2
+dowel_y2;13.5;H;= pcb_h/2 + wall_off_y - dowel_dy/2
+wallhole_cx;37.75;H;= dowel_x1 - wallhole_x
+wallhole_cy;67;H;= dowel_y1 - wallhole_y
+eye_h;3;H;Schraubenauge: Verdickung innen an der Rueckwand
+eye_d;14;H;Schraubenauge: Durchmesser
+screw_clr;0.3;T;Spiel Schraube/Bohrung (Durchmesser)
+pocket_extra;0.2;T;Zugabe Tiefe Duebelkragen-Tasche
+win_cx;40;H;= pcb_w / 2; Fenstermitte x
+win_cy;47.4;H;Mitte der Aktivflaeche im STEP-Touchglas (py 10,48..84,32); am Display pruefen
+post_d;7;H;Pfostendurchmesser in der Front (ausserhalb des Glases)
+nut_off;1;H;Vierkantmutter-Oberkante unter Pfostenende (Platinenunterseite)
+nut_slide;8;H;Laenge des Mutternschlitzes ab Pfostenmitte nach innen
+m3_d;3;T;M3
+m3_head_d;5.5;T;M3 Zylinderkopf, am Teil messen
+m3_head_h;1.7;T;M3 Kopfhoehe
+m3_l;6;T;M3x6: Kopfunterseite auf Platine bis Spitze, durchstoesst die Mutter
+fuge_hinter_pcb;2;H;Fuge liegt so weit hinter der Platinenoberseite (Option 2)
+mag_skin;1.2;H;Restwand ueber/unter Magnettasche
+vent_n;7;G;Anzahl Lueftungsschlitze (G17)
+vent_w;1.6;G;Schlitzbreite
+vent_l;6;G;Schlitzlaenge
+vent_pitch;3.2;H;Schlitzabstand
+vent_z;-6;H;Schlitzmitte z in der Front
+ext_down;9.7;H;= 0,3 + mag_skin + mag_pocket_d (Magnetbloecke unter der Platine)
+body_cy;52.35;H;= pcb_h/2 + ext_down/2
+fuge_nut_t;1.2;H;Nutbreite in der inneren Wandhaelfte des Korpus
+fuge_feder_t;1.0;H;Federdicke an der Front
+fuge_feder_l;1.5;H;Federlaenge ueber die Fuge (G18)
+fuge_clr;0.2;T;Spiel in der Nuttiefe
+shadow_w;0.5;H;Schattenfuge Breite in z
+shadow_d;0.5;H;Schattenfuge Tiefe radial
+wall_w;460;H;Referenzwand Breite (x), mittig zum Gehaeuse
+wall_h;360;H;Referenzwand Hoehe (y), mittig zum Gehaeuse
+mag_recess;0.2;T;Magnet liegt 0,2 mm hinter der Fugenebene (Tasche - Magnet), Spalt zwischen den Magneten 0,4
+blk_t;4.4;H;Tiefe (z) der Magnetbloecke = Tasche + Restwand
+blk_w;10.6;H;Breite (x) der Magnetbloecke
+pin_d;3;H;Zapfen oben an der Front (Variante B)
+pin_len;8;H;Zapfenlaenge x
+pin_depth;1.5;H;Zapfenachse unter der Aussenkante oben = Fase oben (45 Grad)
+pin_clr;0.25;T;Spiel Zapfen/Lager
+pin_x1;20;H;Zapfenmitte links
+pin_x2;60;H;= pcb_w - pin_x1
+lug_skin;1;H;Restwand unter/hinter dem Lager
+lug_w;10.5;H;= pin_len + 2 (pin_clr + lug_skin)
+lug_dz;2.75;H;= pin_d/2 + pin_clr + lug_skin
+y_top;-4.5;H;PCB-y Oberkante Gehaeuse
+y_in_bot;106.8;H;PCB-y Innenseite Bodenwand
+y_mag;102.7;H;PCB-y Magnetmitten
+y_blk_top;97.4;H;PCB-y Oberkante Magnetblock
+dreh_y;-3;H;Drehachse PCB-y = y_top + pin_depth
+dreh_z;3.51;H;Drehachse z = Fugenebene
+dreh_max;45;H;Oeffnungswinkel in Grad
+c_ang;1;H;C: Konus je Seite in Grad
+c_clr;0.2;T;C: Spiel Lasche/Tasche
+c_cheek;1.2;H;C: Wangen Fuehrungstasche
+c_lug_in;4.1;H;C: Lasche ab Innenwand = mag_h + 1,1
+c_lug_w;14;H;C: = mag_d + 6
+c_mag_z;8.61;H;C: z der Magnetmitten
+c_tip_z;13.71;H;C: z der Laschenspitze
+c_ext;2.3;H;C: Verlaengerung oben und unten
+body_hc;108.6;H;C: Aussenhoehe
+c_shadow_w;0.4;T;C: Breite Schattenfuge
+c_post;10;H;C: Pfostenbreite
+c_post_r;2;H;C: Rundung Pfostenfuss
+c_mag_x1;16.75;H;C: x linke Laschen
+c_mag_x2;63.25;H;C: x rechte Laschen
+c_scr_d;4;G;C: Schraube M4
+c_scr_l;6;G;C: DIN 912 M4x6
+c_scr_head_d;7;G;C: Kopfdurchmesser
+c_scr_head_h;4;G;C: Kopfhoehe
+c_hole_d;4.4;T;C: Durchgang Pfosten
+c_nut_w;7;G;C: DIN 562 M4 Seite
+c_nut_t;2.2;G;C: DIN 562 M4 Dicke
+c_nut_top;1.5;H;C: Material ueber Mutterschlitz
+c_post_back;6;H;C: Pfosten hinter der Schraube
+c_nut_stop;1;H;Variante C: Mutterschlitz hinter der Schraubenmitte 1 mm tiefer (Filamentfaeden)
+c_hole_l;10;H;Variante C: Schraubenloch im Pfosten 10 mm tief (vorher 7), ca. 4,5 mm Rest zur Front (Druckmuster nicht durchscheinen lassen)
+c_pin_d;2.2;G;Variante C: Ausstossloch hinter jeder Magnettasche
+disp_press;0.1;H;Variante C: Glas 0,1 mm in der Front (Anpressung); c_front_z = front_z + disp_press, c_fuge_z = fuge_abs - c_front_z
+c_vent_z;10.81;H;C: Mitte der Lueftungsschlitze (z), auf dem ebenen Boden zwischen Nut und Wandfuss

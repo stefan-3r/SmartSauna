@@ -1,0 +1,23 @@
+name: Fehler / Bug
+description: Etwas funktioniert nicht wie erwartet (kein Support, Antwort nicht garantiert)
+body:
+  - type: markdown
+    attributes:
+      value: "Hinweis: Freizeitprojekt, **kein Support**. Issues dürfen lange liegen. Sicherheitsprobleme bitte privat melden (Security-Reiter, siehe SAFETY.md)."
+  - type: input
+    id: firmware
+    attributes: { label: Firmware-Version und Env, placeholder: "z. B. ffe83a0, d1mini32_display" }
+    validations: { required: true }
+  - type: input
+    id: ofen
+    attributes: { label: Ofen und Bedienteil, placeholder: "z. B. Harvia Combi mit Griffin" }
+  - type: dropdown
+    id: schreibmodus
+    attributes: { label: Schreibmodus, options: ["aus (nur Anzeige)", "an"] }
+  - type: textarea
+    id: was
+    attributes: { label: Was passiert, und was erwartest du? }
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes: { label: Logauszug (ohne Passwörter), render: text }

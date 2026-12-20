@@ -1,0 +1,6 @@
+{
+  "name": "sauna_core",
+  "version": "0.1.0",
+  "description": "Saunasteuerung: Zustandsautomat, Startpruefung, ViewModel, Ports (rein, ohne Arduino/FreeRTOS/LVGL)",
+  "build": { "flags": "-std=gnu++17" }
+}

@@ -1,0 +1,105 @@
+# UI: Bedienung, Zustände, Gestaltung
+
+Gemeinsames Konzept für das Display (LVGL, `firmware/lib/sauna_lvgl`) und die Web-Seite (`firmware/platform/esp32/webui_sauna.h`, Route `/`). Logik und Zustände liegen in `firmware/lib/sauna_ui` und sind ohne Display testbar. Bilder: `docs/img/ui-display.png`.
+
+## 1. Rahmen
+- Display 3,5" IPS, 320 × 480, kapazitiver Touch, **Hochformat**. Das Gerät hängt außerhalb der Kabine im Trockenen.
+- Alle Aktionen der Oberfläche sind auch per MQTT auslösbar; Zustände, Ist-Werte und Fehler werden veröffentlicht (`docs/de/mqtt.md`).
+- Zwei Bauformen: mit Verdampfer (Programme **Heiß** und **Feucht**) und ohne (`-DHAS_STEAMER=0`: ein Programm **Start**, keine Feuchte, siehe Abschnitt 9).
+
+## 2. Nutzung im Alltag
+- Zwei feste Programme: **Heiß** (nur Ofen) und **Feucht** (Ofen plus Verdampfer), jedes mit gespeicherten Werten. Typische Laufzeit 3 h; meist wird vorher von Hand ausgeschaltet.
+- Seltener: freie Werte für einen Lauf („Frei starten“) oder gespeicherte Programmwerte ändern.
+- **Lüften:** Beim Ausschalten startet der Ofen-Standard (Lüfter und Nachheizen) nicht. Die Steuerung merkt sich „noch nicht gelüftet“ und lüftet auf Tastendruck, per MQTT oder automatisch nach dem Wartetimer (Heizung auf 40 °C, Lüfter 45 min).
+
+## 3. Bedienprinzipien
+- Wenige klare Zustände, jeder Bildschirm zeigt nur ein oder zwei Dinge.
+- Ein Tipp zum Start: in AUS zwei große Starttasten (plus Zahnrad).
+- Beim Aufheizen zählen die Ist-Werte, danach ist die Restzeit die größte Zahl.
+- **Aus** ist immer eine Berührung entfernt, ohne Bestätigung.
+- Einstellungen hinter einem kleinen Zahnrad, damit im Alltag nichts versehentlich verstellt wird.
+- Werte per Plus/Minus (und Kreisgeste) statt Tastatur. Hoher Kontrast, große Ziffern, lesbar aus zwei Metern.
+
+## 4. Zustände
+
+| Zustand | Bedeutung | Anzeige | Tasten |
+| --- | --- | --- | --- |
+| AUS | Sauna aus | zwei große Starttasten Heiß und Feucht | Heiß, Feucht, Zahnrad |
+| WARTET_AUF_LÜFTUNG | nach dem Ausschalten, noch nicht gelüftet | wie AUS, dazu gelber Hinweis mit Restzeit bis zum automatischen Lüften | Jetzt lüften, Überspringen, Heiß, Feucht, Zahnrad |
+| AUFHEIZEN | Programm läuft, Ziele noch nicht erreicht | Ist-Temperatur und Ist-Feuchte mit Balken zum Ziel, darunter die Restzeit | Aus, Zahnrad |
+| BETRIEBSBEREIT | Ziele erreicht | gleiche Karten, Haken „bereit“ in der Statusleiste | Aus, Zahnrad |
+| LÜFTEN_NACHHEIZEN | Heizung auf 40 °C, Lüfter läuft, Countdown | Countdown groß, Ist-Temperatur klein | Abbrechen, Zahnrad |
+
+Schlafmodus und Fehleranzeige laufen parallel zum Automaten.
+
+- **Werte als Karten:** Temperatur und Feuchte nebeneinander, darunter die Restzeit in voller Breite, unten die Aus-Taste. Alle Zahlen in derselben Größe (68 px, dreistellig 48 px), rechts daneben Symbol über Einheit, darunter Ziel und Balken. Antippbare Karten haben einen hellen Rahmen. Ein Tipp auf einen Sollwert öffnet direkt dessen Dialog; Zurück und Fertig führen zur Startseite. Bei Heiß ist die Feuchte inaktiv (grauer Ist-Wert ohne Ziel und Balken).
+- **Heizprognose:** Ist das Heizmodell aktiv und gültig, zeigt die Restzeitkarte beim Aufheizen die Zeit bis „bereit“ und „bereit ca. hh:mm Uhr“; der Balken läuft von rechts.
+- **„Nächster“:** In AUS trägt das Programm, das nicht zuletzt bis „bereit“ gekommen ist, ein schräges gelbes Klebeband „Nächster“ (nicht in WARTET; abschaltbar mit `-DNEXT_PROGRAM_HINT=0`, ohne Verdampfer ist es immer aus). Build-Flag `NEXT_PROGRAM_HINT` (Standard an bei Verdampfer, `-DNEXT_PROGRAM_HINT=0` schaltet es ab).
+- **Zeitstart scharf:** Auf der Startseite steht links in der Leiste statt „Aus“ ein gelber Chip mit Wecker, Zielzeit und Programmsymbol. Antippen öffnet die Zeitsteuerung.
+
+## 5. Übergänge
+- AUS oder WARTET, Heiß oder Feucht: AUFHEIZEN.
+- AUFHEIZEN, Ziel erreicht (bei Feucht auch die Feuchte): BETRIEBSBEREIT. Es gibt **keinen** Rückweg nach AUFHEIZEN, auch wenn die Werte nach Aufguss oder offener Tür sinken (verhindert Flattern).
+- AUFHEIZEN oder BETRIEBSBEREIT, Aus oder Zeit abgelaufen: WARTET_AUF_LÜFTUNG, der Wartetimer startet.
+- WARTET: Jetzt lüften, MQTT-Auslöser oder Timer-Ablauf: LÜFTEN_NACHHEIZEN. Überspringen: AUS (Merker gelöscht).
+- LÜFTEN_NACHHEIZEN: Abbrechen oder Countdown-Ablauf: AUS, Merker gelöscht.
+- Der Merker „ungelüftet“ überlebt einen Neustart. Manuelles Lüften geht jederzeit aus dem Menü.
+- Zahnrad aus jedem Zustand: Menü; Programm und Timer laufen weiter, Zurück führt in den Zustand davor.
+
+## 6. Werte und Grenzen
+- Heiß: Temperatur, Laufzeit (3 h). Feucht: zusätzlich Zielfeuchte.
+- Wartetimer vor automatischem Lüften 1:00 h, Lüftdauer 0:45 h, Nachheiztemperatur 40 °C (unter „System“ änderbar).
+- **Summenregel:** Temperatur + Feuchte höchstens 140 (nur bei Feucht). Die Oberfläche verringert beim Übernehmen den **anderen** Wert; der Controller und MQTT lehnen Überschreitungen ab (`VALUE_INVALID`).
+- Grenzen: Temperatur 40–110 °C, Feuchte 20–100 %, Dauer 1–240 min (`docs/de/sicherheit.md`).
+
+## 7. Menü und Einstellungen
+Menü (Zahnrad): Programm, Zeitstart, Jetzt lüften (im Betrieb gesperrt, in LÜFTEN „Lüften abbrechen“), System, Info. Bei Wasserwarnung steht oben die gelbe Zeile „Wasser aufgefüllt“.
+
+1. **Programm** (nur aus AUS und WARTET): Heiß, Feucht, Frei starten. Änderungen an Heiß und Feucht werden gespeichert. „Frei starten“ hat zusätzlich eine große Taste „Starten“, Feuchte „aus“ heißt nur Ofen; die Werte gelten für diesen Lauf und werden als Startwerte gemerkt. Im Betrieb (Zahnrad) zeigt die Liste direkt die Zielwerte des laufenden Gangs; als Zeit gilt die **Restzeit**. Änderungen gelten nur für diesen Gang.
+2. **Wert ändern:** der Wert groß in der Mitte, darum ein Ring für die Lage im Bereich (Orange Temperatur, Blau Feuchte, Schwarz Zeit), Minus und Plus, unten „Fertig“; „←“ verwirft. Gedrückt halten wiederholt schneller. Zusätzlich **Kreisgeste**: Kreisen im Uhrzeigersinn erhöht, dagegen verringert (Fläche über dem Ring, ab 28 px Abstand zur Mitte, je `270° / Schrittzahl` ein Schritt); in der Web-Seite nur Plus/Minus. Helligkeitswerte wirken im Dialog sofort, Zurück ohne Fertig stellt den gespeicherten Wert wieder her. Keine Erklärtexte, keine Angabe von Schrittweite oder Bereich.
+3. **Zeitstart:** Aktiv (Schiebeschalter), Programm (zwei Kacheln Heiß/Feucht), Fertig um (Uhrzeit-Dialog: Stunde 1er-, Minute 5er-Schritte), Start ca. (errechnet), Zuletzt (Ergebnis des letzten Versuchs). Verhalten und Grenzen: `docs/de/sicherheit.md`.
+4. **System:** Lüften nach, Lüftdauer, Nachheiztemperatur, Display aus nach, Helligkeit normal und gedimmt, Neustart (breiter Taster, der erste Tipp fragt nach, der zweite löst aus). Ab sechs Zeilen kompakte, scrollbare Liste.
+5. **Info** (nur Anzeige): Bus, Wasser, Tür, WLAN, IP-Adresse, MQTT, Firmware (Commit). Warnungen gelb, Störungen rot. Erreichbar über das Menü und per Tipp auf ein Symbol der Statusleiste (die zugehörige Zeile wird sichtbar gescrollt).
+
+Senden und Analyse auf dem Bus gibt es nur in der Web-Entwickleransicht (`/analyse`), nicht auf dem Display.
+
+## 8. Gestaltung
+- Weißer Hintergrund, schwarze Schrift und Symbole als dünne Linien, Grau nur für Nebenwerte. Symbole: Flamme (Heiß), Tropfen (Feucht), Thermometer, Timer (Restzeit), Lüfter, Zahnrad, WLAN, Aus, Haken, Warndreieck.
+- Tasten: schwarzer Rahmen auf Weiß; Aus und Abbrechen dezent (hellgrauer Rahmen), aber immer sichtbar.
+- Farben nur mit fester Bedeutung:
+
+| Farbe | Bedeutung | Einsatz |
+| --- | --- | --- |
+| Orange | Wärme | Flamme, Temperaturbalken |
+| Blau | Feuchte | Tropfen, Feuchtebalken |
+| Gelb | Achtung | Fläche mit schwarzem Inhalt: „Sauna ungelüftet“, Wasser leer, Tür offen, Zeitstart-Chip, „Nächster“ |
+| Rot | Störung | nur die Statusleiste als rote Fläche mit weißer Schrift |
+
+- „Bereit“ ist schwarz (Haken plus Text), Lüften und Nachheizen ohne Farbe. Restzeit: Timer-Symbol und schwarzer, rückwärts laufender Balken (10 px, rund).
+- Das Backlight wird gedimmt statt eines Nachtmodus.
+
+## 9. Ofen ohne Verdampfer (`-DHAS_STEAMER=0`)
+Eine große Taste **Start** (Standardprogramm), keine Feuchtekarte: Temperatur in voller Breite (große Zahl), darunter die Restzeit. Statusleiste „Heizt auf“ / „Bereit“ ohne Programmname. Programmmenü „Standard“ und „Frei starten“ ohne Feuchte, Zeitstart ohne Programmzeile. Der Controller lehnt Feuchtewerte und das Programm Feucht ab. Bilder: `docs/img/ui-display-ohne-verdampfer.png`.
+
+## 10. Schlafmodus
+- In AUS geht das Display nach der eingestellten Zeit aus (Backlight), eine Berührung weckt es. In WARTET und in allen laufenden Zuständen wird nur gedimmt.
+- Die weckende Berührung (und jede weitere in den folgenden 800 ms) löst **keine** Taste aus, damit kein Tipp auf das dunkle Display ein Programm startet (`UiController::tastenGesperrt`).
+- Eine Störung oder Warnung weckt das Display. Bus, WLAN und MQTT laufen weiter.
+
+## 11. Fehleranzeige und Statusleiste
+Schmale Leiste oben, nur Symbole, keine Erklärtexte. Auf der Startseite ist jedes Symbol antippbar und öffnet die Info-Seite; auf Unterseiten sind sie reine Anzeige. Ein Merker je Fehler, parallel zum Automaten.
+
+| Symbol | Zustand | Darstellung |
+| --- | --- | --- |
+| Wasserbehälter, durchgestrichen | Verdampfer leer | gelbes Chip, sonst unsichtbar |
+| Tür, offen | Tür offen, nur in AUS und BETRIEBSBEREIT | gelbes Chip |
+| MQTT | verbunden / getrennt (nur wenn MQTT aktiv) | schwarz / hellgrau durchgestrichen |
+| WLAN | verbunden / getrennt | schwarz / hellgrau durchgestrichen |
+| Warndreieck links | Bus ohne Antwort | ganze Leiste rot, nur das Dreieck; Werte grau (veraltet) |
+
+- **Abgleichslicht:** Controller und Leistungseinheit sind zwei Automaten, die LE setzt einen Befehl erst nach einigen Sekunden um. Die Ansicht folgt sofort dem Controller; solange die LE den Befehl nicht umgesetzt hat, blinkt ein kleines amberfarbenes Licht (1 Hz) links von den Symbolen, nach 45 s ohne Wirkung steht ein rotes Dauerlicht.
+- **Hinweis** (WLAN, MQTT): Sauna läuft lokal weiter. **Warnung** (Wasser leer, Tür offen): gelbes Symbol. **Störung** (Bus weg): rote Leiste, Tipp auf das Dreieck öffnet Info, auf Unterseiten bleibt Zurück erreichbar. Hinweise und Warnungen verschwinden mit der Ursache, Störungen bleiben bis zur Bestätigung.
+- **Wasser leer:** Feucht ist nicht wählbar, der Verdampfer wird abgeschaltet, Heiß bleibt möglich. Die Warnung bleibt, bis das Auffüllen bestätigt wird (Tipp auf das Symbol, Info-Zeile „aufgefüllt?“, Menüzeile „Wasser aufgefüllt“ oder MQTT `cmd/water_refilled`); der Planer quittiert den Alarm an der LE und startet die Feuchte neu.
+- **Tür offen:** Der Türsensor wird nur beim Programmstart geprüft und sperrt nur den Fernstart (Web, MQTT). Am Display wird die Tür nur angezeigt. Ohne Sensor oder bei unbekanntem Zustand entfällt die Prüfung (Fernstart bei unbekanntem Zustand gesperrt, `docs/de/mqtt.md`).
+- **Busausfall:** Die Steuerung greift im Betrieb nicht ein und zeigt nur an; nach Wiederkehr läuft das Programm weiter. Die LE behält ihren Übertemperaturschutz, die eigene Steuerung ist nie die einzige Sicherheitseinrichtung.
+- Kurze Rückmeldungen auf nicht ausführbare Klicks erscheinen 5 s als Meldung („Tür nicht geschlossen“, „Verdampfer nachfüllen“, „Wert nicht zulässig“, „Keine Verbindung zur Leistungseinheit“).

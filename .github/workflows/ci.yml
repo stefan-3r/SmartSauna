@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install platformio
+      - run: cp firmware/include/secrets.example.h firmware/include/secrets.h
+      - name: Host-Tests (mit Verdampfer, Schreibweg, ohne Verdampfer)
+        working-directory: firmware
+        run: pio test -e native -e native_tx -e native_nosteam -e native_nohint
+  web-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: node --test tools/uitest/sauna-render.test.mjs
+  firmware-build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { env: d1mini32_display, flags: "" }
+          - { env: d1mini32, flags: "" }
+          - { env: d1mini32_display, flags: "-DHAS_STEAMER=0" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install platformio
+      - run: cp firmware/include/secrets.example.h firmware/include/secrets.h
+      - name: Bauen ${{ matrix.env }} ${{ matrix.flags }}
+        working-directory: firmware
+        env:
+          PLATFORMIO_BUILD_FLAGS: ${{ matrix.flags }}
+        run: pio run -e ${{ matrix.env }}

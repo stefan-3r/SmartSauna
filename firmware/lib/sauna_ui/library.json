@@ -1,0 +1,6 @@
+{
+  "name": "sauna_ui",
+  "version": "0.1.0",
+  "description": "UI-Logik: Navigation, Wert-Dialoge, Schlafmodus, UiModel, Text-Renderer (rein, ohne LVGL/Arduino)",
+  "build": { "flags": "-std=gnu++17" }
+}

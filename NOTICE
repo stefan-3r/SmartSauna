@@ -1,0 +1,17 @@
+SmartSauna
+Copyright (c) 2026 Stefan3R
+
+Firmware and tools: PolyForm Noncommercial License 1.0.0 (LICENSE).
+Hardware (KiCad, Gerber, STEP/STL/3MF), documentation, images: CC BY-NC-SA 4.0 (LICENSE-HARDWARE-DOCS).
+
+Implemented with the help of Claude Code (Anthropic).
+
+Not affiliated with Harvia Oy. "Harvia" and "Griffin" are trademarks of their respective owners and are named only to describe compatibility.
+
+Third-party components (not part of this repository's licenses):
+- ElegantOTA 4.0.0 (AGPL-3.0, https://github.com/ayushsharma82/ElegantOTA): fetched by PlatformIO at build time and linked into the firmware. If you distribute a built firmware image to others, the AGPL-3.0 applies to the combined work and is incompatible with this project's noncommercial license; therefore this project provides no binaries. Build your own for your own use.
+- ESPAsyncWebServer, AsyncTCP (LGPL-3.0): fetched by PlatformIO.
+- LVGL 9.2.2 (MIT, https://lvgl.io), including the Montserrat font (SIL OFL 1.1) in generated font files under firmware/lib/sauna_lvgl/fonts.
+- Unity test framework (MIT).
+- pioarduino / Arduino-ESP32 / ESP-IDF (LGPL-2.1 / Apache-2.0).
+- Icon "sauna" by VectorVibe Designs from Noun Project (CC BY 3.0): docs/img/noun_sauna_6889547.svg, firmware/platform/esp32/webicon.h.

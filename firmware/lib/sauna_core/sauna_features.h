@@ -1,0 +1,12 @@
+#pragma once
+// Bauvarianten (Build-Flags, in platformio.ini oder per -D):
+// HAS_STEAMER: 1 = Combi-Ofen mit Verdampfer (Standard): Programme Heiß und Feucht, Feuchte-Anzeige und Wassermeldungen.
+//              0 = Ofen ohne Verdampfer: nur ein Programm "Start" (Heiß), keine Feuchte in Anzeige, Menüs und Befehlen; Feuchtewerte > 0 werden vom Controller abgelehnt.
+#ifndef HAS_STEAMER
+#define HAS_STEAMER 1
+#endif
+// NEXT_PROGRAM_HINT: 1 = In AUS trägt das Programm, das nicht zuletzt bis "bereit" gekommen ist, das Band "Nächster" (stetiger Programmwechsel Heiß/Feucht).
+//                    0 = keine Anzeige. Standard: an bei Verdampfer (HAS_STEAMER=1), sonst aus; ohne Verdampfer gibt es nur ein Programm.
+#ifndef NEXT_PROGRAM_HINT
+#define NEXT_PROGRAM_HINT HAS_STEAMER
+#endif

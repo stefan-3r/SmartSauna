@@ -1,0 +1,22 @@
+# Zugangsdaten und Build
+firmware/include/secrets.h
+firmware/.pio/
+firmware/logs/
+# Werkzeuge
+__pycache__/
+*.pyc
+.pylib/
+node_modules/
+tools/uitest/test-results/
+firmware/examples/
+hardware/schaltplan/pcb/svg/
+hardware/schaltplan/out/ergebnis.txt
+hardware/schaltplan/out/ergebnis-route.txt
+hardware/schaltplan/pcb/gen.log
+hardware/schaltplan/pcb/routing-status.txt
+hardware/schaltplan/auftrag.txt
+hardware/schaltplan/auftrag-route.txt
+.vscode/
+firmware/.env.local
+hardware/schaltplan/out/*
+!hardware/schaltplan/out/sauna.pdf
