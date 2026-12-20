@@ -1,0 +1,58 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie dokumentiert (Firmware, Web-Oberfläche, Platine, Doku).
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden. Das ist ein Freizeitprojekt: **kein Support, keine Antwortzeit** (siehe [CONTRIBUTING](https://github.com/stefan-3r/SmartSauna/blob/main/CONTRIBUTING.de.md)).
+        Deutsch oder Englisch ist in Ordnung. **Sicherheitsprobleme bitte nicht hier**, sondern privat über „Report a vulnerability“ im Reiter Security.
+        Die Steuerung ist **keine Sicherheitseinrichtung** und ersetzt nicht den Übertemperaturschutz des Ofens ([SAFETY](https://github.com/stefan-3r/SmartSauna/blob/main/SAFETY.de.md)).
+  - type: textarea
+    id: was
+    attributes:
+      label: Was passiert?
+      description: Beobachtung, erwartetes Verhalten und wie du es auslösen kannst.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Firmware-Stand und Env
+      description: Commit oder Version, PlatformIO-Env (z. B. `d1mini32_display`), ggf. Build-Flags.
+    validations:
+      required: true
+  - type: dropdown
+    id: anlage
+    attributes:
+      label: Anlage
+      options:
+        - Harvia Combi mit Griffin, Ofen mit Verdampfer
+        - Harvia Combi mit Griffin, Ofen ohne Verdampfer
+        - Nur Simulator / Host-Tests
+        - Andere Anlage (bitte unten beschreiben)
+    validations:
+      required: true
+  - type: dropdown
+    id: schreibmodus
+    attributes:
+      label: Schreibmodus (Senden an die Leistungseinheit)
+      options:
+        - Aus (nur Empfang)
+        - An
+        - Weiß ich nicht
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log oder Fehlermeldung
+      description: Nur den relevanten Auszug. **Entferne vorher WLAN-/MQTT-Zugangsdaten, Hostnamen und IP-Adressen.**
+      render: text
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Bestätigung
+      options:
+        - label: Ich habe keine Zugangsdaten oder privaten Daten in dieses Issue geschrieben.
+          required: true

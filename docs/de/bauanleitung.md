@@ -65,7 +65,7 @@ Dateien in `hardware/gehaeuse/`: `slicer/*.3mf` (druckfertige PrusaSlicer-Projek
 - **Display:** die vier M2,5-Schrauben liegen dem Display bei (HD1–HD4).
 - **Magnete:** **8 Stück** Ø 8 mm × 3 mm (vier in der Front, vier im Korpus).
 - **Wandbefestigung:** wie beim Griffin: zwei Holzschrauben 4 mm in den vorhandenen Dübeln (Abstand 71 mm diagonal), die Kabeldurchführung sitzt an derselben Stelle wie beim Griffin. Maße: `parameter.csv`.
-- Das 3D-Modell steht auch auf Printables (Link folgt).
+- Das 3D-Modell steht auch auf [Printables](https://www.printables.com/model/1968378-wall-case-for-a-harvia-sauna-control-esp32-35-touc).
 
 ## 6. Firmware bauen und flashen
 1. PlatformIO installieren (`pip install platformio`), Repo klonen.

@@ -22,11 +22,11 @@ Ein ESP32 ersetzt das Bedienteil („Griffin“) von Harvia-Combi-Saunaöfen. Es
 ![Display-Oberfläche ohne Verdampfer](docs/img/ui-display-ohne-verdampfer.png)
 *Variante für Öfen ohne Verdampfer (`-DHAS_STEAMER=0`).*
 
-<img src="docs/img/platine-v0.5.1-vorne.png" width="420"> <img src="docs/img/platine-v0.5.1-hinten.png" width="420">
+<img src="docs/img/platine-v0.5.1-vorne.png" width="420" alt="SmartSauna-Platine v0.5.1, Bestückungsseite (KiCad-Rendering)"> <img src="docs/img/platine-v0.5.1-hinten.png" width="420" alt="SmartSauna-Platine v0.5.1, Lötseite (KiCad-Rendering)">
 
 *Platine v0.5.1, 80 × 95 mm, nur Durchsteckbauteile: Bestückungsseite und Lötseite (KiCad-Rendering).*
 
-<img src="docs/img/gehaeuse-front-vorne.png" width="420"> <img src="docs/img/gehaeuse-front-hinten.png" width="420"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="420"> <img src="docs/img/gehaeuse-korpus-innen.png" width="420">
+<img src="docs/img/gehaeuse-front-vorne.png" width="420" alt="Gehäusefront, Außenseite"> <img src="docs/img/gehaeuse-front-hinten.png" width="420" alt="Gehäusefront, Innenseite"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="420" alt="Gehäusekorpus, Außenseite"> <img src="docs/img/gehaeuse-korpus-innen.png" width="420" alt="Gehäusekorpus, Innenseite">
 
 *Die beiden gedruckten Teile: Front (von vorn und von hinten) und Korpus (von außen und von innen).*
 
@@ -48,7 +48,7 @@ Optionen (Build-Flags unter `[sauna_options]` in [firmware/platformio.ini](firmw
 
 ## Mitmachen, Support, Platinen
 Pull Requests sind willkommen, siehe [CONTRIBUTING.de.md](CONTRIBUTING.de.md). Es ist ein Freizeitprojekt: **kein Support, keine Antwortzeit.** Issues dürfen unbeantwortet bleiben.
-Zwei übrige unbestückte Platinen (v0.5) gebe ich zum Selbstkostenpreis ab, Versand privat: Anfrage in den [Diskussionen](https://github.com/stefan-3r/SmartSauna/discussions) (Kategorie *PCBs*), die Einzelheiten klären wir dort. (Der Hinweis verschwindet, sobald sie weg sind.)
+Zwei übrige unbestückte Platinen (v0.5) gebe ich zum Selbstkostenpreis ab, Versand privat: Anfrage über ein [Issue](https://github.com/stefan-3r/SmartSauna/issues/new?template=frage.yml) (Formular *Frage*, Stichwort „Platine“), die Einzelheiten klären wir dort. Bitte keine Adresse öffentlich posten.
 
 ## Entstehung
 Das Projekt wurde mit Hilfe von [Claude Code](https://claude.com/claude-code) (einem KI-Programmierassistenten von Anthropic) umgesetzt: Firmware, Werkzeuge, Dokumentation und der Platinen-Generator sind gemeinsam damit entstanden. Der Autor gibt die Richtung vor, prüft die Ergebnisse und testet sie am echten Ofen.

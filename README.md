@@ -22,11 +22,11 @@ An ESP32 replacement for the hand control ("Griffin") of Harvia Combi sauna heat
 ![Display UI without steam generator](docs/img/ui-display-ohne-verdampfer.png)
 *Variant for heaters without steam generator (`-DHAS_STEAMER=0`).*
 
-<img src="docs/img/platine-v0.5.1-vorne.png" width="420"> <img src="docs/img/platine-v0.5.1-hinten.png" width="420">
+<img src="docs/img/platine-v0.5.1-vorne.png" width="420" alt="SmartSauna PCB v0.5.1, component side (KiCad render)"> <img src="docs/img/platine-v0.5.1-hinten.png" width="420" alt="SmartSauna PCB v0.5.1, solder side (KiCad render)">
 
 *PCB v0.5.1, 80 × 95 mm, through-hole only: component side and solder side (KiCad render).*
 
-<img src="docs/img/gehaeuse-front-vorne.png" width="420"> <img src="docs/img/gehaeuse-front-hinten.png" width="420"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="420"> <img src="docs/img/gehaeuse-korpus-innen.png" width="420">
+<img src="docs/img/gehaeuse-front-vorne.png" width="420" alt="Enclosure front panel, outside"> <img src="docs/img/gehaeuse-front-hinten.png" width="420" alt="Enclosure front panel, inside"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="420" alt="Enclosure body, outside"> <img src="docs/img/gehaeuse-korpus-innen.png" width="420" alt="Enclosure body, inside">
 
 *The two printed parts: front (from the front and from behind) and body (from outside and inside).*
 
@@ -48,7 +48,7 @@ Options (build flags in `[sauna_options]` of [firmware/platformio.ini](firmware/
 
 ## Contributing, support, spare PCBs
 Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). This is a spare-time project: **no support, no response time**. Issues may stay unanswered.
-Two spare bare PCBs (v0.5) are available at cost, shipped privately: ask in the [Discussions](https://github.com/stefan-3r/SmartSauna/discussions) (category *PCBs*); we exchange details there. (Removed from here once gone.)
+Two spare bare PCBs (v0.5) are available at cost, shipped privately: ask by opening an [issue](https://github.com/stefan-3r/SmartSauna/issues/new?template=frage.yml) (form *Question*, mention "PCB"); we exchange details there. Please do not post your address publicly.
 
 ## How it was made
 This project was implemented with the help of [Claude Code](https://claude.com/claude-code) (an AI coding assistant by Anthropic): firmware, tools, documentation and the PCB generator were written together with it. The author directs the work, reviews the results and tests them on the real heater.

@@ -5,7 +5,7 @@
 Pull requests are welcome. This is a spare-time project: **there is no support and no response time.** Issues and PRs may wait a long time or stay unanswered. Forks are welcome and encouraged (license: noncommercial).
 
 ## Before you open a PR
-- Open an issue or discussion first for anything larger than a fix.
+- Open an issue first for anything larger than a fix.
 - Build and test: `python3 -I firmware/scripts/fw.py test` (host tests, must stay green) and `python3 -I firmware/scripts/fw.py build --env d1mini32_display`. CI runs the tests on every PR.
 - New protocol findings belong in `docs/de/protokoll.md` (with the evidence you have, e.g. a short decoded excerpt) before code changes.
 - Keep PRs small, one topic each, no unrelated reformatting. Code comments are German, identifiers English/German as in the surrounding code.

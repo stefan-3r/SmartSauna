@@ -1,0 +1,33 @@
+name: Frage oder Hinweis
+description: Frage zum Aufbau, zu anderen Harvia-Steuerungen oder zur Doku; Erfahrungsbericht.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Das ist ein Freizeitprojekt: **kein Support, keine Antwortzeit** (siehe [CONTRIBUTING](https://github.com/stefan-3r/SmartSauna/blob/main/CONTRIBUTING.de.md)).
+        Lies bitte zuerst die [Bauanleitung](https://github.com/stefan-3r/SmartSauna/blob/main/docs/de/bauanleitung.md) und den [Überblick](https://github.com/stefan-3r/SmartSauna/blob/main/docs/de/uebersicht.md).
+        Arbeiten am Ofen und an 400 V nur durch eine Elektrofachkraft; siehe [SAFETY](https://github.com/stefan-3r/SmartSauna/blob/main/SAFETY.de.md).
+  - type: textarea
+    id: frage
+    attributes:
+      label: Frage oder Hinweis
+      description: Was möchtest du wissen oder mitteilen?
+    validations:
+      required: true
+  - type: input
+    id: anlage
+    attributes:
+      label: Deine Anlage
+      description: Hersteller, Modell und Steuerung (z. B. Harvia Combi mit Griffin). Hilfreich bei Fragen zur Kompatibilität.
+  - type: textarea
+    id: versucht
+    attributes:
+      label: Was hast du schon versucht oder gelesen?
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Bestätigung
+      options:
+        - label: Ich habe keine Zugangsdaten oder privaten Daten in dieses Issue geschrieben.
+          required: true
