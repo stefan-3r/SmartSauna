@@ -26,9 +26,9 @@ Ein ESP32 ersetzt das Bedienteil („Griffin“) von Harvia-Combi-Saunaöfen. Es
 
 *Platine v0.5.1, 80 × 95 mm, nur Durchsteckbauteile: Bestückungsseite und Lötseite (KiCad-Rendering).*
 
-<img src="docs/img/gehaeuse-front-vorne.png" width="280"> <img src="docs/img/gehaeuse-front-hinten.png" width="280"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="280">
+<img src="docs/img/gehaeuse-front-vorne.png" width="420"> <img src="docs/img/gehaeuse-front-hinten.png" width="420"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="420"> <img src="docs/img/gehaeuse-korpus-innen.png" width="420">
 
-*Die beiden gedruckten Teile: Front (von vorn und von hinten) und Korpus (Rückseite).*
+*Die beiden gedruckten Teile: Front (von vorn und von hinten) und Korpus (von außen und von innen).*
 
 ## Was du brauchst
 - Einen Harvia-Combi-Ofen mit Griffin-Bedienteil (4-adriger Bus mit Modularstecker); du musst das Bedienteil abziehen können

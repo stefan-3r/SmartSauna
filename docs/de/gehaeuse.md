@@ -8,9 +8,9 @@ Zwei gedruckte Teile: **Front** (Display, Platine, Befestigungspfosten) und **Ko
 
 _Das zusammengesetzte Gehäuse._
 
-<img src="../img/gehaeuse-front-vorne.png" width="300"> <img src="../img/gehaeuse-front-hinten.png" width="300"> <img src="../img/gehaeuse-korpus-aussen.png" width="300">
+<img src="../img/gehaeuse-front-vorne.png" width="420"> <img src="../img/gehaeuse-front-hinten.png" width="420"> <img src="../img/gehaeuse-korpus-aussen.png" width="420"> <img src="../img/gehaeuse-korpus-innen.png" width="420">
 
-_Front (von vorn und von hinten) und Korpus (Rückseite), gerendert aus den 3MF-Dateien._
+_Front (von vorn und von hinten) und Korpus (von außen und von innen), gerendert aus den 3MF-Dateien._
 
 ## Aufbau
 

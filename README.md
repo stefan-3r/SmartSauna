@@ -26,9 +26,9 @@ An ESP32 replacement for the hand control ("Griffin") of Harvia Combi sauna heat
 
 *PCB v0.5.1, 80 × 95 mm, through-hole only: component side and solder side (KiCad render).*
 
-<img src="docs/img/gehaeuse-front-vorne.png" width="280"> <img src="docs/img/gehaeuse-front-hinten.png" width="280"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="280">
+<img src="docs/img/gehaeuse-front-vorne.png" width="420"> <img src="docs/img/gehaeuse-front-hinten.png" width="420"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="420"> <img src="docs/img/gehaeuse-korpus-innen.png" width="420">
 
-*The two printed parts: front (from the front and from behind) and body (rear side).*
+*The two printed parts: front (from the front and from behind) and body (from outside and inside).*
 
 ## What you need
 - A Harvia Combi heater with Griffin control (4-wire modular-plug bus) and the means to unplug the original hand control
