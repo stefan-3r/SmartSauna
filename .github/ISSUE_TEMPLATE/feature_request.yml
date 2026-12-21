@@ -1,10 +1,18 @@
 name: Idee / Wunsch
 description: Vorschlag für eine Funktion (Umsetzung nicht zugesagt)
+labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: "Hinweis: Freizeitprojekt, **kein Support**, Umsetzung nicht zugesagt. Größere Vorhaben bitte erst hier besprechen, bevor du einen Pull Request öffnest."
   - type: textarea
     id: idee
-    attributes: { label: Was soll möglich sein, und wozu? }
-    validations: { required: true }
+    attributes:
+      label: "Was soll möglich sein, und wozu?"
+    validations:
+      required: true
   - type: dropdown
     id: pr
-    attributes: { label: Würdest du es selbst als Pull Request umsetzen?, options: ["ja", "nein", "vielleicht"] }
+    attributes:
+      label: "Würdest du es selbst als Pull Request umsetzen?"
+      options: ["ja", "nein", "vielleicht"]
