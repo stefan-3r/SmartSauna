@@ -2,6 +2,8 @@
 
 🇩🇪 [Deutsche Version](README.de.md)
 
+[![CI](https://github.com/stefan-3r/SmartSauna/actions/workflows/ci.yml/badge.svg)](https://github.com/stefan-3r/SmartSauna/actions/workflows/ci.yml) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)](LICENSE)
+
 ![SmartSauna: the finished device on the sauna wall](docs/img/gehaeuse-render.png)
 *The finished device (3D render of the printed case with the display UI).*
 
@@ -48,7 +50,7 @@ Options (build flags in `[sauna_options]` of [firmware/platformio.ini](firmware/
 
 ## Contributing, support, spare PCBs
 Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). This is a spare-time project: **no support, no response time**. Issues may stay unanswered.
-Two spare bare PCBs (v0.5) are available at cost, shipped privately: ask by opening an [issue](https://github.com/stefan-3r/SmartSauna/issues/new?template=frage.yml) (form *Question*, mention "PCB"); we exchange details there. Please do not post your address publicly.
+Two spare bare PCBs (copper as v0.5.1) are for sale privately in the [ioBroker forum marketplace](https://forum.iobroker.net/topic/86134/biete-platinen-f%C3%BCr-smartsauna-f%C3%BCr-harvia); contact me there by forum chat. No address in public threads, please.
 
 ## How it was made
 This project was implemented with the help of [Claude Code](https://claude.com/claude-code) (an AI coding assistant by Anthropic): firmware, tools, documentation and the PCB generator were written together with it. The author directs the work, reviews the results and tests them on the real heater.

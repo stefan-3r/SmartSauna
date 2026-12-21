@@ -4,6 +4,8 @@
 
 Pull Requests sind willkommen. Es ist ein Freizeitprojekt: **kein Support, keine Antwortzeit.** Issues und PRs können lange liegen oder unbeantwortet bleiben. Forks sind willkommen (Lizenz: nicht kommerziell).
 
+Bitte lies auch den [Verhaltenskodex](CODE_OF_CONDUCT.de.md).
+
 ## Vor dem PR
 - Bei allem, was größer als ein Fix ist, zuerst ein Issue eröffnen.
 - Bauen und testen: `python3 -I firmware/scripts/fw.py test` (Host-Tests, müssen grün bleiben) und `python3 -I firmware/scripts/fw.py build --env d1mini32_display`. Die CI führt die Tests bei jedem PR aus.

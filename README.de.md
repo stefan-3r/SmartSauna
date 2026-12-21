@@ -2,6 +2,8 @@
 
 🇬🇧 [English version](README.md)
 
+[![CI](https://github.com/stefan-3r/SmartSauna/actions/workflows/ci.yml/badge.svg)](https://github.com/stefan-3r/SmartSauna/actions/workflows/ci.yml) [![Lizenz: PolyForm Noncommercial](https://img.shields.io/badge/Lizenz-PolyForm%20Noncommercial-blue)](LICENSE)
+
 ![SmartSauna: das fertige Gerät an der Saunawand](docs/img/gehaeuse-render.png)
 *Das fertige Gerät (3D-Rendering des gedruckten Gehäuses mit der Display-Oberfläche).*
 
@@ -48,7 +50,7 @@ Optionen (Build-Flags unter `[sauna_options]` in [firmware/platformio.ini](firmw
 
 ## Mitmachen, Support, Platinen
 Pull Requests sind willkommen, siehe [CONTRIBUTING.de.md](CONTRIBUTING.de.md). Es ist ein Freizeitprojekt: **kein Support, keine Antwortzeit.** Issues dürfen unbeantwortet bleiben.
-Zwei übrige unbestückte Platinen (v0.5) gebe ich zum Selbstkostenpreis ab, Versand privat: Anfrage über ein [Issue](https://github.com/stefan-3r/SmartSauna/issues/new?template=frage.yml) (Formular *Frage*, Stichwort „Platine“), die Einzelheiten klären wir dort. Bitte keine Adresse öffentlich posten.
+Zwei übrige unbestückte Platinen (Kupfer wie v0.5.1) biete ich privat im [Marktplatz des ioBroker-Forums](https://forum.iobroker.net/topic/86134/biete-platinen-f%C3%BCr-smartsauna-f%C3%BCr-harvia) an; Kontakt dort per Forum-Chat. Bitte keine Adresse in öffentlichen Threads posten.
 
 ## Entstehung
 Das Projekt wurde mit Hilfe von [Claude Code](https://claude.com/claude-code) (einem KI-Programmierassistenten von Anthropic) umgesetzt: Firmware, Werkzeuge, Dokumentation und der Platinen-Generator sind gemeinsam damit entstanden. Der Autor gibt die Richtung vor, prüft die Ergebnisse und testet sie am echten Ofen.
