@@ -267,25 +267,82 @@ void test_eta_mittelwert_und_kleine_spruenge() {
 // --- Heizmodell ---
 void test_modell_heiss_59_min_von_20_auf_90() {   // Fit Heißlauf 18 -> 90 °C in 57 min
   HeizModell m; HeizSim s; s.init(20.0f, 40.0f);
-  float t = heizPrognose(m, 0, s, 90.0f, 0.0f, false, 0.0f);
+  float t = heizPrognose(m, s, 90.0f, 0.0f, false, 0.0f);
   TEST_ASSERT_FLOAT_WITHIN(120.0f, 3530.0f, t);
 }
 
-void test_modell_feucht_35_min_55_grad_75_prozent() {
-  HeizModell m; HeizSim s; s.init(20.0f, 40.0f);
-  float t = heizPrognose(m, 1, s, 55.0f, 75.0f, true, 0.0f);
-  TEST_ASSERT_FLOAT_WITHIN(120.0f, 2100.0f, t);
+void test_modell_feucht_34_min_55_grad_75_prozent() {   // Fit Feuchtlauf 18 °C / 35 % -> 55 °C / 75 % in 34 min
+  HeizModell m; HeizSim s; s.init(18.0f, 35.0f);
+  float t = heizPrognose(m, s, 55.0f, 75.0f, true, 0.0f);
+  TEST_ASSERT_FLOAT_WITHIN(90.0f, 2037.0f, t);
+}
+
+// Gemessener Feuchtlauf im 30-s-Raster, nachgespielt mit Beobachter und Tempofaktor wie im Controller.
+void test_modell_feucht_prognose_im_gemessenen_lauf() {
+  static const uint8_t T[68] = {18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 21, 21, 21, 22, 22, 22, 23, 24, 25, 25, 25, 25, 26, 27, 27, 27, 28, 29, 30, 30, 31, 31, 32, 32, 33, 33, 34, 35, 36, 37, 38, 39, 40, 41, 41, 42, 44, 44, 45, 46, 46, 47, 47, 48, 50, 50, 51, 51, 52, 53, 53, 54, 54, 55, 55, 56, 57, 57};
+  static const uint8_t H[68] = {35, 35, 35, 36, 35, 35, 36, 36, 36, 36, 36, 37, 37, 37, 37, 36, 36, 36, 36, 36, 36, 36, 35, 36, 36, 36, 35, 36, 35, 35, 35, 35, 36, 36, 36, 38, 38, 48, 62, 69, 72, 72, 71, 74, 69, 75, 68, 74, 72, 75, 75, 74, 72, 73, 75, 69, 73, 73, 70, 74, 74, 74, 74, 71, 71, 73, 74, 74};
+  const float BEREIT = 2037.0f;
+  HeizModell m; HeizSim s; s.init(T[0], H[0]);
+  HeizSim frei = s;
+  for (int t = 1; t <= 1530; t++) {
+    frei.step(m, 1.0f, 55.0f, true, true);
+    s.step(m, 1.0f, 55.0f, true, true);
+    s.korrigiere(m, T[t / 30], H[t / 30], 1.0f);
+    s.tempo(frei, T[t / 30], 1.0f);
+    if (t == 510 || t == 1020 || t == 1530)   // 25, 50, 75 % des Laufs
+      TEST_ASSERT_FLOAT_WITHIN(90.0f, BEREIT - t, heizPrognose(m, s, 55.0f, 75.0f, true, 0.0f));
+  }
+}
+
+void test_modell_feucht_warmstart_wenig_dampf_fehlt() {   // gemessen: 58 °C / 66 %, bereit nach 154 s
+  HeizModell m; HeizSim s; s.init(58.0f, 66.0f);                // Wasser noch heiß, es fehlen nur wenige hPa bis 75 % bei 57 °C
+  s.tVerd = m.tSiede; s.siedet = true;
+  TEST_ASSERT_FLOAT_WITHIN(70.0f, 150.0f, heizPrognose(m, s, 55.0f, 75.0f, true, 0.0f));
+}
+
+void test_modell_neustart_kurz_nach_dampf_ohne_siedezeit() {
+  Rig r;
+  r.go(Cmd::modell(true, T));
+  r.go(Cmd::start(Program::FEUCHT, T));
+  r.run(5);
+  const uint32_t kalt = r.c.snapshot().etaSek;
+  r.run(1800);                                  // über 1,5 * tSiede: es siedet
+  r.go(Cmd::simple(CmdType::AUS, T));
+  r.run(60);
+  r.plant.t = 20.0f; r.plant.h = 35.0f;         // gleiche Messwerte wie beim Kaltstart
+  r.go(Cmd::start(Program::FEUCHT, T));
+  r.run(5);
+  TEST_ASSERT_TRUE(r.c.snapshot().etaSek + 300 < kalt);
+}
+
+void test_modell_siedezeit_laeuft_und_endet_mit_der_messung() {
+  HeizModell m; HeizSim s; s.init(20.0f, 35.0f);
+  for (int i = 0; i < 2000; i++) { s.step(m, 1.0f, 55.0f, false, true); s.korrigiere(m, 20.0f, 35.0f, 1.0f); if (i == 299) {
+    TEST_ASSERT_FALSE(s.siedet); TEST_ASSERT_FLOAT_WITHIN(2.0f, 300.0f, s.tVerd); }          // bisherige Laufzeit zählt
+    if (i == 1199) { TEST_ASSERT_FALSE(s.siedet); TEST_ASSERT_FLOAT_WITHIN(1.0f, m.tSiede - HeizSim::SIEDE_REST, s.tVerd); } }   // überfällig: noch nicht angenommen
+  TEST_ASSERT_TRUE(s.siedet);                                                                 // Rückfall nach 1,5 * tSiede
+  HeizSim f; f.init(20.0f, 35.0f);
+  f.step(m, 1.0f, 55.0f, true, true); f.korrigiere(m, 20.0f, 35.0f, 1.0f);
+  f.step(m, 1.0f, 55.0f, true, true); f.korrigiere(m, 20.0f, 44.0f, 1.0f);                  // Sprung früher als erwartet
+  TEST_ASSERT_TRUE(f.siedet);
+  float e = f.e;
+  f.step(m, 10.0f, 55.0f, true, true);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, e + 10.0f * m.rDampf, f.e);                                // ab jetzt ohne Vorlauf
 }
 
 void test_modell_anlauf_nicht_linear_und_feuchte_sinkt_beim_heizen() {
   HeizModell m; HeizSim s; s.init(20.0f, 40.0f);
-  for (int i = 0; i < 120; i++) s.step(m, 1, 1.0f, 55.0f, true, true);   // 2 min: Luft kaum warm, Wasser noch nicht am Sieden
+  for (int i = 0; i < 120; i++) s.step(m, 1.0f, 55.0f, true, true);   // 2 min: Luft kaum warm
   TEST_ASSERT_TRUE(s.T - 20.0f < 1.0f);
-  for (int i = 0; i < 400; i++) s.step(m, 1, 1.0f, 55.0f, true, true);   // 8,7 min: erwärmt, noch kein Dampf (tSiede 10 min)
-  TEST_ASSERT_TRUE(s.T > 22.0f);
-  TEST_ASSERT_TRUE(s.rF() < 40.0f);                                        // gleicher Dampfdruck, höhere Temperatur: rF sinkt
-  for (int i = 0; i < 600; i++) s.step(m, 1, 1.0f, 55.0f, true, true);
-  TEST_ASSERT_TRUE(s.e > 12.0f);                                           // nach dem Sieden steigt der Dampfdruck
+  for (int i = 0; i < 780; i++) s.step(m, 1.0f, 55.0f, true, true);   // 15 min: erwärmt, noch kein Dampf
+  TEST_ASSERT_TRUE(s.T > 25.0f);
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 40.0f, s.rF());                          // Verdampfer vor dem Sieden: rF bleibt
+  float e = s.e;
+  for (int i = 0; i < 600; i++) s.step(m, 1.0f, 55.0f, true, true);
+  TEST_ASSERT_TRUE(s.e > e + 20.0f);                                       // nach dem Sieden steigt der Dampfdruck
+  HeizSim o; o.init(20.0f, 40.0f);
+  for (int i = 0; i < 900; i++) o.step(m, 1.0f, 90.0f, true, false);
+  TEST_ASSERT_TRUE(o.rF() < 30.0f);                                        // ohne Verdampfer: gleicher Dampfdruck, rF sinkt
 }
 
 void test_modell_aus_bis_aktiviert() {
@@ -780,7 +837,11 @@ int main() {
   RUN_TEST(test_eta_lernt_nicht_bei_zielaenderung);
   RUN_TEST(test_eta_mittelwert_und_kleine_spruenge);
   RUN_TEST(test_modell_heiss_59_min_von_20_auf_90);
-  RUN_TEST(test_modell_feucht_35_min_55_grad_75_prozent);
+  RUN_TEST(test_modell_feucht_34_min_55_grad_75_prozent);
+  RUN_TEST(test_modell_feucht_prognose_im_gemessenen_lauf);
+  RUN_TEST(test_modell_feucht_warmstart_wenig_dampf_fehlt);
+  RUN_TEST(test_modell_neustart_kurz_nach_dampf_ohne_siedezeit);
+  RUN_TEST(test_modell_siedezeit_laeuft_und_endet_mit_der_messung);
   RUN_TEST(test_modell_anlauf_nicht_linear_und_feuchte_sinkt_beim_heizen);
   RUN_TEST(test_modell_aus_bis_aktiviert);
   RUN_TEST(test_modell_prognose_folgt_der_messung);

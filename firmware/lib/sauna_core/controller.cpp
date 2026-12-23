@@ -285,7 +285,7 @@ void SaunaController::zeitstart(const PlantStatus& ps, uint32_t now) {
   const bool humid = zs_.prog == 2 && v.hSoll > 0;
   if (ps.valid && !isnan(ps.tIst) && modell_.valid() && (!zsProgMs_ || (uint32_t)(now - zsProgMs_) >= 30000)) {
     HeizSim sim; sim.init(ps.tIst, ps.hIst);
-    float p = heizPrognose(modell_, humid ? 1 : 0, sim, v.tSoll, humid ? v.hSoll : 0.0f, humid, cfg_.zielToleranz);
+    float p = heizPrognose(modell_, sim, v.tSoll, humid ? v.hSoll : 0.0f, humid, cfg_.zielToleranz);
     if (!isnan(p)) zsProgSek_ = p;
     zsProgMs_ = now ? now : 1;
   }
@@ -389,10 +389,10 @@ void SaunaController::learnEta(uint32_t now) {
 }
 
 void SaunaController::modellInit(const PlantStatus& ps, uint32_t now, bool dampfLaeuft) {
-  art_ = hSoll_ > 0 ? 1 : 0;
   hsim_.init(ps.tIst, ps.hIst);
   frei_ = hsim_;
-  if (dampfLaeuft) hsim_.tVerd = modell_.tSiede;   // Übernahme: Sieden unbekannt, als vorbei annehmen
+  const bool heiss = dampfGesehen_ && (uint32_t)(now - dampfMs_) < WASSER_HEISS_MS;
+  if (dampfLaeuft || heiss) { hsim_.tVerd = modell_.tSiede; hsim_.siedet = true; }   // Übernahme: Sieden unbekannt, als vorbei annehmen
   simMs_ = now; prognoseMs_ = 0; prognoseSek_ = NAN; etaMaxSek_ = 0;
 }
 
@@ -404,17 +404,18 @@ void SaunaController::modellStep(const PlantStatus& ps, uint32_t now) {
   if (!ps.valid || !hsim_.ok) return;   // Busausfall: Modell steht
   float dt = ms > 30000 ? 30.0f : ms / 1000.0f;
   bool verd = ps.verdampfer && humidWanted() && !wasserLeer_;
-  frei_.step(modell_, art_, dt, tSoll_, ps.ofen, verd);
-  hsim_.step(modell_, art_, dt, tSoll_, ps.ofen, verd);
+  frei_.step(modell_, dt, tSoll_, ps.ofen, verd);
+  hsim_.step(modell_, dt, tSoll_, ps.ofen, verd);
   hsim_.korrigiere(modell_, ps.tIst, ps.hIst, dt);
   hsim_.tempo(frei_, ps.tIst, dt);
+  if (verd && hsim_.siedet) { dampfGesehen_ = true; dampfMs_ = now; }
 }
 
 bool SaunaController::modellPrognose(uint32_t now, float& sek) {
   if (!modellAktiv_ || !modell_.valid() || !hsim_.ok) return false;
   if (!prognoseMs_ || (uint32_t)(now - prognoseMs_) >= 2000) {
     bool humid = humidWanted() && !wasserLeer_;
-    prognoseSek_ = heizPrognose(modell_, art_, hsim_, tSoll_, hSoll_, humid, cfg_.zielToleranz);
+    prognoseSek_ = heizPrognose(modell_, hsim_, tSoll_, hSoll_, humid, cfg_.zielToleranz);
     prognoseMs_ = now ? now : 1;
   }
   if (isnan(prognoseSek_)) return false;

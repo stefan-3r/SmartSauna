@@ -85,6 +85,20 @@ Ungültige Ist-Werte werden nicht gesendet (der letzte Wert bleibt stehen; `safe
 | `sauna/in/door` | string |  | Türsensor (Eingang) | Türzustand aus ioBroker: closed, open oder unknown (HmIP UNREACH). Bei jeder Änderung und alle 60 s senden; nach 180 s ohne Nachricht gilt die Tür als unbekannt. Retained Nachrichten ignoriert die Firmware Beispiel: `closed` |
 <!-- OBJEKTE:ENDE -->
 
+## ioBroker als Broker (mqtt-Adapter, Server-Modus)
+Die Angaben zu den Adapter-Optionen stammen aus README und Changelog von ioBroker.mqtt; die Kombination ab 9.4.0 ist mit dieser Steuerung noch nicht erprobt.
+
+**Befehle und Türsensor kommen nicht an?** Die Firmware verwirft retained Nachrichten. Der Adapter sendet Schreibzugriffe auf `mqtt.0.sauna.cmd.*` und `in.door` aber mit Retain-Flag, solange „Publish messages without retain flag“ aus ist.
+
+**Diese Option nie allein einschalten.** Der Adapter speichert die Werte und sendet sie bei jedem (Neu-)Verbinden erneut, dann ohne Retain-Flag: Die Steuerung würde einen alten `cmd/start_hot` als frischen Befehl ausführen und **den Ofen starten**, ein alter Türzustand gälte als aktuell.
+
+- **ab Version 9.4.0:** zuerst „Do not replay topics“ = `sauna/cmd/#, sauna/in/#` eintragen und „Publish own states on connect“ ausschalten, dann erst „Publish messages without retain flag“ einschalten. Die Retain-Option gilt für die ganze Instanz, also auch für andere Geräte an diesem Broker.
+- **ältere Versionen:** Option aus lassen und aus einem Skript senden: `sendTo('mqtt.0', 'sendMessage2Client', { topic: 'sauna/in/door', message: 'closed', retain: false })`.
+
+**Datenpunkte:** Ein State entsteht erst, wenn auf seinem Topic zum ersten Mal etwas ankommt. Ab Version 9.5.0 lassen sich `cmd`-Topics über die Tabelle „Create topics at start“ vorab anlegen.
+
+**Namen, Einheiten, Rollen:** [tools/iobroker/sauna-mqtt-objekte.js](../../tools/iobroker/sauna-mqtt-objekte.js) als Skript im JavaScript-Adapter anlegen. Es wird mit der Tabelle oben aus `tools/iobroker/objekte.json` erzeugt (`node tools/iobroker/gen.mjs`, Prüfung mit `--check`).
+
 ## Chip-Temperatur
 - Der ESP32 misst seine Chiptemperatur mit dem internen Sensor (`temperatureRead`, 1-s-Takt, Glättung ca. 5 s) und sendet `system/chip_temperature` (höchstens alle 30 s) und `system/chip_overheat` (sofort bei Änderung). Keine Anzeige im UI.
 - Betriebssichtbarkeit: `system/reset_reason` (Grund des letzten Neustarts; `TASK_WDT`, `INT_WDT`, `PANIC`, `BROWNOUT` sind Störungen, `POWERON`/`SW` normal), `system/heap_min`, `system/heap_block_min`, `system/stack_min` (Tiefstwerte in Bytes, höchstens alle 60 s, nur bei Änderung; Quellen `esp_get_minimum_free_heap_size`, `diag::uiBlockMinBytes`, `diag::stackFreeMin`). Warnschwellen: Stack unter 1000 B, Heap-Block unter ca. 20 KB. Auch im Produktiv-Env ohne `/log` sichtbar. In der Simulation (`plant sim`) wie alles andere nicht veröffentlicht.

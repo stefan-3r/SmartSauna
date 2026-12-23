@@ -84,7 +84,7 @@ void UiRunner::tick() {
   bool mqttOn = strcmp(mqttStatus(), "aus") != 0, mqttOk = strcmp(mqttStatus(), "ja") == 0;
   SystemInfo si;
   netIp(si.ip, sizeof si.ip);
-  snprintf(si.firmware, sizeof si.firmware, "%s", BUILD_REV);
+  snprintf(si.firmware, sizeof si.firmware, "%s", FW_VERSION);
   si.sim = ci.sim;
   si.rssi = wlan ? (int16_t)netRssi() : 0;
   diag::uiStage = 3;

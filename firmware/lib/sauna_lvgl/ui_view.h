@@ -1,6 +1,7 @@
 #pragma once
 #include "lvgl.h"
 #include "../sauna_ui/ui_types.h"
+#include "effects.h"
 
 // LVGL-View der Sauna-UI. Rendert nur das UiModel (Presenter-Muster, docs/de/architektur.md Abschnitt 4), kennt keine Hardware.
 // Eingaben (Tipps) kommen als UiEvent über den Callback zurück. Aufruf nur aus dem ui-Task.
@@ -14,6 +15,8 @@ class UiView {
   void update(const UiModel& m);   // baut die Seite nur bei geändertem Modell neu; der Wert-Dialog wird an Ort und Stelle aktualisiert (Dauerdruck auf Plus/Minus)
  static void onClick(lv_event_t* e);   // intern (LVGL-Callback)
   static void onPress(lv_event_t* e);
+  void otaBildschirm(bool an);      // Vollbild "Update läuft" über allem (lv_layer_sys), nicht antippbar
+  UiEffects& effects() { return fx_; }  // Simulator und Tests
   static void onDial(lv_event_t* e);    // Kreisgeste im Wert-Dialog
   // Diagnose (Touch-Log): Neuaufbauten, ausgelöste Klicks, Ereignis-Code des Klickziels von o oder seinen Eltern (-1 = keins)
   uint32_t rebuilds() const { return rebuilds_; }
@@ -29,9 +32,13 @@ class UiView {
   void info(const UiModel& m);
   void toast(const UiModel& m);
   void emit(UiEventType t, int index = 0);
+  void wirken(const UiModel& m);        // Dauer-Effekte (Glühen, Blasen) und Konfetti aus dem Modell ableiten; bei jedem update()
   void setDlgValue(const char* v);      // Zahl groß, Einheit klein daneben
   void dial(lv_event_code_t c);
   static void onBlink(lv_timer_t* t);
+  UiEffects fx_;
+  lv_obj_t* ota_ = nullptr;
+  State fxState_ = State::AUS;
   lv_obj_t* syncDot_ = nullptr;     // blinkendes Abgleichslicht der Leiste (nur bei sync == 1), sonst nullptr
   bool blinkHell_ = true;
   lv_obj_t* root_ = nullptr;

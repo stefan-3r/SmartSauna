@@ -20,11 +20,16 @@ try:
     stamp = datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d %H:%M:%S")
 except Exception:   # z. B. Windows ohne tzdata: lokale Zeit des Rechners
     stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+try:
+    with open(os.path.join(env["PROJECT_DIR"], "..", "VERSION"), encoding="utf-8") as f:
+        version = f.read().strip()
+except OSError:
+    version = "?"
 gen = os.path.join(env.subst("$BUILD_DIR"), "gen")
 os.makedirs(gen, exist_ok=True)
 with open(os.path.join(gen, "build_info.h"), "w", encoding="utf-8") as f:
     rev = git("rev-parse", "--short", "HEAD") or "?"
     if git("status", "--porcelain", "--", ".", ":!.vscode"):
         rev += "*"
-    f.write('#pragma once\n#define BUILD_INFO "%s | %s"\n#define BUILD_REV "%s"\n' % (subject, stamp, rev))
+    f.write('#pragma once\n#define BUILD_INFO "%s | %s"\n#define BUILD_REV "%s"\n#define FW_VERSION "%s"\n' % (subject, stamp, rev, version))
 env.Append(CPPPATH=[gen])

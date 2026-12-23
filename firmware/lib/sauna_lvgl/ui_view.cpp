@@ -127,6 +127,7 @@ void UiView::build(lv_obj_t* screen, EventCb cb, void* user) {
   lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
   root_ = screen;
   lv_obj_set_user_data(root_, this);
+  fx_.init();
   lv_timer_create(onBlink, 500, this);   // 1 Hz Blinken; ändert nur die Deckkraft des 12-px-Lichts, kein Neuaufbau
 }
 
@@ -135,6 +136,29 @@ void UiView::setBlink(bool hell) {
   if (syncDot_) lv_obj_set_style_bg_opa(syncDot_, hell ? LV_OPA_COVER : LV_OPA_30, 0);
 }
 void UiView::onBlink(lv_timer_t* t) { UiView* v = (UiView*)lv_timer_get_user_data(t); if (v->syncDot_) v->setBlink(!v->blinkHell_); }
+
+// Karten der Wertezeile (wie in home(): Position 16/48, Höhe HT, Breite KW bzw. voll ohne Verdampfer)
+static lv_area_t karteTemp() {
+#if HAS_STEAMER
+  return {16, 48, 16 + (INNEN - 12) / 2 - 1, 48 + 200 - 1};
+#else
+  return {16, 48, 16 + INNEN - 1, 48 + 184 - 1};
+#endif
+}
+#if HAS_STEAMER
+static lv_area_t karteFeuchte() { const int kw = (INNEN - 12) / 2; return {16 + kw + 12, 48, 16 + INNEN - 1, 48 + 200 - 1}; }
+#endif
+
+void UiView::wirken(const UiModel& m) {
+  const ViewModel& v = m.home;
+  const bool lauf = m.screen == UiScreen::HOME && !m.sleeping && (v.screen == State::AUFHEIZEN || v.screen == State::BETRIEBSBEREIT);
+  if (have_ && lauf && fxState_ == State::AUFHEIZEN && v.screen == State::BETRIEBSBEREIT) fx_.confetti();   // Übergang Aufheizen -> Bereit
+  fxState_ = (m.screen == UiScreen::HOME && !m.sleeping) ? v.screen : State::AUS;
+  fx_.glow(lauf && v.heiztOfen, karteTemp());
+#if HAS_STEAMER
+  fx_.bubbles(lauf && v.heiztVerdampfer, karteFeuchte());
+#endif
+}
 
 void UiView::emit(UiEventType t, int index) { if (cb_) { UiEvent e; e.type = t; e.index = index; cb_(e, user_); } }
 
@@ -194,6 +218,7 @@ void UiView::update(const UiModel& m) {
   lv_indev_t* in = lv_indev_get_next(nullptr);
   const bool gedrueckt = in && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED;
   if (!gedrueckt) aufschubSeit_ = 0;
+  wirken(m);
   if (have_ && !memcmp(&prev_, &m, sizeof m)) return;
   // Wert-Dialog: nur Zahl und Ring nachführen, damit gehaltene Plus/Minus-Tasten nicht verschwinden
   if (have_ && arc_ && m.screen == UiScreen::WERT_DIALOG && prev_.screen == UiScreen::WERT_DIALOG && !strcmp(prev_.dlgLabel, m.dlgLabel) &&
@@ -694,5 +719,34 @@ void UiView::toast(const UiModel& m) {
   lv_obj_t* l = label(t, m.message, &sauna_text_19, 0xFFFFFF);
   lv_obj_set_width(l, 268); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_move_foreground(t);
+}
+
+void UiView::otaBildschirm(bool an) {
+  if (!an) { if (ota_) { lv_obj_delete(ota_); ota_ = nullptr; } return; }
+  if (ota_) return;
+  ota_ = lv_obj_create(lv_layer_sys());
+  lv_obj_remove_style_all(ota_);
+  lv_obj_set_size(ota_, theme::WIDTH, 480);
+  lv_obj_add_flag(ota_, LV_OBJ_FLAG_CLICKABLE);   // fängt Tipps ab
+  lv_obj_set_style_bg_color(ota_, lv_color_white(), 0); lv_obj_set_style_bg_opa(ota_, LV_OPA_COVER, 0);
+  // Symbol: Pfeil in eine Ablage (Linien, ohne Bitmap und ohne Transformation)
+  static const lv_point_precise_t SCHAFT[] = {{160, 110}, {160, 200}}, SPITZE[] = {{125, 165}, {160, 200}, {195, 165}},
+                                  ABLAGE[] = {{100, 200}, {100, 240}, {220, 240}, {220, 200}};
+  auto linie = [this](const lv_point_precise_t* p, int n) {
+    lv_obj_t* l = lv_line_create(ota_);
+    lv_line_set_points(l, p, n);
+    lv_obj_set_style_line_width(l, 10, 0); lv_obj_set_style_line_rounded(l, true, 0);
+    lv_obj_set_style_line_color(l, lv_color_hex(theme::ORANGE), 0);
+  };
+  linie(SCHAFT, 2); linie(SPITZE, 3); linie(ABLAGE, 4);
+  auto text = [this](const char* t, const lv_font_t* f, int y, lv_color_t c) {
+    lv_obj_t* l = lv_label_create(ota_);
+    lv_label_set_text(l, t);
+    lv_obj_set_style_text_font(l, f, 0); lv_obj_set_style_text_color(l, c, 0);
+    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, y);
+  };
+  text("Update läuft", &sauna_text_34, 280, lv_color_black());
+  text("Over-the-Air-Update", &sauna_text_18, 334, lv_color_hex(0x777777));
+  text("Neustart folgt automatisch", &sauna_text_18, 362, lv_color_hex(0x777777));
 }
 }  // namespace sauna

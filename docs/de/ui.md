@@ -59,7 +59,7 @@ Menü (Zahnrad): Programm, Zeitstart, Jetzt lüften (im Betrieb gesperrt, in LÜ
 2. **Wert ändern:** der Wert groß in der Mitte, darum ein Ring für die Lage im Bereich (Orange Temperatur, Blau Feuchte, Schwarz Zeit), Minus und Plus, unten „Fertig“; „←“ verwirft. Gedrückt halten wiederholt schneller. Zusätzlich **Kreisgeste**: Kreisen im Uhrzeigersinn erhöht, dagegen verringert (Fläche über dem Ring, ab 28 px Abstand zur Mitte, je `270° / Schrittzahl` ein Schritt); in der Web-Seite nur Plus/Minus. Helligkeitswerte wirken im Dialog sofort, Zurück ohne Fertig stellt den gespeicherten Wert wieder her. Keine Erklärtexte, keine Angabe von Schrittweite oder Bereich.
 3. **Zeitstart:** Aktiv (Schiebeschalter), Programm (zwei Kacheln Heiß/Feucht), Fertig um (Uhrzeit-Dialog: Stunde 1er-, Minute 5er-Schritte), Start ca. (errechnet), Zuletzt (Ergebnis des letzten Versuchs). Verhalten und Grenzen: `docs/de/sicherheit.md`.
 4. **System:** Lüften nach, Lüftdauer, Nachheiztemperatur, Display aus nach, Helligkeit normal und gedimmt, Neustart (breiter Taster, der erste Tipp fragt nach, der zweite löst aus). Ab sechs Zeilen kompakte, scrollbare Liste.
-5. **Info** (nur Anzeige): Bus, Wasser, Tür, WLAN, IP-Adresse, MQTT, Firmware (Commit). Warnungen gelb, Störungen rot. Erreichbar über das Menü und per Tipp auf ein Symbol der Statusleiste (die zugehörige Zeile wird sichtbar gescrollt).
+5. **Info** (nur Anzeige): Bus, Wasser, Tür, WLAN, IP-Adresse, MQTT, Firmware (Versionsnummer aus `VERSION`). Warnungen gelb, Störungen rot. Erreichbar über das Menü und per Tipp auf ein Symbol der Statusleiste (die zugehörige Zeile wird sichtbar gescrollt).
 
 Senden und Analyse auf dem Bus gibt es nur in der Web-Entwickleransicht (`/analyse`), nicht auf dem Display.
 
@@ -77,6 +77,8 @@ Senden und Analyse auf dem Bus gibt es nur in der Web-Entwickleransicht (`/analy
 
 - „Bereit“ ist schwarz (Haken plus Text), Lüften und Nachheizen ohne Farbe. Restzeit: Timer-Symbol und schwarzer, rückwärts laufender Balken (10 px, rund).
 - Das Backlight wird gedimmt statt eines Nachtmodus.
+- **Effekte** (`lib/sauna_lvgl/effects.*`, Overlay über der Ansicht, nicht antippbar, kein Eingriff in Bedienung oder Anlage): oranger Schein um die Temperaturkarte, solange der Ofen heizt; Blasen in der Feuchtekarte, solange der Verdampfer heizt; einmal Konfetti beim Wechsel von „Heizt auf“ zu „Bereit“. Sie laufen nur auf der Startseite in diesen Zuständen; der Takt (50 ms, beim Konfetti 33 ms) ist nur dann aktiv. Das Konfetti schießt aus zwei Kanonen unten nach oben und segelt langsam herab.
+- **Update-Bildschirm:** Sobald ein Over-the-Air-Update beginnt, zeigt das Display „Update läuft“ (nicht antippbar). Er verschwindet mit dem Neustart, nach einem gemeldeten Fehler oder spätestens nach 2 Minuten.
 
 ## 9. Ofen ohne Verdampfer (`-DHAS_STEAMER=0`)
 Eine große Taste **Start** (Standardprogramm), keine Feuchtekarte: Temperatur in voller Breite (große Zahl), darunter die Restzeit. Statusleiste „Heizt auf“ / „Bereit“ ohne Programmname. Programmmenü „Standard“ und „Frei starten“ ohne Feuchte, Zeitstart ohne Programmzeile. Der Controller lehnt Feuchtewerte und das Programm Feucht ab. Bilder: `docs/img/ui-display-ohne-verdampfer.png`.

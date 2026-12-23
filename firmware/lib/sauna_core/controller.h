@@ -71,10 +71,12 @@ class SaunaController {
   bool doorSeen_ = false;                 // im Türfenster wurde die Tür geöffnet: keine Leerlauf-Abschaltung in diesem Lauf
   bool leerlaufAus_ = false;
   EtaModel eta_;                          // gelernte Aufheizzeiten (NVS)
-  HeizModell modell_;                     // Parameter des Heizmodells (vorerst Testwerte, eta.h)
+  HeizModell modell_;                     // Parameter des Heizmodells (eta.h)
+  static constexpr uint32_t WASSER_HEISS_MS = 10UL * 60UL * 1000UL;   // so lange nach dem letzten Dampf gilt das Wasser als siedend (Annahme)
+  bool dampfGesehen_ = false;
+  uint32_t dampfMs_ = 0;                  // letzter Zeitpunkt mit siedendem Verdampfer
   HeizSim hsim_, frei_;                   // Modellzustand des laufenden Aufheizens (nachgeführt) und freilaufend ohne Messung (liefert den Tempofaktor)
   bool modellAktiv_ = false;              // Schalter (NVS): erst damit gelten Prognose, Zeitstrahl und MQTT-Zeit
-  int art_ = 0;                           // Parametersatz: 0 Heiß, 1 Feucht (bei Programmstart)
   uint32_t simMs_ = 0, prognoseMs_ = 0, etaMaxSek_ = 0;   // etaMaxSek_: größte Prognose dieses Laufs
   float prognoseSek_ = NAN;               // letzte Modellprognose (Restsekunden zum Zeitpunkt prognoseMs_)
   uint32_t startMs_ = 0, tDoneMs_ = 0, hDoneMs_ = 0;

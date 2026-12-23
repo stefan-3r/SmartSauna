@@ -12,6 +12,8 @@ static UiRunner* runner = nullptr;
 static sauna::UiView view;
 static bool ready = false;
 static uint8_t lastBl = 255;
+static volatile bool otaAn = false;
+static const uint32_t OTA_MAX_MS = 120000;   // abgebrochener Upload ohne Ende-Meldung: Bildschirm wieder freigeben
 static const int PUFFER_ZEILEN = 20;   // Teilpuffer 320 x 20 x 2 B = 12,8 KB; bewusst nicht kleiner
 
 // LVGL-Assert (z. B. kein Speicher): Zeile ins Log, dann Neustart. Vorher hing der ui-Task in while(1), Display und Web-UI standen still.
@@ -90,8 +92,18 @@ void lvglUiBegin(UiRunner& ui) {
   Con.printf("# display: LVGL bereit (Heap frei %u B)\n", (unsigned)ESP.getFreeHeap());
 }
 
+void lvglUiOta(bool an) { otaAn = an; }
+
 void lvglUiLoop() {
   if (!ready) return;
+  static bool otaDa = false;
+  static uint32_t otaSeit = 0;
+  if (otaAn != otaDa) {
+    otaDa = otaAn; otaSeit = millis();
+    view.otaBildschirm(otaDa);
+    if (otaDa) st7796::setBacklight(100); else lastBl = 255;   // auch aus dem Ruhezustand sichtbar
+  }
+  if (otaDa && millis() - otaSeit > OTA_MAX_MS) otaAn = false;
   static uint32_t lastModel = 0;
   uint32_t now = millis();
   if (now - lastModel >= 50) {   // Modell mit 20 Hz abgleichen, LVGL selbst häufiger bedienen
@@ -103,7 +115,7 @@ void lvglUiLoop() {
     view.update(m);
     diag::uiStage = 22;
     diag::uiRebuilds = view.rebuilds(); diag::uiInPlace = view.inPlace();
-    if (m.backlight != lastBl) { lastBl = m.backlight; st7796::setBacklight(m.backlight); }
+    if (!otaDa && m.backlight != lastBl) { lastBl = m.backlight; st7796::setBacklight(m.backlight); }
   }
   diag::uiStage = 25;
   lv_timer_handler();

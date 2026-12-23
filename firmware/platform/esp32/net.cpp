@@ -13,6 +13,7 @@
 #include "webicon.h"
 #endif
 #include <ElegantOTA.h>
+#include "lvgl_ui.h"
 #include "secrets.h"
 #ifndef NTP_SERVER
 #define NTP_SERVER "pool.ntp.org"   // optional in secrets.h: z. B. der lokale Router
@@ -186,6 +187,8 @@ static void wifiEvent(arduino_event_id_t ev, arduino_event_info_t info) {
 
 void netOtaPrepare(const char* grund) {
   uint32_t vor = ESP.getFreeHeap(), vorMax = ESP.getMaxAllocHeap();
+  lvglUiOta(true);
+  if (FEATURE_DISPLAY) delay(200);   // ui-Task zeichnet, bevor der Upload das Flash beschreibt
   mqttStop();
   adcProbeRelease();
   Con.printf("# OTA-Vorbereitung (%s): Heap frei %u -> %u B (vorher größter Block %u B), Log-Puffer wird freigegeben\n", grund, (unsigned)vor,
@@ -213,12 +216,12 @@ void netBegin(SharedValues& values, ControlRunner& ctl, UiRunner* ui) {
   ArduinoOTA.setPassword(OTA_PASSWORD);
   ArduinoOTA.onStart([]() { netOtaPrepare("ArduinoOTA"); });
   ArduinoOTA.onEnd([]() { Con.printf("# OTA fertig, Neustart\n"); });
-  ArduinoOTA.onError([](ota_error_t e) { Con.printf("# OTA-Fehler %u\n", e); });
+  ArduinoOTA.onError([](ota_error_t e) { lvglUiOta(false); Con.printf("# OTA-Fehler %u\n", e); });
   ArduinoOTA.begin();
   // HTTP-OTA (ElegantOTA): Benutzer "sauna", Passwort = OTA_PASSWORD (Basic Auth)
   ElegantOTA.begin(&httpServer, "sauna", OTA_PASSWORD);
   ElegantOTA.onStart([]() { netOtaPrepare("HTTP-OTA"); });
-  ElegantOTA.onEnd([](bool ok) { Con.printf("# HTTP-OTA %s\n", ok ? "fertig" : "FEHLER"); });
+  ElegantOTA.onEnd([](bool ok) { if (!ok) lvglUiOta(false); Con.printf("# HTTP-OTA %s\n", ok ? "fertig" : "FEHLER"); });
   setupRoutes();
   static const char* hdrs[] = {"Origin"};
   httpServer.collectHeaders(hdrs, 1);
