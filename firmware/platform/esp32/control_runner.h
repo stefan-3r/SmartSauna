@@ -30,7 +30,7 @@ struct ControlInfo {
 };
 
 // Besitzt Controller, Anlage und Sensoren; läuft im control-Task (10 Hz). Andere Tasks sprechen nur über post und snapshot.
-// Ohne Display lauffähig: das Display ist nur ein weiteres Frontend (FEATURE_DISPLAY, später).
+// Ohne Display lauffähig: das Display ist nur ein weiteres Frontend (FEATURE_DISPLAY).
 class ControlRunner {
  public:
   ControlRunner();

@@ -136,7 +136,7 @@ stateDiagram-v2
     state "LÜFTEN_NACHHEIZEN" as LUEFTEN
 ```
 
-Kein Rückweg von BETRIEBSBEREIT nach AUFHEIZEN (verhindert Flattern). Das Zahnrad öffnet jederzeit die Einstellungen, das Programm läuft dabei weiter. Schlafmodus und Fehlerleiste laufen parallel, sie sind keine eigenen Zustände. Quelle: `docs/de/ui.md` §4–5, Vorschau Entwurfsdatei (nicht Teil dieses Repos).
+Kein Rückweg von BETRIEBSBEREIT nach AUFHEIZEN (verhindert Flattern). Das Zahnrad öffnet jederzeit die Einstellungen, das Programm läuft dabei weiter. Schlafmodus und Fehlerleiste laufen parallel, sie sind keine eigenen Zustände. Quelle: `docs/de/ui.md` §4–5.
 
 ## 5. Schreibmodus der echten Anlage
 
@@ -156,7 +156,7 @@ stateDiagram-v2
     Gesperrt --> [*]: bleibt aus bis Neustart
 ```
 
-Ruhend heißt: Sitzung steht, bis sich das Soll tatsächlich ändert (nach Neustart oder Verbindungsverlust). Quelle: `SAFETY.md` Abschnitt Sicherheit.
+Ruhend heißt: Sitzung steht, bis sich das Soll tatsächlich ändert (nach Neustart oder Verbindungsverlust). Quelle: `SAFETY.md`, `docs/de/sicherheit.md`.
 
 ## 6. Wo steht was
 
@@ -166,7 +166,7 @@ Ruhend heißt: Sitzung steht, bis sich das Soll tatsächlich ändert (nach Neust
 | Hardware und Platine | `docs/de/hardware.md`, `docs/de/platine.md` |
 | Gehäuse | `docs/de/gehaeuse.md` |
 | Firmware-Architektur | `docs/de/architektur.md` |
-| UI-Konzept | `docs/de/ui.md` |
+| Bedienoberfläche | `docs/de/ui.md` |
 | MQTT-Schnittstelle | `docs/de/mqtt.md` |
 | Sicherheit und Betrieb | `docs/de/sicherheit.md` |
 | Build, Test, Deploy | `python3 -I firmware/scripts/fw.py build\|test\|ota` |

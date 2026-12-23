@@ -4,10 +4,6 @@
 **Belege:** Alle Aussagen stammen aus Mitschnitten des Busses und aus dem Betrieb der Steuerung an einem Ofen; die Rohmitschnitte gehören nicht zum Repo. Jede Aussage trägt eine Konfidenz.
 **Änderungsregel:** Neue Erkenntnisse mit Konfidenz hier eintragen und, wenn möglich, einen kurzen dekodierten Auszug im Pull Request beilegen.
 
-## Ziel
-
-**Die Saunasteuerung (Ofen, Temperatur, Dauer, Feuchte/Verdampfer, Lüfter, Anzeige der Ist-Werte) soll vollständig über den ESP32 laufen**, an Stelle des Griffin-Bedienteils, mit unveränderter Leistungseinheit. Das Protokoll wird daher so weit analysiert, bis jeder dafür nötige Befehl und jede Antwort verstanden und von uns erzeugbar ist. Die LE beantwortet unsere Telegramme zuverlässig; offen sind nur die Punkte mit niedriger Konfidenz unten.
-
 ## Rahmung
 
 Der Bus ist **normales UART 8N1, nicht invertiert** (Ruhe = A>B), Prüfsumme **CRC-16/XMODEM** ab dem zweiten Byte <sub>🟢10</sub> (Griffin-Mitschnitte, LE-Antworten, eigene beantwortete Sendungen). Alle Hexwerte in dieser Datei sind **wahre Bytes**.
@@ -30,7 +26,7 @@ Hinter jeder Aussage klein: <sub>🔴1–3 vermutet/ganz unsicher</sub> · <sub>
 | Bus-Rolle      | antwortet auf jedes Telegramm des BT (Hälfte B) <sub>🟢9</sub>                                                                               | sendet im festen Takt (Master, Hälfte A) <sub>🟢9</sub>           |
 | Versorgung     | liefert ca. +13 V auch ohne BT <sub>🟢9</sub>                                                                                       | wird über den Bus versorgt (ca. 15 mA) <sub>🟢8</sub>             |
 | Sollwerte      | übernimmt Soll-Temperatur, Dauer, Feuchte per Befehl und liefert sie auf Abfrage zurück <sub>🟢9</sub>               | stellt sie am Gerät ein und schickt sie als Befehl <sub>🟢8</sub> |
-| Regelung       | LE regelt Temperatur und Feuchte selbst (Zweipunktregelung, Schaltbit 0x80) <sub>🟢8</sub>                                                   | gibt nur Sollwerte vor <sub>🟢9</sub>                             |
+| Regelung       | LE regelt Temperatur und Feuchte selbst (Zweipunktregelung, Heizbits in der Antwort auf `64`) <sub>🟢8</sub>                                                   | gibt nur Sollwerte vor <sub>🟢9</sub>                             |
 | Dauer/Restzeit | **zählt herunter und liefert die Restdauer in jeder `65`-Antwort** <sub>🟢8</sub>; am Ende beendet die LE selbst <sub>🟢9</sub>         | zeigt die Restzeit an (aus der `65`-Antwort) <sub>🟢9</sub>       |
 
 Unser ESP32 ersetzt das BT. Die LE bleibt unangetastet (Sicherheitsregeln: `SAFETY.md`).
@@ -39,7 +35,7 @@ Unser ESP32 ersetzt das BT. Die LE bleibt unangetastet (Sicherheitsregeln: `SAFE
 
 - **Master/Slave im festen Takt:** alle **0,498 s** (497,6 ms) ein Telegramm („Slot“) des BT, die LE antwortet auf jedes <sub>🟢9</sub>. Das BT schaltet seinen Treiber im Ruhepegel ein (78–181 µs vor dem Startbit) und 60–410 µs nach dem Stoppbit wieder aus; die LE schaltet ihren Treiber 1,1–1,6 ms danach ein (Ruhepegel), sendet den Vorspann `CC CC CC CC F0` und dann ihre Antwort, erstes Byte 2,5–3,0 ms nach dem Ende des BT-Telegramms <sub>🟢9</sub>.
 - **Längen:** Das Längenbyte L = 0x41 + Anzahl Bytes (Code + Daten): `42` Abfrage (nur Code), `43` an/aus-Befehle, `44` 16-Bit-Sollwerte, `45`/`48` Zusatzbefehle; Antworten auf `64`/`65`/`25` haben L = `48` (Code + 6 Bytes) <sub>🟢10</sub>.
-- **12-Slot-Raster (5,97 s):** Das BT fragt zyklisch `64` (Schaltzustand), `65` (Ist-Werte, Restdauer), `25` (Nachlauf) in drei aufeinanderfolgenden Slots, danach folgen 9 **freie Slots** <sub>🟢8</sub>. In freien Slots kommen Befehle (bei Bedienung, je einer pro Slot) und `B7` alle 62 Slots (30,85 s), selten `8C`, `51` <sub>🟡6</sub>. Unser ESP fährt dasselbe Raster (`tx session`) und wird beantwortet <sub>🟢9</sub>.
+- **12-Slot-Raster (5,97 s):** Das BT fragt zyklisch `64` (Schaltzustand), `65` (Ist-Werte, Restdauer), `25` (Nachlauf) in drei aufeinanderfolgenden Slots, danach folgen 9 **freie Slots** <sub>🟢8</sub>. In freien Slots kommen Befehle (bei Bedienung, je einer pro Slot) und `B7` alle 62 Slots (30,85 s), selten `8C`, `51` <sub>🟡6</sub>. Unser ESP fährt dasselbe Raster und wird beantwortet <sub>🟢9</sub>.
 - **Antwort-Inhalt:** Die LE wiederholt den Code (bei Befehlen auch die Daten) und hängt ihre Daten und CRC an; das Echo taugt als Quittung <sub>🟢9</sub>.
 - **Zwei Absender:** Bitzeit BT 127,2 µs (7862 Bd), LE 128,0 µs (7812 Bd) <sub>🟢9</sub>; ein UART mit 7840 Bd liest beide.
 
@@ -69,7 +65,7 @@ BT:                  54 51 L 09 07 51 <Code> <Daten> <CRC hi> <CRC lo>
 LE:  CC CC CC CC F0  54 52 L 07 0A 51 <Code> <Daten> <CRC hi> <CRC lo>
 ```
 
-L = 0x41 + Anzahl (Code + Daten); CRC-16/XMODEM über alle Bytes ab dem zweiten. Ob `51`/`52` und `09 07`/`07 0A` Adressen sind, ist offen <sub>🔴3</sub>.
+L = 0x41 + Anzahl (Code + Daten); CRC-16/XMODEM über alle Bytes ab dem zweiten. Ob `51`/`52` und `09 07`/`07 0A` Adressen sind, ist unbekannt <sub>🔴3</sub>.
 
 **Abfragen** (nur Code)
 | Code | Antwort der LE (Daten) | Konfidenz |
@@ -78,7 +74,8 @@ L = 0x41 + Anzahl (Code + Daten); CRC-16/XMODEM über alle Bytes ab dem zweiten.
 | `65` | Restdauer (s, 16 Bit LE), `00 00`, Ist-Temperatur °C, Ist-Feuchte % | <sub>🟢9</sub> |
 | `25` | `00 00 00 00`, Nachlauf (s, 16 Bit LE) | <sub>🟢8</sub> |
 | `B7` | `D2` konstant | Bedeutung <sub>🔴2</sub> |
-| `51` | `00` | Bedeutung <sub>🔴2</sub> |
+| `23`, `51` | Ofen bzw. Verdampfer im Programm an (`01`) oder aus (`00`) | <sub>🟢8</sub> |
+| `29`, `53` | eingestellte Soll-Temperatur (ganze °C) bzw. Soll-Feuchte (%) | <sub>🟢8</sub> |
 
 **Befehle** (LE quittiert mit Echo von Code und Daten)
 | Telegramm | Bedeutung | Konfidenz |
@@ -106,7 +103,7 @@ L = 0x41 + Anzahl (Code + Daten); CRC-16/XMODEM über alle Bytes ab dem zweiten.
 | 1: 0x01 | Licht | <sub>🟡7</sub> |
 | 1: 0x04 | Lüfter | <sub>🟢10</sub> |
 | 1: 0x10 | Ofen ein (im Nachlauf: Trocknungsheizung) | <sub>🟢9</sub> |
-| 1: 0x08 | Bedeutung offen (in `98`, `88`, `58`) | <sub>🔴3</sub> |
+| 1: 0x08 | Bedeutung unbekannt (in `98`, `88`, `58`) | <sub>🔴3</sub> |
 | 1: 0x20 | Verdampfer | <sub>🟢9</sub> |
 | 1: 0x40 | Soll-Feuchte > 0 bei laufendem Programm (Ofen mit `52 00` → `10`, mit 50 % → `50`; Dauer allein → `00`) | <sub>🟢8</sub> |
 | 1: 0x80 | Nachlauf aktiv (`98` mit Trocknungsheizung, `88` nur Lüften) | <sub>🟢8</sub> |
@@ -124,4 +121,4 @@ L = 0x41 + Anzahl (Code + Daten); CRC-16/XMODEM über alle Bytes ab dem zweiten.
 
 ## 7. Hinweise zum Senden
 
-Die LE verwirft schlecht gerahmte Telegramme: Ein Startbit-Puls nach DE an (≥ 35–40 µs → LE verwirft das Telegramm: 30 µs 3/3, 35 µs 1/3, ab 40 µs 0/3), falsche CRC, und ein Müllbyte nach dem Telegramm führen zu keiner Antwort <sub>🟢9</sub>. Mit der wahren Rahmung (UART nicht invertiert, Treiber im Ruhepegel an, kein Endbyte) beantwortet die LE jedes Telegramm <sub>🟢9</sub>. Nebenfrage: Tiefpegel ca. 1 V gegen Griffin < 0,44 V <sub>🟠4</sub>, derzeit ohne Auswirkung.
+Die LE verwirft schlecht gerahmte Telegramme: Ein Startbit-Puls nach DE an (≥ 35–40 µs → LE verwirft das Telegramm: 30 µs 3/3, 35 µs 1/3, ab 40 µs 0/3), falsche CRC, und ein Müllbyte nach dem Telegramm führen zu keiner Antwort <sub>🟢9</sub>. Mit der wahren Rahmung (UART nicht invertiert, Treiber im Ruhepegel an, kein Endbyte) beantwortet die LE jedes Telegramm <sub>🟢9</sub>. Der Tiefpegel liegt bei ca. 1 V (Griffin < 0,44 V) <sub>🟠4</sub>, ohne beobachtete Auswirkung.

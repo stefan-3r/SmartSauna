@@ -120,13 +120,13 @@ void test_frei_feuchte_aus_und_starten() {
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 0); r.ev(UiEventType::ITEM, 2);
   TEST_ASSERT_TRUE(r.m().showStart);
   r.ev(UiEventType::ITEM, 1);   // Feuchte, Startwert aus der Feucht-Vorgabe 75
-  r.minus(70);                  // bis zum Mindestwert 10, dann "aus"
+  r.minus(70);                  // bis zum Mindestwert 20, dann "aus"
   r.minus(5);
   TEST_ASSERT_EQUAL_STRING("aus", r.m().dlgValue);
   r.minus(1);
   TEST_ASSERT_EQUAL_STRING("aus", r.m().dlgValue);
   r.plus(1);
-  TEST_ASSERT_EQUAL_STRING("10 %", r.m().dlgValue);
+  TEST_ASSERT_EQUAL_STRING("20 %", r.m().dlgValue);
   r.minus(1); r.ev(UiEventType::FERTIG);
   TEST_ASSERT_EQUAL_STRING("aus", r.m().items[1].value);
   r.ev(UiEventType::START);

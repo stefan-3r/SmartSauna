@@ -56,7 +56,7 @@ inline void liveTick() {}
 #endif
 
 // Betriebsart der Anlage, eine Quelle für Log, /state, /ui und MQTT: Simulation, Schreibmodus aktiv (wartet oder sendet) oder nur Beobachtung.
-// mqtt: englische Werte des MQTT-Vertrags (docs/mqtt.md, status/plant).
+// mqtt: englische Werte des MQTT-Vertrags (docs/de/mqtt.md, status/plant).
 inline const char* plantModeText(bool sim, bool mqtt = false) {
   if (sim) return "sim";
   if (liveActive()) return "bus-live";

@@ -81,7 +81,7 @@ static const MapW MAPW_ALLE[] = {
   {T_LAN, -1}, {T_LAUS, -1}, {T_25, -1}, {T_64, -1}, {T_65, -1}, {T_B7, -1}, {T_ANM2, -1}, {T_ANM, -1}, {T_25, -1},
   {T_64, -1}, {T_65, -1}, {T_8C, -1}, {T_51, -1}, {T_LAN, -1}, {T_25, -1}, {T_LAUS, -1}, {T_64, -1}, {T_65, -1},
 };
-static const MapW MAPW_PULS[] = {   // Startbit-Puls 0-80 µs, je drei Mal gemischt (protocol.md 32)
+static const MapW MAPW_PULS[] = {   // Startbit-Puls 0-80 µs, je drei Mal gemischt
   {T_25, 0}, {T_25, 40}, {T_25, 20}, {T_25, 50}, {T_25, 30}, {T_25, 60}, {T_25, 35}, {T_25, 80}, {T_25, 45},
   {T_25, 45}, {T_25, 0}, {T_25, 60}, {T_25, 20}, {T_25, 35}, {T_25, 40}, {T_25, 80}, {T_25, 30}, {T_25, 50},
   {T_25, 30}, {T_25, 80}, {T_25, 0}, {T_25, 45}, {T_25, 20}, {T_25, 35}, {T_25, 50}, {T_25, 60}, {T_25, 40},
@@ -362,7 +362,7 @@ void txCommand(const char* a) {
                 mk("Ofen ein", {code::OFEN, 0x01}), mk("Nachlaufzeit 45 min", {code::NACHLAUFZEIT, 0, 0, 0, 0, 0x8C, 0x0A}), mk("Zusatz 96", {code::ZUSATZ_96, 0, 0, 0x01})};
     vormerken(c, 5);
   }
-  else if (sscanf(a, "verdampfer ein %d %d", &n, &n2) == 2) {   // wie das Griffin ohne Ofen ein: Soll-Feuchte, Soll-T 40 °C, Dauer, Verdampfer an, 24 …, 96 … (Hypothese, protocol.md 34)
+  else if (sscanf(a, "verdampfer ein %d %d", &n, &n2) == 2) {   // wie das Griffin ohne Ofen ein: Soll-Feuchte, Soll-T 40 °C, Dauer, Verdampfer an, 24 …, 96 … (Hypothese)
     if (n < 20 || n > 100 || n2 < 1 || n2 > 360) { Con.printf("# tx verdampfer ein <20-100 %%> <1-360 min>\n"); return; }
     int ds = n2 * 60;
     Cmd c[6] = {mk("Soll-Feuchte", {code::FEUCHTE, (uint8_t)n}), mk("Soll-Temperatur", {code::TEMP, 0x90, 0x01}), mk("Dauer", {code::DAUER, (uint8_t)(ds & 0xFF), (uint8_t)(ds >> 8)}),
@@ -379,7 +379,7 @@ void txCommand(const char* a) {
     if (c == code::OFEN && !v) { Cmd cs[2] = {mk("Ofen aus", {code::OFEN, 0x00}), mk("Dauer 0", {code::DAUER, 0, 0})}; vormerken(cs, 2, true); }   // wie das Griffin: 22 00, dann 1E 00 00
     else { Cmd cs[1] = {mk(nm, {c, (uint8_t)v})}; vormerken(cs, 1, !v); }
   }
-  else if (!strcmp(a, "nachlauf aus")) { Cmd cs[1] = {mk("Nachlauf aus", {code::NACHLAUF_AUS})}; vormerken(cs, 1, true); }   // wie das Bedienteil (protocol.md 35)
+  else if (!strcmp(a, "nachlauf aus")) { Cmd cs[1] = {mk("Nachlauf aus", {code::NACHLAUF_AUS})}; vormerken(cs, 1, true); }   // wie das Bedienteil
   else if (sscanf(a, "temp %d", &n) == 1) {
     if (n < 40 || n > 110) Con.printf("# tx temp: 40-110 °C\n");
     else { int tv = n * 10; Cmd cs[1] = {mk("Soll-Temperatur", {code::TEMP, (uint8_t)(tv & 0xFF), (uint8_t)(tv >> 8)})}; vormerken(cs, 1); }

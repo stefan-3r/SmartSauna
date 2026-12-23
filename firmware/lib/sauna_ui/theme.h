@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-// Design-Tokens (docs/ui-konzept.md, Abschnitt 8). Gemeinsam für Display (LVGL) und Web-UI; Richtwerte bei 320 px Breite, am Gerät zu prüfen.
+// Design-Tokens (docs/de/ui.md). Gemeinsam für Display (LVGL) und Web-UI; Maße bei 320 px Breite.
 namespace sauna { namespace theme {
 constexpr uint32_t BG = 0xFFFFFF, FG = 0x000000, GRAU = 0x8A8A8A, GRAU_RAHMEN = 0xCCCCCC;
 constexpr uint32_t ORANGE = 0xE8741A;   // Wärme (Ofen, Temperatur)

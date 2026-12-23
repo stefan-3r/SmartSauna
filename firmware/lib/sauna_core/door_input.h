@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-// Türsensor-Eingang aus ioBroker (MQTT `in/door`, docs/mqtt.md). Rein, Zeit kommt als Parameter.
+// Türsensor-Eingang aus ioBroker (MQTT `in/door`, docs/de/mqtt.md). Rein, Zeit kommt als Parameter.
 // Ohne Meldung seit DOOR_TIMEOUT_MS oder bei "unknown" gilt die Tür als unbekannt.
 namespace sauna {
 
@@ -20,7 +20,7 @@ class DoorInput {
   bool got_ = false;
 };
 
-// Reed-Türkontakt an einem GPIO (docs/mqtt.md, config.h DOOR_SENSOR_PIN): entprellt, stabil erst nach DEBOUNCE_MS gleichem Pegel.
+// Reed-Türkontakt an einem GPIO (docs/de/mqtt.md, config.h DOOR_SENSOR_PIN): entprellt, stabil erst nach DEBOUNCE_MS gleichem Pegel.
 // Rein, Zeit als Parameter. Bis zum ersten stabilen Pegel UNBEKANNT.
 class ReedDebounce {
  public:

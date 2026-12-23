@@ -5,7 +5,7 @@
 #include "types.h"
 #include "door_input.h"
 
-// MQTT-Vertrag (docs/mqtt.md). Rein: baut und zerlegt nur Topics und Payloads, kein Netzwerk.
+// MQTT-Vertrag (docs/de/mqtt.md). Rein: baut und zerlegt nur Topics und Payloads, kein Netzwerk.
 // Topics: <prefix>/cmd/<name> (Befehle, nie retained), <prefix>/<gruppe>/<feld> (Zustand, retained, englisch), <prefix>/result, <prefix>/online.
 namespace sauna {
 

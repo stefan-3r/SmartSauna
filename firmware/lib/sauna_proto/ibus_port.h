@@ -4,7 +4,7 @@
 #include "telegram.h"
 
 // Vertrag zwischen Protokoll und Bus-Hardware (docs/de/architektur.md, Abschnitt 3/4).
-// Implementierungen: UartBusPort (ESP32), später ReplayPlant/SimPlant auf dem PC.
+// Implementierungen: UartBusPort (ESP32).
 // Der Empfangsweg ist offen; der Sendeweg (write) ist nur über TxGate erreichbar.
 class TxGate;
 

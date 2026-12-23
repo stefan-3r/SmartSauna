@@ -263,7 +263,7 @@ void UiView::update(const UiModel& m) {
   toast(m);
 }
 
-// Leiste (docs/ui-konzept.md Abschnitt 11): nur Symbole; auf der Startseite ist jedes antippbar und öffnet die Info-Zeile.
+// Leiste (docs/de/ui.md): nur Symbole; auf der Startseite ist jedes antippbar und öffnet die Info-Zeile.
 void UiView::bar(const UiModel& m) {
   const bool red = m.status.bus, start = m.screen == UiScreen::HOME;
   bool wachsend = false;   // eine Beschriftung füllt den Platz links und kürzt bei Bedarf; sonst Abstandshalter
@@ -362,7 +362,7 @@ void UiView::home(const UiModel& m) {
     return t;
   };
   lv_obj_t* p = c;   // Elternobjekt der folgenden Blöcke (laufende Zustände: Wertebereich, der den freien Platz gleichmäßig verteilt)
-  // Karten (docs/ui-konzept.md, Abschnitt 4 "Werte"): Zahl links, rechts daneben Symbol über Einheit, darunter Ziel und Balken. Immer dieselbe Größe;
+  // Karten (docs/de/ui.md): Zahl links, rechts daneben Symbol über Einheit, darunter Ziel und Balken. Immer dieselbe Größe;
   // nur eine dreistellige Zahl wird kleiner. Antippen der Karte öffnet die Einstellung. aktiv=false: nur grauer Wert an derselben Stelle.
   const int KW = (INNEN - 12) / 2;
   // slot 0 Temperatur, 1 Feuchte, 2 Restzeit: die laufenden Teile werden in dyn_ gemerkt (nachfuehren)

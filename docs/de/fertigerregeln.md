@@ -12,14 +12,14 @@ Quellen: PCBWay <https://www.pcbway.com/capabilities.html> und <https://www.pcbw
 | Via-Restring min | 0,15 | 0,20 (absolut 0,175) | 0,10 | **0,20** | 0,20 (Via 0,8/0,4) |
 | Bauteilloch (PTH) Bohrung | 0,15–6,0 | 0,5–5,6 | 0,5–5,6 | **0,5–5,6** | 0,8–1,3 |
 | PTH-Restring min | 0,15 (Standard); 0,254 (Tabelle "Advanced", Bauteilloch); 0,20 (Tolerances) | 0,30 | 0,30 | **0,30** | ≥ 0,35 |
-| NPTH Bohrung | wie oben | 0,5–5,6 | 0,5–5,6 | **0,5–5,6** (größere Löcher als Ausschnitt auf Edge.Cuts, z. B. Fingerloch 8 mm) | 3,2 (M3, Zapfen) |
+| NPTH Bohrung | wie oben | 0,5–5,6 | 0,5–5,6 | **0,5–5,6** (größere Löcher als Ausschnitt auf Edge.Cuts) | 2,7 (M2,5), 3,2 (RJ10-Pfosten), 4,3 (M4) |
 | Bohrung zu Bohrung min | 0,406 Bauteilloch (Advanced) | 0,30 | 0,30 | **0,40** | ≥ 1,2 |
 | NPTH zu Kupfer | 0,20 (min 0,15) | 0,25 | 0,25 | **0,25** | ≥ 1,2 |
 | Kupfer zum Rand | 0,30 (min 0,25) | 0,30 | 0,30 | **0,30** (KiCad 0,5) | ≥ 0,88 |
 | Lötstopp-Steg | 0,10 (grün) | 0,10 (HASL: Pflicht) | 0,10 | 0,10 | KiCad-Standard |
 | Silkscreen Linie / Texthöhe | 0,15 / 0,8 | 0,15 / 0,8 | 0,15 / 0,8 | **0,15 / 0,8** | 0,15 / 0,8 |
 | Silkscreen zu Pad | **nicht angegeben** | 0,125; Druck auf Pads nicht unterstützt | 0,125 | 0,125 (KiCad `min_silk_clearance`) | DRC 0 Verstöße |
-| Platinenmaß | min 3 × 3 bis max 600 × 1200 (Seiten widersprechen sich) | 10 bis 500 | 10 bis 500 | 10–500 | 100 × 90 |
+| Platinenmaß | min 3 × 3 bis max 600 × 1200 (Seiten widersprechen sich) | 10 bis 500 | 10 bis 500 | 10–500 | 80 × 95 |
 
 ## Hinweise zur Bestellung
 - **Oberfläche ENIG** (nicht HASL), weil die Pogo-Pads J4 für die Federstifte des Displays plan und oxidationsfrei sein müssen (`docs/de/platine.md`, Display-Anschluss). Gilt für die ganze Platine, nicht pro Seite. „Projekt“ ist der strengste Wert und gilt für beide Fertiger.

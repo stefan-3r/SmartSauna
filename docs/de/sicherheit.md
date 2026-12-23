@@ -57,11 +57,11 @@ Native Tests: `python3 -I firmware/scripts/fw.py test`.
 | `millis`-Überlauf (49,7 Tage) ändert nichts | `test_zeitueberlauf_programm_und_tuer` (`test_core`), `test_zeitueberlauf_saunagang`, `test_zeitueberlauf_neustart_uebernahme` (`test_griffin`) |
 | Rahmen, CRC und Schaltbytes wie in echten Mitschnitten | `test_replay` (Fixture aus aufgezeichneten ESP-Logs) |
 
-**Lücken (noch ohne eigenen Test, zu prüfen):** die Zuordnung „TxGate gesperrt nach Boot“ auf Hardwareebene (DE-Pin LOW) ist nur am Gerät prüfbar.
+**Nicht durch automatische Tests abgedeckt:** die Zuordnung „TxGate gesperrt nach Boot“ auf Hardwareebene (DE-Pin LOW) ist nur am Gerät prüfbar.
 
 ## 5. Wiederkehrende Abläufe
 
 - **Firmware bauen, testen, aufspielen:** `python3 -I firmware/scripts/fw.py build|test|ota --host <ip-oder-name>`.
 - **Zugangsdaten** (WLAN, OTA, MQTT) nur in `firmware/include/secrets.h` (gitignoriert).
 - **Web-Zugriff**: Seite, Zustand und Bedienung ohne Anmeldung; wer im Heimnetz ist, kann ohnehin über ioBroker/MQTT bedienen. Fremde Webseiten sperrt die Origin-Prüfung bei POST. OTA (`/update`) und DevTools-Routen bleiben hinter Basic Auth. Voraussetzung: Gastnetz getrennt, kein Zugriff von außen.
-- **Bei Auffälligkeit am Ofen:** Hauptschalter aus. Die LE schützt sich selbst; danach Log sichern (`tools/wlanlog.py`).
+- **Bei Auffälligkeit am Ofen:** Hauptschalter aus. Die LE schützt sich selbst; danach, wenn eine DevTools-Fassung läuft, das Log sichern (`tools/wlanlog.py`).

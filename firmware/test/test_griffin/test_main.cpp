@@ -22,7 +22,7 @@ static PlantValues vals(float t, float h, uint8_t st, uint32_t ms) {
 
 void test_status_aus_busdaten() {
   GriffinPlant g;
-  g.update(vals(25.8f, 41.0f, 0x00, 1000), 2000);   // 0x00: alles aus (wahre Bytes, protocol.md 33)
+  g.update(vals(25.8f, 41.0f, 0x00, 1000), 2000);   // 0x00: alles aus (wahre Bytes)
   PlantStatus s = g.status();
   TEST_ASSERT_TRUE(s.valid);
   TEST_ASSERT_EQUAL_FLOAT(25.8f, s.tIst);
@@ -40,7 +40,7 @@ void test_status_aus_busdaten() {
   TEST_ASSERT_TRUE(s.ofen);
   TEST_ASSERT_TRUE(s.verdampfer);
   TEST_ASSERT_FALSE(s.luefter);
-  g.update(vals(60.0f, 40.0f, 0x99, 1000), 2000);   // 0x99: Nachlauf nach Aus, Ofen aus (wl_09_aus)
+  g.update(vals(60.0f, 40.0f, 0x99, 1000), 2000);   // 0x99: Nachlauf nach Aus, Ofen aus
   TEST_ASSERT_FALSE(g.status().ofen);
   g.update(vals(60.0f, 40.0f, 0x04, 1000), 2000);   // 0x04: nur Lüfter an
   s = g.status();
@@ -97,7 +97,7 @@ void test_controller_reset() {
 
 
 // ===================== Schreibweg: Sitzung, Planer, Treiber (docs/de/protokoll.md) =====================
-// Rahmen: Griffin-Mitschnitte (Bytes wie in test_proto); die LE-Gegenstelle ist ein Minimalmodell der Schaltbytes aus protocol.md 34-36.
+// Rahmen: Griffin-Mitschnitte (Bytes wie in test_proto); die LE-Gegenstelle ist ein Minimalmodell der Schaltbytes aus docs/de/protokoll.md.
 static size_t buildFrame(const LinkTx& c, uint8_t* out, size_t cap) { return tf::build(c.p, c.m, out, cap); }
 static void expectFrame(const LinkTx& c, std::initializer_list<uint8_t> want) {
   uint8_t o[40]; size_t n = buildFrame(c, o, sizeof o);
@@ -124,7 +124,7 @@ struct Sim {   // Treiber + LE-Modell, Takt 1 ms
   int64_t us = 100000000;
   uint32_t ms = 100000;
   bool answers = true, reacts = true, keinNachlauf = false, keinVerdampfer = false;   // LE geht nach Ofen aus nicht in den Nachlauf / setzt den Verdampfer nicht
-  bool wasserAlarm = false, tankLeer = false;   // LE meldet "Wasser leer" (64, Byte 3 = 0x20); Verdampfer aus quittiert, ein bei leerem Tank löst ihn wieder aus (protocol.md 37)
+  bool wasserAlarm = false, tankLeer = false;   // LE meldet "Wasser leer" (64, Byte 3 = 0x20); Verdampfer aus quittiert, ein bei leerem Tank löst ihn wieder aus
   float rest = NAN;   // Restdauer in Minuten, die die Antwort auf 64 im Treiber hinterlässt (NAN = unbekannt)
   uint8_t sw = 0;
   std::vector<LinkTx> tx;
@@ -162,16 +162,16 @@ void test_frames_wie_griffin() {   // von uns gebaute Folgen = Griffin-Rahmen (t
   expectFrame(o.cmd[0], {0x54, 0x51, 0x44, 0x09, 0x07, 0x51, 0x28, 0x58, 0x02, 0x34, 0x17});   // 60,0 °C (lang_00)
   expectFrame(o.cmd[3], {0x54, 0x51, 0x48, 0x09, 0x07, 0x51, 0x24, 0x00, 0x00, 0x00, 0x00, 0x8C, 0x0A, 0x47, 0xA3});
   expectFrame(o.cmd[4], {0x54, 0x51, 0x45, 0x09, 0x07, 0x51, 0x96, 0x00, 0x00, 0x01, 0xF4, 0xA3});
-  seqOfenEin(o, 60.0f, 0, 10);   // Standard: Nachlaufzeit 0, kein Nachlauf am Programmende (protocol.md 41, Rahmen aus nachlauf_ohne_8c_2026-12-13)
+  seqOfenEin(o, 60.0f, 0, 10);   // Standard: Nachlaufzeit 0, kein Nachlauf am Programmende (Rahmen aus nachlauf_ohne_8c_2026-12-13)
   expectFrame(o.cmd[3], {0x54, 0x51, 0x48, 0x09, 0x07, 0x51, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB8, 0x1C});
   seqAus(o, false);
   TEST_ASSERT_EQUAL(2, o.n);
   TEST_ASSERT_TRUE(o.aus);
-  expectFrame(o.cmd[0], {0x54, 0x51, 0x43, 0x09, 0x07, 0x51, 0x22, 0x00, 0x06, 0x2D});   // Ofen aus (wl_09)
+  expectFrame(o.cmd[0], {0x54, 0x51, 0x43, 0x09, 0x07, 0x51, 0x22, 0x00, 0x06, 0x2D});   // Ofen aus
   expectFrame(o.cmd[1], {0x54, 0x51, 0x44, 0x09, 0x07, 0x51, 0x1E, 0x00, 0x00, 0xE4, 0x46});   // Dauer 0
 }
 
-void test_folge_ofen_verdampfer_wie_sauna5() {   // 52 3C, 28 F4 01, 1E 2C 01, 22 01, 50 01, 24, 96 (protocol.md 36)
+void test_folge_ofen_verdampfer_wie_sauna5() {   // 52 3C, 28 F4 01, 1E 2C 01, 22 01, 50 01, 24, 96
   PlanOut o; seqOfenEin(o, 50.0f, 60.0f, 5);
   TEST_ASSERT_EQUAL(7, o.n);
   const uint8_t want[][3] = {{0x52, 0x3C, 0}, {0x28, 0xF4, 0x01}, {0x1E, 0x2C, 0x01}, {0x22, 0x01, 0}, {0x50, 0x01, 0}};
@@ -211,7 +211,7 @@ void test_sitzung_anmeldung_und_raster() {
   TEST_ASSERT_EQUAL_HEX8(0x9B, s.tx[1].p[0]);
   expectFrame(s.tx[1], {0x54, 0x51, 0x43, 0x09, 0x07, 0x51, 0x9B, 0x03, 0x92, 0xDB});
   TEST_ASSERT_EQUAL_HEX8(0x64, s.tx[2].p[0]); TEST_ASSERT_EQUAL_HEX8(0x65, s.tx[3].p[0]); TEST_ASSERT_EQUAL_HEX8(0x25, s.tx[4].p[0]);
-  TEST_ASSERT_EQUAL_HEX8(0x23, s.tx[5].p[0]); TEST_ASSERT_EQUAL_HEX8(0x51, s.tx[6].p[0]);   // erster Zyklus: Soll-Abfragen wie das Bedienteil im Leerlauf (protocol.md 37)
+  TEST_ASSERT_EQUAL_HEX8(0x23, s.tx[5].p[0]); TEST_ASSERT_EQUAL_HEX8(0x51, s.tx[6].p[0]);   // erster Zyklus: Soll-Abfragen wie das Bedienteil im Leerlauf
   TEST_ASSERT_EQUAL_HEX8(0x29, s.tx[7].p[0]); TEST_ASSERT_EQUAL_HEX8(0x53, s.tx[8].p[0]);
   TEST_ASSERT_EQUAL_HEX8(0x64, s.tx[9].p[0]);   // danach ohne Befehle: nur die drei Abfragen je 12 Slots (5,97 s)
   TEST_ASSERT_TRUE(s.d.linkOk());
@@ -298,7 +298,7 @@ static PlantCommand heizen(float t, float h, uint16_t min, bool fan = false) {
   PlantCommand c; c.mode = PlantMode::HEIZEN; c.tSoll = t; c.hSoll = h; c.dauerMin = min; c.luefter = fan; return c;
 }
 
-void test_saunagang_ende_zu_ende() {   // Ofen + Verdampfer, Soll-T ändern, Verdampfer aus, Aus (protocol.md 34-36)
+void test_saunagang_ende_zu_ende() {   // Ofen + Verdampfer, Soll-T ändern, Verdampfer aus, Aus
   Sim s;
   s.run(2); s.d.arm(s.us);
   s.d.setDesired(heizen(50, 60, 5), s.ms);

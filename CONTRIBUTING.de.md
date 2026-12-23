@@ -9,7 +9,7 @@ Bitte lies auch den [Verhaltenskodex](CODE_OF_CONDUCT.de.md).
 ## Vor dem PR
 - Bei allem, was größer als ein Fix ist, zuerst ein Issue eröffnen.
 - Bauen und testen: `python3 -I firmware/scripts/fw.py test` (Host-Tests, müssen grün bleiben) und `python3 -I firmware/scripts/fw.py build --env d1mini32_display`. Die CI führt die Tests bei jedem PR aus.
-- Neue Protokollerkenntnisse gehören mit Beleg in, bevor der Code geändert wird.
+- Neue Protokollerkenntnisse gehören mit Beleg (z. B. kurzer dekodierter Auszug) in `docs/de/protokoll.md`, bevor der Code geändert wird.
 - Kleine PRs, ein Thema je PR, keine unbeteiligte Umformatierung. Code-Kommentare sind deutsch, Bezeichner wie im umgebenden Code.
 - Alles, was den Schreibweg betrifft (`firmware/lib/sauna_griffin`, `platform/esp32/griffin_tx.*`), braucht einen Test und eine Erklärung, was schiefgehen kann.
 

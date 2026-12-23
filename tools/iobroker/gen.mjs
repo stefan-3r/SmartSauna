@@ -2,7 +2,7 @@
 // Aufruf: node tools/iobroker/gen.mjs [--check] [--iob]
 //   --check: nichts schreiben, Exit 1 bei Abweichung (auch gegen die Kopie in einem Skript-Repo, falls vorhanden)
 //   --iob:   erzeugte Datei zusätzlich in ein eigenes ioBroker-Skript-Repo kopieren (Pfad: $IOBROKER_JS oder ../iobroker-js,
-//            Zieldatei common/Haushalt/Sauna_MQTT_Objekte.js; InfluxDB-Instanz aus $INFLUX, Standard influxdb.0)
+//            Zieldatei common/Haushalt/Sauna_MQTT_Objekte.js)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,45 +40,58 @@ function iobSkript() {
  * GENERIERT von tools/iobroker/gen.mjs aus tools/iobroker/objekte.json, hier nicht von Hand ändern
  * (Änderungen dort machen, danach 'node tools/iobroker/gen.mjs'). Vertrag und Broker-Einstellungen: docs/de/mqtt.md.
  * Einsatz: als Skript im JavaScript-Adapter anlegen; PREFIX an die eigene MQTT-Instanz anpassen.
- * Der MQTT-Adapter legt die States erst an, wenn die Sauna sie zum ersten Mal sendet und verliert Metadaten beim Löschen
- * des Objekts: darum werden fehlende States periodisch nachgezogen. Vorhandene Namen und Rollen werden überschrieben.
+ * Läuft beim Start einmal durch: nach einem Release mit neuen MQTT-Werten die neue Fassung einspielen und starten.
+ * Fehlende States werden angelegt, vorhandene Namen und Rollen überschrieben. Aktiv lassen (für sauna.reachable).
  ***************************************************************/
 const PREFIX = 'mqtt.0.sauna.';
 const ORDNER = ${JSON.stringify(Object.fromEntries(Object.entries(src.ordner)), null, 2)};
 const OBJEKTE = ${JSON.stringify(Object.fromEntries(objs), null, 2)};
 
-// InfluxDB-Logging: Datenpunkte mit influx=true werden in der Instanz INFLUX aufgezeichnet (leer = kein Logging).
+// InfluxDB-Logging: Datenpunkte mit influx=true werden in der Instanz INFLUX aufgezeichnet, sofern es sie gibt.
 // Nur wenn dort noch nichts eingestellt ist (eigene Einstellungen in der Admin-Oberfläche bleiben erhalten); nur bei Änderung, dazu mindestens alle 60 s ein Punkt.
-const INFLUX = '';   // z. B. 'influxdb.0'
+const INFLUX = 'influxdb.0';   // wird nur genutzt, wenn die Instanz existiert
 const INFLUX_AN = { enabled: true, storageType: '', aliasId: '', debounceTime: 0, blockTime: 0, changesOnly: true, changesRelogInterval: 60, changesMinDelta: 0,
   ignoreBelowNumber: '', disableSkippedValueLogging: false, enableDebugLogs: false, debounce: 1000 };
 
-async function ergaenze(id, common) {
-  const obj = await getObjectAsync(id);
-  if (!obj) return false;
+// online (Text, Last Will der Sauna) zusätzlich als boolean, für indicator.reachable
+async function erreichbar() {
+  const s = await getStateAsync(PREFIX + 'online');
+  if (s) await setStateAsync(PREFIX + 'reachable', s.val === 'online', true);
+}
+
+async function ergaenze(id, common, influxDa) {
   const { influx, ...rest } = common;
-  if (INFLUX && influx && !(obj.common && obj.common.custom && obj.common.custom[INFLUX])) rest.custom = { [INFLUX]: INFLUX_AN };
-  await extendObjectAsync(id, { common: rest });
-  return true;
-}
-
-let erster = true;
-async function lauf() {
-  let fehlt = 0;
-  for (const [id, common] of Object.entries(OBJEKTE)) {
-    if (!(await ergaenze(PREFIX + id, common))) { fehlt++; log('[Sauna_MQTT_Objekte] ' + id + ' existiert noch nicht', 'debug'); }
+  let obj = await getObjectAsync(id);
+  if (!obj) {
+    obj = { type: 'state', common: rest, native: { topic: id.split('.').slice(2).join('/') } };   // ohne Instanz (mqtt.N)
+    await setObjectAsync(id, obj);
   }
-  for (const [id, name] of Object.entries(ORDNER)) await ergaenze(PREFIX + id, { name });
-  log('[Sauna_MQTT_Objekte] ' + (Object.keys(OBJEKTE).length - fehlt) + ' States beschrieben, ' + fehlt + ' noch nicht vorhanden', erster ? 'info' : 'debug');
-  erster = false;
+  if (influxDa && influx && !(obj.common && obj.common.custom && obj.common.custom[INFLUX])) rest.custom = { [INFLUX]: INFLUX_AN };
+  await extendObjectAsync(id, { common: rest });
 }
 
-async function sicher() {
-  try { await lauf(); } catch (e) { log('[Sauna_MQTT_Objekte] Lauf fehlgeschlagen: ' + e, 'warn'); }
+async function beschreiben() {
+  try {
+    const influxDa = !!(await getObjectAsync('system.adapter.' + INFLUX));
+    for (const [id, common] of Object.entries(OBJEKTE)) await ergaenze(PREFIX + id, common, influxDa);
+    for (const [id, name] of Object.entries(ORDNER)) {
+      if (await getObjectAsync(PREFIX + id)) await extendObjectAsync(PREFIX + id, { common: { name } });
+      else await setObjectAsync(PREFIX + id, { type: 'folder', common: { name }, native: {} });
+    }
+    log('[Sauna_MQTT_Objekte] ' + Object.keys(OBJEKTE).length + ' States beschrieben');
+  } catch (e) { log('[Sauna_MQTT_Objekte] Lauf fehlgeschlagen: ' + e, 'warn'); }
 }
 
-sicher();
-schedule('*/10 * * * *', sicher);   // zieht States nach, die erst später zum ersten Mal gesendet werden
+async function start() {
+  try {
+    if (!(await getObjectAsync(PREFIX + 'reachable'))) await setObjectAsync(PREFIX + 'reachable', { type: 'state',
+      common: { name: 'Erreichbar', desc: 'true, solange online = online', type: 'boolean', role: 'indicator.reachable', read: true, write: false }, native: {} });
+    on({ id: PREFIX + 'online', change: 'any' }, () => erreichbar().catch((e) => log('[Sauna_MQTT_Objekte] reachable: ' + e, 'warn')));
+    await erreichbar();
+  } catch (e) { log('[Sauna_MQTT_Objekte] reachable nicht angelegt: ' + e, 'warn'); }
+}
+
+beschreiben().then(start);
 `;
 }
 
@@ -95,13 +108,12 @@ let iobAlt = ''; try { iobAlt = readFileSync(iobPfad, 'utf8'); } catch {}
 
 const iobRepo = process.env.IOBROKER_JS ?? join(root, '..', 'iobroker-js');
 const iobKopie = join(iobRepo, 'common', 'Haushalt', 'Sauna_MQTT_Objekte.js');
-const iobLokal = iobNeu.replace(/^const INFLUX = '';.*$/m, `const INFLUX = '${process.env.INFLUX ?? 'influxdb.0'}';`);
 const kopieDa = existsSync(iobKopie);
 const kopieAlt = kopieDa ? readFileSync(iobKopie, 'utf8') : '';
 
 if (check) {
   const ok = mdNeu === md && iobNeu === iobAlt;
-  const kopieOk = !kopieDa || kopieAlt === iobLokal;
+  const kopieOk = !kopieDa || kopieAlt === iobNeu;
   console.log(ok ? 'aktuell' : 'ABWEICHUNG: node tools/iobroker/gen.mjs ausführen');
   if (!kopieDa) console.log('iobroker-js-Kopie nicht geprüft (Repo nicht gefunden, $IOBROKER_JS setzen)');
   else if (!kopieOk) console.log('ABWEICHUNG iobroker-js-Kopie: node tools/iobroker/gen.mjs --iob ausführen und dort committen/deployen');
@@ -112,8 +124,8 @@ writeFileSync(iobPfad, iobNeu);
 console.log('geschrieben: docs/de/mqtt.md (Tabelle), tools/iobroker/sauna-mqtt-objekte.js');
 if (iobKopieren) {
   if (!kopieDa) { console.error('iobroker-js-Repo nicht gefunden: ' + iobKopie); process.exit(2); }
-  writeFileSync(iobKopie, iobLokal);
+  writeFileSync(iobKopie, iobNeu);
   console.log('kopiert nach ' + iobKopie + ' (dort committen und deployen)');
-} else if (kopieDa && kopieAlt !== iobLokal) {
+} else if (kopieDa && kopieAlt !== iobNeu) {
   console.log('ERINNERUNG: Kopie im iobroker-js-Repo ist veraltet, mit --iob aktualisieren.');
 }

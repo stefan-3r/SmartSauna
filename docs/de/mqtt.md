@@ -16,7 +16,7 @@ Ungültige Ist-Werte werden nicht gesendet (der letzte Wert bleibt stehen; `safe
 
 **Timer:** `timer/kind` sagt, was der Timer zählt (Programmlaufzeit, Wartezeit vor dem Lüften, Lüftdauer, oder nichts). `timer/remaining_seconds` ist die einzige Quelle, `timer/remaining_time` ("H:MM", in `OFF` `--`) nur dieselbe Zahl zur Anzeige.
 **Lüftung offen:** `status/ventilation_pending` ist der im Flash gespeicherte Merker "ungelüftet" (gesetzt beim Ausschalten, gelöscht bei Überspringen, Abbrechen und Ablauf des Lüftens, übersteht Neustart). Er ist nicht dasselbe wie der Zustand `WAITING_FOR_VENTILATION`: er bleibt auch gesetzt, wenn in der Wartezeit ein neues Programm startet.
-**Sicherheit:** `safety/door_open` (`null` ohne Türsensor oder bei unbekanntem Zustand), `safety/water_empty` (echte Erkennung erst mit M9, bis dahin Platzhalter: immer `false`), `safety/bus_ok`. Die Firmware prüft Tür, Bus und Wasser beim Start ohnehin und antwortet mit `DOOR_OPEN`, `DOOR_UNKNOWN`, `BUS_FAILED` oder `WATER_EMPTY`; ioBroker kann zusätzlich vor dem Befehl selbst prüfen (doppelte Sicherheit).
+**Sicherheit:** `safety/door_open` (`null` ohne Türsensor oder bei unbekanntem Zustand), `safety/water_empty` (Wasser leer, von der Leistungseinheit gemeldet; bleibt `true` bis zur Bestätigung mit `cmd/water_refilled` oder am Gerät, sperrt nur den Feuchtebetrieb), `safety/bus_ok`. Die Firmware prüft Tür, Bus und Wasser beim Start ohnehin und antwortet mit `DOOR_OPEN`, `DOOR_UNKNOWN`, `BUS_FAILED` oder `WATER_EMPTY`; ioBroker kann zusätzlich vor dem Befehl selbst prüfen (doppelte Sicherheit).
 
 <!-- OBJEKTE:START -->
 ### Zustand (Firmware → Broker, retained)
@@ -86,18 +86,28 @@ Ungültige Ist-Werte werden nicht gesendet (der letzte Wert bleibt stehen; `safe
 <!-- OBJEKTE:ENDE -->
 
 ## ioBroker als Broker (mqtt-Adapter, Server-Modus)
-Die Angaben zu den Adapter-Optionen stammen aus README und Changelog von ioBroker.mqtt; die Kombination ab 9.4.0 ist mit dieser Steuerung noch nicht erprobt.
+Stand: ioBroker.mqtt 8.1.2.
 
-**Befehle und Türsensor kommen nicht an?** Die Firmware verwirft retained Nachrichten. Der Adapter sendet Schreibzugriffe auf `mqtt.0.sauna.cmd.*` und `in.door` aber mit Retain-Flag, solange „Publish messages without retain flag“ aus ist.
+**Einstellungen:** Diese beiden Haken bleiben **aus**:
+- „Retain-Flag setzen“
+- „Nachrichten ohne "retain"-Flag senden“ (Servereinstellungen)
 
-**Diese Option nie allein einschalten.** Der Adapter speichert die Werte und sendet sie bei jedem (Neu-)Verbinden erneut, dann ohne Retain-Flag: Die Steuerung würde einen alten `cmd/start_hot` als frischen Befehl ausführen und **den Ofen starten**, ein alter Türzustand gälte als aktuell.
+**Warum:** Der Adapter speichert jeden Wert und sendet ihn bei jedem (Neu-)Verbinden erneut an die Steuerung. Dass es sich um einen alten Wert handelt, erkennt sie nur am Retain-Flag; solche Nachrichten verwirft sie. Ohne das Flag würde sie einen alten `cmd/start_hot` als neuen Befehl ausführen und **den Ofen starten**, und ein alter Türzustand gälte als aktuell.
 
-- **ab Version 9.4.0:** zuerst „Do not replay topics“ = `sauna/cmd/#, sauna/in/#` eintragen und „Publish own states on connect“ ausschalten, dann erst „Publish messages without retain flag“ einschalten. Die Retain-Option gilt für die ganze Instanz, also auch für andere Geräte an diesem Broker.
-- **ältere Versionen:** Option aus lassen und aus einem Skript senden: `sendTo('mqtt.0', 'sendMessage2Client', { topic: 'sauna/in/door', message: 'closed', retain: false })`.
+**Befehle senden:** Mit diesen Einstellungen trägt auch ein normaler Schreibzugriff auf einen Datenpunkt das Retain-Flag und wird verworfen. Befehle (und `in/door`) deshalb aus einem Skript mit `retain: false` senden, z. B. ein Programmstart:
 
-**Datenpunkte:** Ein State entsteht erst, wenn auf seinem Topic zum ersten Mal etwas ankommt. Ab Version 9.5.0 lassen sich `cmd`-Topics über die Tabelle „Create topics at start“ vorab anlegen.
+```js
+sendTo('mqtt.0', 'sendMessage2Client', { topic: 'sauna/cmd/start_hot', message: 'true', retain: false });
+```
 
-**Namen, Einheiten, Rollen:** [tools/iobroker/sauna-mqtt-objekte.js](../../tools/iobroker/sauna-mqtt-objekte.js) als Skript im JavaScript-Adapter anlegen. Es wird mit der Tabelle oben aus `tools/iobroker/objekte.json` erzeugt (`node tools/iobroker/gen.mjs`, Prüfung mit `--check`).
+**Skript für die Datenpunkte:** [tools/iobroker/sauna-mqtt-objekte.js](../../tools/iobroker/sauna-mqtt-objekte.js) im JavaScript-Adapter anlegen und starten; heißt die MQTT-Instanz nicht `mqtt.0`, `PREFIX` anpassen. Es
+- legt fehlende Datenpunkte an und ergänzt Namen, Beschreibungen, Einheiten, Rollen und Wertelisten,
+- legt `sauna.reachable` an (boolean, aus `online` abgeleitet; dafür muss das Skript aktiv bleiben),
+- richtet für Messwerte und Zustände der Heizkurve die Aufzeichnung in `influxdb.0` ein, sofern es diese Instanz gibt (vorhandene Einstellungen am Datenpunkt bleiben erhalten).
+
+Nach einem Release mit neuen MQTT-Werten die neue Skriptfassung einspielen und einmal starten.
+
+Skript und die Tabelle oben werden aus `tools/iobroker/objekte.json` erzeugt (`node tools/iobroker/gen.mjs`, Prüfung mit `--check`).
 
 ## Chip-Temperatur
 - Der ESP32 misst seine Chiptemperatur mit dem internen Sensor (`temperatureRead`, 1-s-Takt, Glättung ca. 5 s) und sendet `system/chip_temperature` (höchstens alle 30 s) und `system/chip_overheat` (sofort bei Änderung). Keine Anzeige im UI.
@@ -105,7 +115,7 @@ Die Angaben zu den Adapter-Optionen stammen aus README und Changelog von ioBroke
 - Überhitzung: Flag ab **70 °C**, zurück unter **65 °C** (`lib/sauna_core/chip_temp.h`). Begründung: Modul bis 85 °C Umgebung spezifiziert, PETG-Gehäuse erweicht ab ca. 80 °C; der Chip liegt im Betrieb schon 10–20 K über der Umgebung.
 - Der Sensor des klassischen ESP32 ist grob (Schritte ca. 0,56 K, Abweichung mehrere K). Einmal kalibrieren mit `sauna/cmd/calibrate_chip_temp` = tatsächliche Chiptemperatur in °C: ESP lange stromlos lassen, starten, nach ca. 10 s die Raumtemperatur senden (Chip ist dann noch nahe der Umgebung). Offset steht in NVS (`tofs`), Antwort in `sauna/result` (`CALIBRATE_CHIP_TEMP:OK` oder `:INVALID`). Ohne Kalibrierung gilt der Rückfallwert `CHIP_TEMP_OFFSET_DEFAULT` (−25,5 K, `mqtt_adapter.cpp`); er greift, wenn in NVS kein Offset steht (z. B. nach vollständigem USB-Flash mit gelöschtem NVS). OTA lässt NVS unberührt.
 ## Türsensor
-Der Türsensor hängt nicht an der Firmware: ein externes System (z. B. eine Smart-Home-Zentrale) schreibt `<prefix>/in/door` = `closed`, `open` oder `unknown`, bei jeder Änderung und **alle 60 s** als Lebenszeichen.
+Der Türsensor hängt nicht an der Firmware: ein externes System (z. B. eine Smart-Home-Zentrale) schreibt `<prefix>/in/door` = `closed`, `open` oder `unknown`, ohne Retain-Flag, bei jeder Änderung und **alle 60 s** als Lebenszeichen.
 - **Nach Neustart abholen:** Die Firmware speichert den Türzustand nicht (nach dem Boot gilt er als unbekannt, ioBroker ist die Quelle). Sie abonniert `in/door` vor der Meldung `online`; das Skript sendet den Zustand sofort, wenn `sauna/online` auf `online` springt (Neustart, WLAN-/Broker-Abbruch), statt bis zum nächsten 60-s-Takt zu warten.
 - Kommt 180 s nichts (Broker oder Skript ausgefallen) oder steht `unknown`, gilt die Tür als **unbekannt**. Retained Nachrichten werden ignoriert (wie bei Befehlen).
 - **Nur Fernstart wird gesperrt** (Quelle MQTT, Web, intern): Tür offen = `START:DOOR_OPEN`, Tür unbekannt = `START:DOOR_UNKNOWN`. Das Display startet immer und zeigt nur an (Info-Zeile "Tür": offen, zu, unbekannt, kein Sensor).
@@ -123,14 +133,14 @@ Payload `false`/`0`/`off` bei Auslösern (Typ boolean) wird still ignoriert (ioB
 `cmd/set_temperature` und `cmd/set_humidity` ändern je einen Wert, der andere bleibt. Die Summengrenze (Temperatur + Feuchte ≤ 140) gilt weiter und zieht den anderen Wert **nicht** mit:
 von 55 °C / 75 % auf 90 °C / 30 % geht nur erst `set_humidity 30`, dann `set_temperature 90` (umgekehrt `VALUE_INVALID`). Bei Heiß ist `set_humidity` nicht möglich, bei Feucht nicht 0.
 Antwort auf jeden Befehl: `<prefix>/result` (nicht retained) = `<BEFEHL>:<ERGEBNIS>`, z. B. `START:OK`, `START:DOOR_OPEN`, `SET_TEMPERATURE:VALUE_INVALID`.
-Befehle: `START`, `STOP`, `VENTILATE_NOW`, `SKIP_VENTILATION`, `CANCEL_VENTILATION`, `SET_REMAINING_MINUTES`, `SET_TEMPERATURE`, `SET_HUMIDITY`.
+Befehle: `START`, `STOP`, `VENTILATE_NOW`, `SKIP_VENTILATION`, `CANCEL_VENTILATION`, `SET_REMAINING_MINUTES`, `SET_TEMPERATURE`, `SET_HUMIDITY`, `WATER_REFILLED`, `SET_ETA_MODEL`, `SET_SCHEDULE_ENABLED`, `SET_SCHEDULE_TIME`, `SET_SCHEDULE_PROGRAM`.
 Ergebnisse: `OK`, `WRONG_STATE`, `DOOR_OPEN`, `DOOR_UNKNOWN`, `WATER_EMPTY`, `BUS_FAILED`, `VALUE_INVALID`. Unbekannte/ungültige Topics bzw. Payloads: `<topic>:UNKNOWN|INVALID`; volle Warteschlange: `QUEUE_FULL`.
 
 ## Sicherheit (verbindlich)
 - **Retained Befehle werden nie ausgeführt** (ein alter Befehl würde sonst bei jeder Verbindung erneut starten). Manche Smart-Home-Adapter senden Schreibzugriffe immer mit RETAIN=1; dann kämen gespeicherte `cmd/*`-Werte beim Verbinden als frische Befehle an, die Firmware ignoriert sie deshalb.
 - Befehle laufen durch dieselbe Prüfung wie Display und Web: Tür nur beim Start und nur für Fernstart (offen oder unbekannt abgelehnt, Display ausgenommen), Wasser leer, Grenzen, Summe Temperatur + Feuchte ≤ 140, kein Start bei ausgefallenem Bus. Die UI-Regel
   "anderer Wert wird verringert" gilt **nicht** für MQTT: überschreitende Werte werden abgelehnt (`VALUE_INVALID`), der Absender sieht das in `result`.
-- Solange das Senden gesperrt ist (Beobachtungsmodus), folgt die Sauna den Befehlen nicht; die Steuerung rechnet nur mit. Fernstart an der echten Sauna erst mit dem Schreibmodus (Schritt 6, ausdrückliche Freigabe).
+- Befehle wirken auf die Sauna nur im Schreibmodus (`status/plant` = `bus-live`). Er ist in der veröffentlichten Fassung aus (`firmware/write_mode.ini`, [SAFETY](../../SAFETY.de.md)). Ohne ihn (`bus-observation`) folgt die Sauna den Befehlen nicht; die Steuerung rechnet nur mit.
 - Zugriff auf den Broker (Benutzer/Passwort, ACL auf `sauna/#`) liegt beim Betreiber; unverschlüsselt im LAN.
 
 

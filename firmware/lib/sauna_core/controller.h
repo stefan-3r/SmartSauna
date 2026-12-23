@@ -11,7 +11,7 @@ class SaunaController {
   SaunaController(IPlant& plant, ISensors& sensors, IStorage& storage, const Config& cfg = Config())
       : plant_(plant), sensors_(sensors), storage_(storage), cfg_(cfg) {}
 
-  void begin(uint32_t nowMs);                         // lädt den Merker; Start immer in AUS (Annahme zu Offen 2, ui-konzept)
+  void begin(uint32_t nowMs);                         // lädt den Merker; Start immer in AUS
   CmdResult submit(const Cmd& c, uint32_t nowMs);     // jede Quelle, dieselbe Prüfung
   void tick(uint32_t nowMs);                          // 10-Hz-Takt
   void reset(uint32_t nowMs);                         // zurück nach AUS (z. B. beim Wechsel der Anlage im DevMode); Merker bleibt, Sollwerte werden neu gesendet

@@ -1,6 +1,6 @@
 # UI: Bedienung, Zustände, Gestaltung
 
-Gemeinsames Konzept für das Display (LVGL, `firmware/lib/sauna_lvgl`) und die Web-Seite (`firmware/platform/esp32/webui_sauna.h`, Route `/`). Logik und Zustände liegen in `firmware/lib/sauna_ui` und sind ohne Display testbar. Bilder: `docs/img/ui-display.png`.
+Gemeinsame Oberfläche für das Display (LVGL, `firmware/lib/sauna_lvgl`) und die Web-Seite (`firmware/platform/esp32/webui_sauna.h`, Route `/`). Logik und Zustände liegen in `firmware/lib/sauna_ui` und sind ohne Display testbar. Bilder: `docs/img/ui-display.png`.
 
 ## 1. Rahmen
 - Display 3,5" IPS, 320 × 480, kapazitiver Touch, **Hochformat**. Das Gerät hängt außerhalb der Kabine im Trockenen.
@@ -34,7 +34,7 @@ Schlafmodus und Fehleranzeige laufen parallel zum Automaten.
 
 - **Werte als Karten:** Temperatur und Feuchte nebeneinander, darunter die Restzeit in voller Breite, unten die Aus-Taste. Alle Zahlen in derselben Größe (68 px, dreistellig 48 px), rechts daneben Symbol über Einheit, darunter Ziel und Balken. Antippbare Karten haben einen hellen Rahmen. Ein Tipp auf einen Sollwert öffnet direkt dessen Dialog; Zurück und Fertig führen zur Startseite. Bei Heiß ist die Feuchte inaktiv (grauer Ist-Wert ohne Ziel und Balken).
 - **Heizprognose:** Ist das Heizmodell aktiv und gültig, zeigt die Restzeitkarte beim Aufheizen die Zeit bis „bereit“ und „bereit ca. hh:mm Uhr“; der Balken läuft von rechts.
-- **„Nächster“:** In AUS trägt das Programm, das nicht zuletzt bis „bereit“ gekommen ist, ein schräges gelbes Klebeband „Nächster“ (nicht in WARTET; abschaltbar mit `-DNEXT_PROGRAM_HINT=0`, ohne Verdampfer ist es immer aus). Build-Flag `NEXT_PROGRAM_HINT` (Standard an bei Verdampfer, `-DNEXT_PROGRAM_HINT=0` schaltet es ab).
+- **„Nächster“:** In AUS trägt das Programm, das nicht zuletzt bis „bereit“ gekommen ist, ein schräges gelbes Klebeband „Nächster“ (nicht in WARTET; abschaltbar mit `-DNEXT_PROGRAM_HINT=0`, ohne Verdampfer ist es immer aus).
 - **Zeitstart scharf:** Auf der Startseite steht links in der Leiste statt „Aus“ ein gelber Chip mit Wecker, Zielzeit und Programmsymbol. Antippen öffnet die Zeitsteuerung.
 
 ## 5. Übergänge
@@ -50,7 +50,7 @@ Schlafmodus und Fehleranzeige laufen parallel zum Automaten.
 - Heiß: Temperatur, Laufzeit (3 h). Feucht: zusätzlich Zielfeuchte.
 - Wartetimer vor automatischem Lüften 1:00 h, Lüftdauer 0:45 h, Nachheiztemperatur 40 °C (unter „System“ änderbar).
 - **Summenregel:** Temperatur + Feuchte höchstens 140 (nur bei Feucht). Die Oberfläche verringert beim Übernehmen den **anderen** Wert; der Controller und MQTT lehnen Überschreitungen ab (`VALUE_INVALID`).
-- Grenzen: Temperatur 40–110 °C, Feuchte 20–100 %, Dauer 1–240 min (`docs/de/sicherheit.md`).
+- Grenzen: Temperatur 40–110 °C (auch Nachheiztemperatur 40–60 °C), Feuchte 20–100 %, Dauer 1–240 min (`docs/de/sicherheit.md`).
 
 ## 7. Menü und Einstellungen
 Menü (Zahnrad): Programm, Zeitstart, Jetzt lüften (im Betrieb gesperrt, in LÜFTEN „Lüften abbrechen“), System, Info. Bei Wasserwarnung steht oben die gelbe Zeile „Wasser aufgefüllt“.
@@ -100,8 +100,8 @@ Schmale Leiste oben, nur Symbole, keine Erklärtexte. Auf der Startseite ist jed
 | Warndreieck links | Bus ohne Antwort | ganze Leiste rot, nur das Dreieck; Werte grau (veraltet) |
 
 - **Abgleichslicht:** Controller und Leistungseinheit sind zwei Automaten, die LE setzt einen Befehl erst nach einigen Sekunden um. Die Ansicht folgt sofort dem Controller; solange die LE den Befehl nicht umgesetzt hat, blinkt ein kleines amberfarbenes Licht (1 Hz) links von den Symbolen, nach 45 s ohne Wirkung steht ein rotes Dauerlicht.
-- **Hinweis** (WLAN, MQTT): Sauna läuft lokal weiter. **Warnung** (Wasser leer, Tür offen): gelbes Symbol. **Störung** (Bus weg): rote Leiste, Tipp auf das Dreieck öffnet Info, auf Unterseiten bleibt Zurück erreichbar. Hinweise und Warnungen verschwinden mit der Ursache, Störungen bleiben bis zur Bestätigung.
-- **Wasser leer:** Feucht ist nicht wählbar, der Verdampfer wird abgeschaltet, Heiß bleibt möglich. Die Warnung bleibt, bis das Auffüllen bestätigt wird (Tipp auf das Symbol, Info-Zeile „aufgefüllt?“, Menüzeile „Wasser aufgefüllt“ oder MQTT `cmd/water_refilled`); der Planer quittiert den Alarm an der LE und startet die Feuchte neu.
+- **Hinweis** (WLAN, MQTT): Sauna läuft lokal weiter. **Warnung** (Wasser leer, Tür offen): gelbes Symbol. **Störung** (Bus weg): rote Leiste, Tipp auf das Dreieck öffnet Info, auf Unterseiten bleibt Zurück erreichbar. Hinweise und Störungen verschwinden mit der Ursache, ebenso „Tür offen“; „Wasser leer“ bleibt bis zur Bestätigung.
+- **Wasser leer:** Feucht ist nicht wählbar, die Leistungseinheit schaltet die Verdampferheizung selbst ab, Heiß bleibt möglich. Die Warnung bleibt, bis das Auffüllen bestätigt wird (Tipp auf das Symbol, Info-Zeile „aufgefüllt?“, Menüzeile „Wasser aufgefüllt“ oder MQTT `cmd/water_refilled`); der Planer quittiert den Alarm an der LE und startet die Feuchte neu.
 - **Tür offen:** Der Türsensor wird nur beim Programmstart geprüft und sperrt nur den Fernstart (Web, MQTT). Am Display wird die Tür nur angezeigt. Ohne Sensor oder bei unbekanntem Zustand entfällt die Prüfung (Fernstart bei unbekanntem Zustand gesperrt, `docs/de/mqtt.md`).
 - **Busausfall:** Die Steuerung greift im Betrieb nicht ein und zeigt nur an; nach Wiederkehr läuft das Programm weiter. Die LE behält ihren Übertemperaturschutz, die eigene Steuerung ist nie die einzige Sicherheitseinrichtung.
 - Kurze Rückmeldungen auf nicht ausführbare Klicks erscheinen 5 s als Meldung („Tür nicht geschlossen“, „Verdampfer nachfüllen“, „Wert nicht zulässig“, „Keine Verbindung zur Leistungseinheit“).

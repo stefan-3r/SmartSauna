@@ -48,8 +48,8 @@ inline const char* uiScreenName(UiScreen s) {
 
 struct UiItem { char label[20] = ""; char value[16] = ""; bool enabled = true; uint8_t level = 0; uint8_t kind = 0; };   // kind: 0 Untermenü/Aktion (Pfeil >), 1 Schalter (value "Ein"/"Aus"), 2 reine Anzeige (kein Pfeil, nicht antippbar), 3 Kacheln Heiß/Feucht (value = gewählt; Tipp = ITEM 10 bzw. 11), 4 Taster (Neustart; level 1 = scharf)   // level: 0 normal, 1 Warnung (gelb), 2 Störung (rot); nur Info-Seite
 
-struct UiSettings {                                // reine Anzeige-Einstellungen (Offen: Werte am Gerät bestimmen)
-  uint16_t sleepAfterSec = 120;                    // AUS/WARTET: danach Display aus
+struct UiSettings {                                // reine Anzeige-Einstellungen
+  uint16_t sleepAfterSec = 120;                    // AUS: danach Display aus
   uint16_t dimAfterSec = 60;                       // laufende Zustände: danach dimmen
   uint8_t brightNormal = 100, brightDim = 20;
 };

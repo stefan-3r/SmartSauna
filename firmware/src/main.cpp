@@ -64,7 +64,7 @@ static void controlTask(void*) {
 }
 
 #if FEATURE_UI
-// ui: UI-Logik (später auch LVGL, nur hier). Läuft mit niedriger Priorität, blockiert Bus und Control nie.
+// ui: UI-Logik (auch LVGL, nur hier). Läuft mit niedriger Priorität, blockiert Bus und Control nie.
 static void uiTask(void*) {
 #if FEATURE_DISPLAY
   lvglUiBegin(uiRunner);   // im ui-Task: LVGL-Aufrufe nur hier

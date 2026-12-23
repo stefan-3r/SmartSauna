@@ -1,9 +1,9 @@
 # Platine: Bestückung (Reihenfolge, Polung, Löttipps)
 
-Grundlage: `hardware/schaltplan/bom.csv`, Hinweise am Teil im Siebdruck, Schaltung und Entscheidungen in `docs/de/platine.md`, Maße in `docs/de/bauteilmasse.md`. Danach Gesamttest M4 (`docs/de/platine.md`, offene Punkte).
+Grundlage: `hardware/schaltplan/bom.csv`, Hinweise am Teil im Siebdruck, Schaltung und Entscheidungen in `docs/de/platine.md`, Maße in `docs/de/bauteilmasse.md`.
 
 ## Vorbereitung
-- Passprobe zuerst: RJ10 (J1), Elkos, J3, Display lose auflegen (`docs/de/platine.md`, offene Punkte 2).
+- Passprobe zuerst: RJ10 (J1), Elkos, J3, Display lose auflegen.
 - Lupe oder Handy-Makro, Multimeter (Durchgang, Widerstand, Diodentest), Entlötlitze, Isopropanol.
 - U1/U2 kommen **in Fassungen** (GS8/GS16). Gesamthöhe bleibt unter 9 mm, höchstes Teil ist J1 mit 15,8 mm.
 
@@ -58,4 +58,4 @@ Bei bedrahteten Dioden markiert der **Ring (Balken) die Katode**. Strom fließt 
 2. Netzteil ein, am Poti **5,1–5,2 V** einstellen, an TP2 unter Last messen. Erwartung: Eingangsspannung − 0,3…0,45 V (D2).
 3. Wird irgendetwas warm oder riecht, sofort aus.
 4. Dann U1/U2 einsetzen, danach U3.
-5. Anstecken an die laufende LE nur mit Hauptschalter aus oder ausdrücklicher Freigabe (`SAFETY.md`, Sicherheit).
+5. Anstecken an die laufende LE nur mit Hauptschalter aus (`SAFETY.md`).

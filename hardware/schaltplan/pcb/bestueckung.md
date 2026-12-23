@@ -3,7 +3,6 @@
 Koordinaten in mm ab linker oberer Platinenecke, Bauteil-Ursprung (bei DIP Pin 1). Alle Bauteile auf der Oberseite.
 
 Reihenfolge: 1. flache Teile (Widerstaende, Dioden, Scheibenkondensatoren, Testpunkte) 2. Stiftleisten und Jumper 3. Elkos 4. DIP-Chips, Module, Buchse, D1 mini zuletzt.
-Annahmen/Platzhalter: J2-Reihenfolge, Display noch nicht vermessen.
 
 | Ref | Wert | Footprint | x | y | Drehung | Hinweis |
 |---|---|---|---|---|---|---|
@@ -12,11 +11,11 @@ Annahmen/Platzhalter: J2-Reihenfolge, Display noch nicht vermessen.
 | D2 | 1N5819 (Verpolschutz in Reihe hinter J3, DO-41; Bruecke statt Diode moeglich) | Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal | 11 | 28 | 90 |  |
 | C1 | 470 uF/16 V (5-V-Eingang, WLAN-Spitzen) | Capacitor_THT:CP_Radial_D8.0mm_P3.50mm | 49 | 9 | 0 | Elko 470 uF/16 V stehend, gepolt: Plus (Pad 1, langes Bein) zu 5 V |
 | C4 | 100 nF | Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm | 70.4 | 14.5 | 90 | Scheibenkondensator 100 nF, ungepolt |
-| J3 | 5-V-Eingang, Schraubklemme 2-polig RM 5,0 (gemessen), Pin 1 = +5 V, Pin 2 = GND | (im Generator) | 11 | 11 | 0 | 5-V-Eingang: Schraubklemme 2-polig RM 5,0 (gemessen), Pin 1 = +5 V (Hutschienennetzteil HDR-15-5, Poti am Netzteil so, dass am Board 5,1-5,2 V ankommen), Pin 2 = GND; Lochbild Platzhalter, Teil messen |
+| J3 | 5-V-Eingang, Schraubklemme 2-polig RM 5,0 (gemessen), Pin 1 = +5 V, Pin 2 = GND | (im Generator) | 11 | 11 | 0 | 5-V-Eingang: Schraubklemme 2-polig RM 5,0 (gemessen), Pin 1 = +5 V (Hutschienennetzteil HDR-15-5, Poti am Netzteil so, dass am Board 5,1-5,2 V ankommen), Pin 2 = GND |
 | JP1 | Jumper 5V-Trennung (ESP) | Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical | 56.5 | 37.5 | 0 | Jumper: bei USB am D1 mini OFFEN lassen, Bus abziehen |
 | TP2 | TP 5 V | TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm | 5.5 | 11.5 | 0 | Testpunkt 5 V |
 | TP3 | TP GND | TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm | 5.5 | 15.5 | 0 | Testpunkt GND |
-| J1 | RJ10/4P4C seitlich, Encitech RJJU-44-143-E7V-011 (Conrad 1897252) | (im Generator) | 23.5 | 67.5 | 0 | RJ10/4P4C seitlich (Encitech RJJU-44-143-E7V-011), Oeffnung/Kabel nach unten, Vorderkante 10,65 mm vor dem Platinenrand; Lochbild nach Datenblatt; Belegung 1 GND, 2 B, 3 A, 4 (+12 V) unbeschaltet |
+| J1 | RJ10/4P4C seitlich, Encitech RJJU-44-143-E7V-011 (Conrad 1897252) | (im Generator) | 23.5 | 67.5 | 0 | RJ10/4P4C seitlich (Encitech RJJU-44-143-E7V-011), Oeffnung/Kabel nach unten, Vorderkante 10,65 mm vor dem Platinenrand; Lochbild nach Datenblatt; Belegung 1 GND, 2 B, 3 A, 4 (+13 V) unbeschaltet |
 | D3 | P6KE8.2CA (TVS bidirektional, A gegen GND) | Diode_THT:D_DO-15_P10.16mm_Horizontal | 5.3 | 56.8 | 270 | TVS P6KE8.2CA bidirektional, ungepolt: A gegen GND |
 | D4 | P6KE8.2CA (TVS bidirektional, B gegen GND) | Diode_THT:D_DO-15_P10.16mm_Horizontal | 30.9 | 34.2 | 180 | TVS P6KE8.2CA bidirektional, ungepolt: B gegen GND |
 | R3 | 22 | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal | 21 | 50 | 180 |  |

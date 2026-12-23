@@ -1,4 +1,4 @@
-// Entwurf (Gehäusestudie): Hauptbildschirme im Querformat 480×320, ohne die Firmware anzufassen.
+// Vorschau: Hauptbildschirme im Querformat 480×320, ohne die Firmware anzufassen.
 // Nutzt Stile, Symbole und Hilfsfunktionen der Sauna-Seite, ersetzt nur das Layout (Funktion renderQuer).
 // Lauf: node tools/uitest/preview-quer.mjs   -> schreibt docs/UI/quer-vorschau.html
 import { writeFileSync } from 'node:fs';

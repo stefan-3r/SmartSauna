@@ -185,6 +185,17 @@ void test_laengste_dauer_4_stunden() {
   TEST_ASSERT_EQUAL(240, c.restMaxMin); TEST_ASSERT_EQUAL(240, c.heiss.minuten);
 }
 
+void test_untergrenzen_40_grad_20_prozent() {
+  Rig r;
+  TEST_ASSERT_TRUE(CmdResult::WERT_UNZULAESSIG == r.go(Cmd::startFrei(39, 0, 60, T)));
+  TEST_ASSERT_TRUE(CmdResult::WERT_UNZULAESSIG == r.go(Cmd::startFrei(50, 19, 60, T)));
+  TEST_ASSERT_TRUE(CmdResult::OK == r.go(Cmd::startFrei(40, 20, 60, T)));
+  Config c; c.tMin = 30; c.hMin = 10; c.heiss.tSoll = 30; c.feucht.hSoll = 10; c.luftTempC = 30; c.begrenze();   // alter Speicherstand
+  TEST_ASSERT_EQUAL_FLOAT(40, c.tMin); TEST_ASSERT_EQUAL_FLOAT(20, c.hMin);
+  TEST_ASSERT_EQUAL_FLOAT(40, c.heiss.tSoll); TEST_ASSERT_EQUAL_FLOAT(20, c.feucht.hSoll);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.heiss.hSoll); TEST_ASSERT_EQUAL_FLOAT(40, c.luftTempC);
+}
+
 void test_neustart_im_nachlauf_zeigt_lueften() {   // nach dem Neustart fehlte die Lüftungsphase, obwohl die LE noch 18 min nachlief
   SimPlant plant; SimSensors door; MemStorage store; SaunaController c(plant, door, store);
   plant.nachlauf = true; plant.nachlaufMin = 18.0f;
@@ -877,6 +888,7 @@ int main() {
   RUN_TEST(test_leerlauf_ohne_tuersensor_keine_abschaltung);
   RUN_TEST(test_leerlauf_abschaltung_danach_lueften_wie_beim_ausschalten);
   RUN_TEST(test_laengste_dauer_4_stunden);
+  RUN_TEST(test_untergrenzen_40_grad_20_prozent);
   RUN_TEST(test_neustart_im_nachlauf_zeigt_lueften);
   RUN_TEST(test_snapshot_seq_nur_bei_aenderung);
   RUN_TEST(test_format_hm);

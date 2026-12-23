@@ -18,7 +18,7 @@
 #define MQTT_PORT 1883
 #endif
 #ifndef CHIP_TEMP_OFFSET_DEFAULT
-#define CHIP_TEMP_OFFSET_DEFAULT -25.5f   // Rückfall, wenn kein Offset in NVS steht (frisch geflasht, NVS gelöscht): Kalibrierung, Rohwert 44,1 bei 18,6 °C (docs/mqtt.md)
+#define CHIP_TEMP_OFFSET_DEFAULT -25.5f   // Rückfall, wenn kein Offset in NVS steht (frisch geflasht, NVS gelöscht): Kalibrierung, Rohwert 44,1 bei 18,6 °C (docs/de/mqtt.md)
 #endif
 #ifndef MQTT_PREFIX
 #define MQTT_PREFIX "sauna"

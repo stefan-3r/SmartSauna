@@ -13,7 +13,7 @@ An ESP32 replacement for the hand control ("Griffin") of Harvia Combi sauna heat
 
 > **Not affiliated with Harvia.** "Harvia" and "Griffin" are trademarks of their owners and are used only to say what this project is compatible with. This is a hobby project, shared as-is.
 
-**Status:** runs daily on the author's sauna (one Harvia Combi with Griffin control). Everything else is untested. Optional parts (reed door contact) are untested. Implemented with the help of Claude Code, see [How it was made](#how-it-was-made).
+**Status:** runs daily on the author's sauna (one Harvia Combi with Griffin control). Everything else is untested. Optional parts (reed door contact, heaters without steam generator) are marked as untested. Implemented with the help of Claude Code, see [How it was made](#how-it-was-made).
 
 > ⚠️ **Safety.** The power unit switches 400 V and contains the over-temperature protection. You work only on the low-voltage bus connector of the hand control, never inside the power unit. This project is **not** a safety device. Read [SAFETY.md](SAFETY.md) before building. Controlling the heater (write mode) is **off by default** and must be enabled consciously, see [firmware/write_mode.ini](firmware/write_mode.ini).
 

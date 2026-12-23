@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include "sauna_features.h"
 
-// Kern der Saunasteuerung (docs/de/architektur.md, Abschnitte 3-5; Zustände docs/ui-konzept.md, Abschnitt 4/5).
+// Kern der Saunasteuerung (docs/de/architektur.md, Abschnitte 3-5; Zustände docs/de/ui.md).
 // Rein: kein Arduino, keine Heap-Allokation im Regelpfad. Zeit kommt als Parameter (Millisekunden, Überlauf-sicher).
 namespace sauna {
 
@@ -76,9 +76,9 @@ struct PlantStatus {
   float tIst = NAN, hIst = NAN;
   bool ofen = false, verdampfer = false, luefter = false;
   bool heiztOfen = false, heiztVerdampfer = false;   // Heizbits (Antwort auf 64, Byte 2: 0x04/0x08): Heizung gerade an; Schaltbit an + Heizbit aus = Ziel erreicht oder Wasser leer
-  bool wasserLeer = false;       // Platzhalter bis M9 (docs/de/architektur.md, Abschnitt 8)
-  // Für die Übernahme eines laufenden Programms nach dem Neustart (SaunaController::adopt); NAN = unbekannt. Die LE meldet keine Sollwerte, sie sind nur
-  // bekannt, wenn der ESP den Befehl auf dem Bus gesehen hat (tSoll/hSoll), die Restdauer kommt aus der Antwort auf 65.
+  bool wasserLeer = false;       // Alarm der LE: Wasserbehälter leer
+  // Für die Übernahme eines laufenden Programms nach dem Neustart (SaunaController::adopt); NAN = unbekannt. Sollwerte (tSoll/hSoll) sind nur
+  // bekannt aus den Soll-Abfragen oder einem auf dem Bus gesehenen Befehl, die Restdauer kommt aus der Antwort auf 65.
   float restMin = NAN;
   bool nachlauf = false;         // LE im Nachlauf (Lüften; Schaltbyte 0x80); nachlaufMin = Restdauer aus der Antwort auf 25, NAN = unbekannt
   float nachlaufMin = NAN;
@@ -91,7 +91,7 @@ struct PlantCommand {
   float tSoll = 0, hSoll = 0;    // hSoll 0 = Verdampfer aus
   bool luefter = false;
   uint16_t dauerMin = 0;         // verbleibende Programmdauer (Minuten) ab dem Befehl; die Leistungseinheit beendet danach selbst (Totmannfunktion). Nicht Teil des Vergleichs
-  uint8_t wasserQuit = 0;        // zählt "Wasser aufgefüllt": jede Erhöhung = einmal Verdampfer aus und wieder ein wie am Bedienteil (quittiert den Wasseralarm der LE, protocol.md 37)
+  uint8_t wasserQuit = 0;        // zählt "Wasser aufgefüllt": jede Erhöhung = einmal Verdampfer aus und wieder ein wie am Bedienteil (quittiert den Wasseralarm der LE)
   bool operator==(const PlantCommand& o) const {
     return mode == o.mode && tSoll == o.tSoll && hSoll == o.hSoll && luefter == o.luefter && wasserQuit == o.wasserQuit;
   }
@@ -158,30 +158,37 @@ class IStorage {
   virtual void saveLetzterGang(uint8_t) {}                 // nur bei Änderung (Ziele erreicht)
 };
 
-// Konfiguration. Alle Zahlen sind Platzhalter bzw. Vorschläge (docs/ui-konzept.md, Abschnitt 6 und offene Punkte 4, 8).
+// Konfiguration mit den Standardwerten.
 struct Config {
   ProgramValues heiss{90.0f, 0.0f, 180};
   ProgramValues feucht{55.0f, 75.0f, 180};
   uint32_t wartetimerMin = 60;
   uint32_t luftdauerMin = 45;
   float luftTempC = 40.0f;
-  // Plausibilitätsgrenzen, unabhängig vom Display (offener Punkt 8, Werte noch festzulegen)
-  float tMin = 30.0f, tMax = 110.0f;
-  float hMin = 10.0f, hMax = 100.0f;
+  // Plausibilitätsgrenzen, unabhängig vom Display
+  float tMin = 40.0f, tMax = 110.0f;   // Untergrenzen wie im Planer: darunter wird nichts an die LE gesendet
+  float hMin = 20.0f, hMax = 100.0f;
   float tPlusHMax = 140.0f;   // Zusatzregel: Temperatur + Feuchte <= 140 bei Feuchtbetrieb
   static constexpr uint32_t REST_MAX_MIN = 4 * 60;   // längste einstellbare Dauer
   uint32_t restMaxMin = REST_MAX_MIN;
-  void begrenze() {   // nach dem Laden aus dem Speicher: alte Blobs können größere Werte tragen
+  void anheben(ProgramValues& p) const {
+    if (p.tSoll < tMin) p.tSoll = tMin;
+    if (p.hSoll > 0 && p.hSoll < hMin) p.hSoll = hMin;
+  }
+  void begrenze() {   // nach dem Laden aus dem Speicher: alte Blobs können Werte außerhalb der Grenzen tragen
     restMaxMin = REST_MAX_MIN;
+    tMin = Config{}.tMin; hMin = Config{}.hMin;
+    anheben(heiss); anheben(feucht);
+    if (luftTempC < tMin) luftTempC = tMin;
     if (heiss.minuten > restMaxMin) heiss.minuten = restMaxMin;
     if (feucht.minuten > restMaxMin) feucht.minuten = restMaxMin;
   }
-  // "Ziel erreicht" (offener Punkt 4): Toleranz und Mindestdauer, am Ofen zu bestimmen
+  // "Ziel erreicht": Toleranz und Mindestdauer
   float zielToleranz = 0.0f;
   uint32_t zielHaltenMs = 0;
 };
 
-// Unveränderlicher Stand für alle Frontends (Doppelpuffer-Übergabe folgt mit den Tasks).
+// Unveränderlicher Stand für alle Frontends.
 struct SaunaSnapshot {
   uint32_t seq = 0;
   State state = State::AUS;

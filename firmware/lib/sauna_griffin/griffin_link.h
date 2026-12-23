@@ -21,7 +21,7 @@ enum class LinkStop : uint8_t { KEINE, BEFEHL, FREMDER_SENDER, SENDEFEHLER, VERL
 struct LinkConfig {
   int64_t slotUs = 497600, answerUs = 150000, loginPauseUs = 2985000, reloginWaitUs = 10000000;
   int slots = 12, slotsB7 = 62;
-  int sollEveryCycles = 10;          // Soll-Abfragen 23/51/29/53 (wie das Bedienteil im Leerlauf, protocol.md 37): nach der Anmeldung und alle so viele Zyklen (ca. 60 s); 0 = aus
+  int sollEveryCycles = 10;          // Soll-Abfragen 23/51/29/53 (wie das Bedienteil im Leerlauf): nach der Anmeldung und alle so viele Zyklen (ca. 60 s); 0 = aus
   int maxMisses = 3;                 // Zyklen (je 5,97 s) ohne jede Antwort bis "Sitzung verloren"
   int maxRelogins = 3;               // Wiederanmeldungen hintereinander ohne Antwort, danach BEENDET (Neustart nur von außen)
   int cmdBudget = 0;                 // 0 = kein Befehlsbudget; sonst höchstens so viele Befehlstelegramme je Zeitfenster, Abschaltbefehle zählen nicht

@@ -2,7 +2,7 @@
 #include "config.h"
 #include "telegram.h"
 #if FEATURE_DEVTOOLS && FEATURE_ADC
-// Amplitudenmessung am Bus mit dem ESP-ADC (nur Diagnose, nur Eingänge): A (Rot) und B (Orange) je über einen Spannungsteiler (siehe docs/hardware.md)
+// Amplitudenmessung am Bus mit dem ESP-ADC (nur Diagnose, nur Eingänge): A (Rot) und B (Orange) je über einen Spannungsteiler (siehe docs/de/hardware.md)
 // auf zwei ADC1-Pins, abgetastet im Wechsel (ca. 15-25 kS/s je Kanal). Aufnahme aus dem eigenen Task (Kern 0), nicht im Bus-Task.
 void adcProbeBegin();
 void adcProbeRelease();                       // gibt die Aufnahmepuffer frei (vor OTA)

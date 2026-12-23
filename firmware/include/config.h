@@ -1,6 +1,6 @@
 #pragma once
 // DevTools (Analyzer-Konsole, /log, /cmd): nur in den DevTools-Envs (-DFEATURE_DEVTOOLS=1, docs/de/architektur.md Abschnitt 7).
-// Türsensor per MQTT (`<prefix>/in/door`, docs/mqtt.md): 1 = Sensor vorhanden (ohne Meldung gilt die Tür als unbekannt, Fernstart gesperrt), 0 = kein Sensor, keine Türprüfung.
+// Türsensor per MQTT (`<prefix>/in/door`, docs/de/mqtt.md): 1 = Sensor vorhanden (ohne Meldung gilt die Tür als unbekannt, Fernstart gesperrt), 0 = kein Sensor, keine Türprüfung.
 #ifndef DOOR_SENSOR_MQTT
 #define DOOR_SENSOR_MQTT 1
 #endif
@@ -45,7 +45,7 @@
 #ifndef FEATURE_DISPLAY
 #define FEATURE_DISPLAY 0
 #endif
-// Display Waveshare 3.5inch RPi LCD (F), SKU 30896: ST7796S (SPI) + GT911 (I2C). Pinplanung (docs/hardware.md): SCLK/MOSI/MISO/CS und SDA/SCL sind die Standardpins
+// Display Waveshare 3.5inch RPi LCD (F), SKU 30896: ST7796S (SPI) + GT911 (I2C). Pinplanung (docs/de/hardware.md): SCLK/MOSI/MISO/CS und SDA/SCL sind die Standardpins
 // des D1 mini32. DC, RST, BL, TP_RST, TP_INT sind Vorschläge ohne D-Beschriftung: am Board prüfen, ob die Pins herausgeführt sind (34/36 bleiben für den ADC frei).
 #define PIN_LCD_SCLK 18
 #define PIN_LCD_MOSI 23
@@ -68,14 +68,14 @@
 #define PIN_BUS_DE   26   // D0: -> Modul RTS (DE+RE); Sender startet AUS (LOW)
 
 // Amplitudenmessung (nur DevTools, Befehl `adc`): ADC1-Pins (32-39; ADC2 kollidiert mit dem WLAN). 34/36 sind nur Eingang und kollidieren nicht mit der Displayplanung
-// (docs/hardware.md); GPIO35 meiden (auf D32-Boards am Akku-Teiler, `_VBAT`). Teiler 3,128:1 = 10 kΩ (Bus→Pin) + 4,7 kΩ (Pin→Gelb) je Leitung, Abgriff am Bus-Knoten Rot/Orange.
+// (docs/de/hardware.md); GPIO35 meiden (auf D32-Boards am Akku-Teiler, `_VBAT`). Teiler 3,128:1 = 10 kΩ (Bus→Pin) + 4,7 kΩ (Pin→Gelb) je Leitung, Abgriff am Bus-Knoten Rot/Orange.
 #define PIN_ADC_A       34   // <- Teiler an Rot (A)
 #define PIN_ADC_B       36   // <- Teiler an Orange (B), Beschriftung SVP/A0
 #define ADC_DIV_RATIO   3.128f   // 10 kΩ oben, 4,7 kΩ unten
 
-#define BUS_TX_BAUD        7862   // Hälfte A des Griffin: 127,2 µs/Bit (protocol.md, Abschnitt 1)
+#define BUS_TX_BAUD        7862   // Hälfte A des Griffin: 127,2 µs/Bit
 #define BUS_BAUD_DEFAULT   7840   // Mitte zwischen 7812 und 7862
-#define BUS_RX_INVERT      false  // UART nicht invertiert: Ruhe = A>B (wahre Rahmung, protocol.md 30)
+#define BUS_RX_INVERT      false  // UART nicht invertiert: Ruhe = A>B (wahre Rahmung)
 // Platine und Breadboard mit invertierendem Pegelwandler (74HC4049 statt HC4050, Schaltplan U2): GPIO16 liegt dann invertiert an RO, der UART muss NUR RX
 // invertieren (TX bleibt normal). Standard 1; ohne Invertierung (alter HC4050-Aufbau): Build-Flag -DBUS_HW_RX_INVERT=0.
 #ifndef BUS_HW_RX_INVERT

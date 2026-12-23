@@ -53,7 +53,7 @@ UiController::Spec UiController::spec(EditTarget t) const {
     case EditTarget::RESTZEIT: return {5, (float)cfg_.restMaxMin, 5};
     case EditTarget::WARTETIMER: return {5, 240, 5};
     case EditTarget::LUEFTDAUER: return {5, 120, 5};
-    case EditTarget::NACHHEIZ_T: return {30, 60, 1};
+    case EditTarget::NACHHEIZ_T: return {cfg_.tMin, 60, 1};
     case EditTarget::SLEEP_AFTER: return {30, 600, 30};
     case EditTarget::BRIGHT_NORMAL: return {10, 100, 10};
     case EditTarget::BRIGHT_DIM: return {5, 50, 5};

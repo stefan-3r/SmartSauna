@@ -36,7 +36,7 @@ PlantStatus GriffinPlant::status() {
   if (fresh(v_.nachlaufMin, staleMs)) s.nachlaufMin = v_.nachlaufMin.v;
   if (v_.tSoll.valid()) s.tSoll = v_.tSoll.v;   // nur wenn der Befehl auf dem Bus gesehen wurde (nach einem Neustart meist unbekannt)
   if (v_.hSoll.valid()) s.hSoll = v_.hSoll.v;
-  s.wasserLeer = fresh(v_.wasserByte, switchStaleMs) && wasserLeerB3((uint8_t)v_.wasserByte.v);   // 64, Byte 3 Bit 0x20 (protocol.md 37)
+  s.wasserLeer = fresh(v_.wasserByte, switchStaleMs) && wasserLeerB3((uint8_t)v_.wasserByte.v);   // 64, Byte 3 Bit 0x20
   s.sync = syncState(s);
   return s;
 }

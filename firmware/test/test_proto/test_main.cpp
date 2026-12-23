@@ -40,7 +40,7 @@ void test_rahmen_griffin() {
   expectTel({0xB7}, {0x54, 0x51, 0x42, 0x09, 0x07, 0x51, 0xB7, 0xFC, 0x8A});
   expectTel({0x32, 0x01}, {0x54, 0x51, 0x43, 0x09, 0x07, 0x51, 0x32, 0x01, 0x15, 0x7F});   // Lüfter an
   expectTel({0x32, 0x00}, {0x54, 0x51, 0x43, 0x09, 0x07, 0x51, 0x32, 0x00, 0x05, 0x5E});   // Lüfter aus
-  expectTel({0x22, 0x00}, {0x54, 0x51, 0x43, 0x09, 0x07, 0x51, 0x22, 0x00, 0x06, 0x2D});   // Ofen aus (wl_09)
+  expectTel({0x22, 0x00}, {0x54, 0x51, 0x43, 0x09, 0x07, 0x51, 0x22, 0x00, 0x06, 0x2D});   // Ofen aus
   expectTel({0x28, 0x58, 0x02}, {0x54, 0x51, 0x44, 0x09, 0x07, 0x51, 0x28, 0x58, 0x02, 0x34, 0x17});   // Soll 60,0 °C (lang_00)
   expectTel({0x1E, 0x00, 0x00}, {0x54, 0x51, 0x44, 0x09, 0x07, 0x51, 0x1E, 0x00, 0x00, 0xE4, 0x46});   // Dauer 0 = Aus
   expectTel({0x24, 0x00, 0x00, 0x00, 0x00, 0x8C, 0x0A}, {0x54, 0x51, 0x48, 0x09, 0x07, 0x51, 0x24, 0x00, 0x00, 0x00, 0x00, 0x8C, 0x0A, 0x47, 0xA3});
@@ -85,7 +85,7 @@ void test_lauf_abgeschnitten_und_verfaelscht() {
   TEST_ASSERT_EQUAL(0, t.a.len); TEST_ASSERT_EQUAL(0, t.b.len); TEST_ASSERT_EQUAL(-1, t.code); TEST_ASSERT_EQUAL(3, t.junk);
 }
 
-// --- Werte (Bitbelegung aus den Griffin-Mitschnitten, protocol.md 33) ---
+// --- Werte (Bitbelegung aus den Griffin-Mitschnitten) ---
 void test_werte_ofen_an_ist_und_restdauer() {   // lang_01_ein: Ofen eingeschaltet, 10 min Dauer
   ValueDecoder d;
   d.update(run("54 51 42 09 07 51 64 07 94 CC CC CC CC F0 54 52 48 07 0A 51 64 10 B6 00 00 05 FF 1F 92"), 1);
@@ -99,7 +99,7 @@ void test_werte_ofen_an_ist_und_restdauer() {   // lang_01_ein: Ofen eingeschalt
   TEST_ASSERT_EQUAL_FLOAT(20.0f, v.tIst.v);
   TEST_ASSERT_EQUAL_FLOAT(37.0f, v.hIst.v);
 }
-void test_werte_verdampfer_licht_wasser_leer() {   // wl_06_nachfuellen: Ofen + Verdampfer + Licht, Wasseralarm
+void test_werte_verdampfer_licht_wasser_leer() {   // Ofen + Verdampfer + Licht, Wasseralarm
   ValueDecoder d;
   d.update(run("54 51 42 09 07 51 64 07 94 CC CC CC CC F0 54 52 48 07 0A 51 64 31 B6 20 01 00 6E 03 29"), 1);
   uint8_t x = (uint8_t)d.values().statusByte.v;
@@ -128,7 +128,7 @@ void test_soll_abfragen_23_51_29_53() {   // bf_dauerende 3,9-5,5 s (Bedienteil 
   d.update(run("54 51 42 09 07 51 29 9E FD CC CC CC CC F0 54 52 43 07 0A 51 29 32 E2 6B"), 6);   // CRC falsch: nicht übernehmen
   TEST_ASSERT_EQUAL_FLOAT(50.0f, d.values().tSoll.v);
 }
-void test_werte_aus_und_nachlauf() {   // wl_09_aus: Ofen aus, Dauer 0, Nachlauf 45 min
+void test_werte_aus_und_nachlauf() {   // Ofen aus, Dauer 0, Nachlauf 45 min
   ValueDecoder d;
   d.update(run("54 51 43 09 07 51 22 00 06 2D CC CC CC CC F0 54 52 43 07 0A 51 22 00 28 81"), 1);
   d.update(run("54 51 44 09 07 51 1E 00 00 E4 46 CC CC CC CC F0 54 52 44 07 0A 51 1E 00 00 8D EA"), 2);

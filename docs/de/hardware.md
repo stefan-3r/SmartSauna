@@ -3,7 +3,7 @@
 Aufbau und gesicherte Messwerte. Platine: `docs/de/platine.md`, Bauteilmaße: `docs/de/bauteilmasse.md`, Gehäuse: `docs/de/gehaeuse.md`.
 
 ## Anlage
-- Saunaofen Harvia Combi (Modell nicht notiert), Steuerung Harvia Griffin (vermutlich Combi CG170C, unbestätigt). Leistungseinheit (LE) schaltet 400 V und enthält den Übertemperaturschutz; sie bleibt unangetastet.
+- Saunaofen Harvia Combi mit Steuerung Harvia Griffin (vermutlich Combi CG170C). Leistungseinheit (LE) schaltet 400 V und enthält den Übertemperaturschutz; sie bleibt unangetastet.
 - Bedienteil (BT) und LE sind über 4 Leitungen verbunden: GND, +13 V, RS-485 A/B (Bus-Protokoll: `docs/de/protokoll.md`).
 
 ## Bus-Anschluss
@@ -27,7 +27,7 @@ Die Masse des ESP hängt immer am GND-Kontakt. Beim USB-Flashen den Bus abziehen
 - Pins (`firmware/include/config.h`): Bus RX 16, TX 17, DE 26.
 
 ## Display: Waveshare 3.5inch RPi LCD (F), SKU 30896
-3,5" IPS 320×480, ST7796S (SPI) und GT911 (I²C, 5-Punkt), gehärtetes Glas, 5 V Versorgung, Logik 3,3 V; Glas 61,00 × 92,44 mm, Modul 85 × 56 mm, Standoffs 8 mm, Lochbild 58 × 49 mm (Maßskizzen `docs/img/display-30896-*.jpg`, Datenblatt/Wiki/3D-Modell Herstellerdatenblatt). Gewählt wurde ein SPI-Display am klassischen ESP32, weil integrierte Waveshare-Boards (4,3B, 5B) nur einen Buspegel aktiv treiben, keine freien GPIOs haben und DSI-/RGB-Displays den ESP32-S3/P4 verlangen. Backlight direkt per 3,3-V-PWM.
+3,5" IPS 320×480, ST7796S (SPI) und GT911 (I²C, 5-Punkt), gehärtetes Glas, 5 V Versorgung, Logik 3,3 V; Glas 61,00 × 92,44 mm, Modul 85 × 56 mm, Standoffs 8 mm, Lochbild 58 × 49 mm (Maßskizzen `docs/img/display-30896-*.jpg`, Datenblatt, Wiki und 3D-Modell beim Hersteller). Gewählt wurde ein SPI-Display am klassischen ESP32, weil integrierte Waveshare-Boards (4,3B, 5B) nur einen Buspegel aktiv treiben, keine freien GPIOs haben und DSI-/RGB-Displays den ESP32-S3/P4 verlangen. Backlight direkt per 3,3-V-PWM.
 
 | Pin am Modul | Signal | Kabelfarbe | D1-mini32-Pin |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Die Masse des ESP hängt immer am GND-Kontakt. Beim USB-Flashen den Bus abziehen
 
 Pin 1 = TP_RST (Siebdruck am Modul, von links nach rechts); Farben doppelt, durch die Position am Stecker unterscheiden.
 
-D1-mini32-Pinout (Ansicht von oben, Antenne oben, USB unten;):
+D1-mini32-Pinout (Ansicht von oben, Antenne oben, USB unten):
 ```
      außen  innen            innen  außen
   1   GND    RST  ┃        ┃ TXD    GND
@@ -68,4 +68,4 @@ Meiden: IO0/2/12/15 (Strapping), 6–11 (Flash), IO35 (auf D32-Boards am Akku-Te
 - **J5** (1×8, nur Löcher): 1 GND, 2 3V3, 3 5V, 4 IO4, 5 IO13, 6 IN1, 7 IO39, 8 GND. IN1: 5-V-tauglicher Eingang über Gatter 2 des 74HC4049 (invertierend, 10 kΩ Pull-up R8 nach 3V3), am D1 mini32 IO34; IO39 direkt auf den ADC (0–3,3 V, ungeschützt); IO4/IO13 direkt, 3,3 V.
 - Kein Busabschluss und keine I²C-Pull-ups (das Display hat eigene). Unbenutzte Eingänge des U2 liegen an GND.
 - Platine 80 × 95 mm, nur THT (RJ10 seitlich, Kabel nach unten; Display hochkant hinter der Platine, Bauteile nach hinten).
-- Footprint-Maße gemessen: `docs/de/bauteilmasse.md`; Datenblätter: Herstellerdatenblatt.
+- Footprint-Maße gemessen: `docs/de/bauteilmasse.md`; Datenblätter bei den Herstellern.

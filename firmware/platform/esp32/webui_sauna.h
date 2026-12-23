@@ -1,6 +1,6 @@
 #pragma once
 #include <Arduino.h>
-// Sauna-Seite (Web-Frontend): gleiche Logik und Gestaltung wie das Display (docs/ui-konzept.md, Abschnitt 8). Zeichnet das UiModel aus GET /ui,
+// Sauna-Seite (Web-Frontend): gleiche Logik und Gestaltung wie das Display (docs/de/ui.md). Zeichnet das UiModel aus GET /ui,
 // Bedienung per POST /ui/event (nur Admin). Quelle: docs/UI/mood-entwurf.html. Die Render-Funktion ist rein (tools/uitest/sauna-render.test.mjs).
 static const char SAUNA_HTML[] PROGMEM = R"HTML(<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

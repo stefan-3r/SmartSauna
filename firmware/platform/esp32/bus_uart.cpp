@@ -7,7 +7,7 @@
 #include "driver/gpio.h"
 #include "esp_rom_sys.h"
 
-// Leitungsinvertierung des UART. inv_ ist die Diagnose (RX und TX zusammen, Bus selbst ist nicht invertiert, protocol.md 30);
+// Leitungsinvertierung des UART. inv_ ist die Diagnose (RX und TX zusammen, Bus selbst ist nicht invertiert);
 // BUS_HW_RX_INVERT (74HC4049 auf der Platine) invertiert zusätzlich nur RX (XOR mit inv_), TX bleibt unberührt.
 // txInv: TXD-Invertierung für den Fehlstart-Test (write); RX-Anteil bleibt auch beim Senden erhalten (Echo/Antwort).
 static int lineMask(bool diag, bool txInv) {
@@ -46,7 +46,7 @@ void UartBusPort::begin() {
 }
 
 // Senden in wahrer Rahmung (docs/de/protokoll.md): Ruhe = DI HIGH = A>B, der UART sendet nicht invertiert; so liegt beim Einschalten des Treibers sofort
-// der Ruhepegel an und es entsteht kein Startbit-Puls (die LE verwirft Telegramme mit Puls >= 35-40 µs, protocol.md 32).
+// der Ruhepegel an und es entsteht kein Startbit-Puls (die LE verwirft Telegramme mit Puls >= 35-40 µs).
 // fehl_ > 0 erzeugt diesen Puls absichtlich (nur Test): TX bleibt dafür kurz invertiert (Ruhe LOW) und wird nach fehl_ µs umgeschaltet.
 // Danach steht das Gesendete als Seite a im Empfang (own), damit die Antwort der LE (ab ca. 1,1 ms nach dem Stoppbit) im selben Telegramm landet.
 bool UartBusPort::write(const uint8_t* d, size_t n) {

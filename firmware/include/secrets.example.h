@@ -4,7 +4,7 @@
 #define WIFI_PASSWORD "dein-wlan-passwort"
 #define OTA_HOSTNAME "griffin" // erreichbar als griffin.local
 #define OTA_PASSWORD "langes-zufaelliges-passwort"
-// Optional: MQTT zu ioBroker (docs/mqtt.md). Ohne MQTT_HOST ist MQTT aus.
+// Optional: MQTT zu ioBroker (docs/de/mqtt.md). Ohne MQTT_HOST ist MQTT aus.
 // #define MQTT_HOST     "mqtt-broker.local"
 // #define MQTT_PORT     1883            // Standard 1883
 // #define MQTT_USER     "mqtt-user"

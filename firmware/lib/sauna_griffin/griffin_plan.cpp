@@ -17,7 +17,7 @@ static uint8_t lo(int v) { return (uint8_t)(v & 0xFF); }
 static uint8_t hi(int v) { return (uint8_t)((v >> 8) & 0xFF); }
 static int clampi(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
 
-void seqOfenEin(PlanOut& o, float tSoll, float hSoll, uint16_t dauerMin, uint16_t nachlaufSek) {   // Folge aus Mitschnitt sauna5 (protocol.md 36), Nachlaufzeit statt fest 45 min (protocol.md 41)
+void seqOfenEin(PlanOut& o, float tSoll, float hSoll, uint16_t dauerMin, uint16_t nachlaufSek) {   // Folge wie am Bedienteil, Nachlaufzeit statt fest 45 min
   int tv = clampi((int)lroundf(tSoll * 10.0f), 400, 1100), ds = clampi(dauerMin, 1, 360) * 60;
   bool feucht = hSoll > 0;
   o.n = 0; o.aus = false;
@@ -30,7 +30,7 @@ void seqOfenEin(PlanOut& o, float tSoll, float hSoll, uint16_t dauerMin, uint16_
   put(o, mkCmd("Zusatz 96", {code::ZUSATZ_96, 0, 0, 0x01}));
 }
 
-void seqAus(PlanOut& o, bool verdampfer, bool nachlaufEnde) {   // wie das Griffin: 22 00, dann 1E 00 00 (protocol.md 34); Verdampfer zusätzlich 50 00
+void seqAus(PlanOut& o, bool verdampfer, bool nachlaufEnde) {   // wie das Griffin: 22 00, dann 1E 00 00; Verdampfer zusätzlich 50 00
   o.n = 0; o.aus = true;
   put(o, mkCmd("Ofen aus", {code::OFEN, 0x00}));
   put(o, mkCmd("Dauer 0", {code::DAUER, 0, 0}));
@@ -70,7 +70,7 @@ bool GriffinPlanner::step(const PlantCommand& want, const LeState& le, uint32_t 
   bool heizen = want.mode == PlantMode::HEIZEN, lueften = want.mode == PlantMode::LUEFTEN;
   if (!heizen || !le.ofen()) quitDone_ = want.wasserQuit;   // ohne laufenden Ofen gibt es nichts zu quittieren (Ofen ein startet den Verdampfer ohnehin neu)
   if (heizen && le.ofen()) ofenSeen_ = true;
-  if (lueften) {   // Nachlauf gezielt starten: Ofen ein mit Nachlaufzeit = Lüftungsdauer, sobald der Status "ein" da ist wieder aus -> die LE geht in den Nachlauf (protocol.md 35, 41)
+  if (lueften) {   // Nachlauf gezielt starten: Ofen ein mit Nachlaufzeit = Lüftungsdauer, sobald der Status "ein" da ist wieder aus -> die LE geht in den Nachlauf
     if (le.nachlauf()) { retries_ = 0; nachlaufTries_ = 0; have_ = false; action_ = Action::KEINE; return false; }   // läuft
     if (!le.ofen()) {
       if (nachlaufTries_ >= cfg_.maxRetries) {   // die LE geht nach Ofen ein/aus nicht in den Nachlauf: aufgeben statt ewig zu schalten (Ein und Aus wechseln sich ab, der Zähler von act greift dort nicht)
@@ -96,7 +96,7 @@ bool GriffinPlanner::step(const PlantCommand& want, const LeState& le, uint32_t 
       return act(out, Action::NACHLAUF_AUS, nowMs, true);
     }
   } else {
-    float t = fminf(fmaxf(want.tSoll, 40.0f), 110.0f);   // Grenzen der getesteten Sollwerte (protocol.md 34)
+    float t = fminf(fmaxf(want.tSoll, 40.0f), 110.0f);   // Grenzen der getesteten Sollwerte
     float h = want.hSoll > 0 ? fminf(fmaxf(want.hSoll, 20.0f), 100.0f) : 0;
     int dauer = clampi((int)lroundf(want.dauerMin), 1, cfg_.dauerMinMax);
     int tv = (int)lroundf(t * 10.0f);
@@ -107,7 +107,7 @@ bool GriffinPlanner::step(const PlantCommand& want, const LeState& le, uint32_t 
       sentT_ = t; sentH_ = h;
       return true;
     }
-    if (want.wasserQuit != quitDone_) {   // Nutzer: "Wasser aufgefüllt". Wie am Bedienteil Verdampfer aus (quittiert den Alarm, protocol.md 37) und wieder ein, genau einmal
+    if (want.wasserQuit != quitDone_) {   // Nutzer: "Wasser aufgefüllt". Wie am Bedienteil Verdampfer aus (quittiert den Alarm) und wieder ein, genau einmal
       quitDone_ = want.wasserQuit;
       if (h > 0) {
         if (le.verdampfer()) put(out, mkCmd("Verdampfer aus", {code::VERDAMPFER, 0x00}));
