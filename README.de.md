@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/stefan-3r/SmartSauna/actions/workflows/ci.yml/badge.svg)](https://github.com/stefan-3r/SmartSauna/actions/workflows/ci.yml) [![Lizenz: PolyForm Noncommercial](https://img.shields.io/badge/Lizenz-PolyForm%20Noncommercial-blue)](LICENSE)
 
-![SmartSauna: das fertige Gerät an der Saunawand](docs/img/gehaeuse-render.png)
+![SmartSauna: das fertige Gerät an der Saunawand](docs/img/social-smartsauna.de.png)
 *Das fertige Gerät (3D-Rendering des gedruckten Gehäuses mit der Display-Oberfläche).*
 
 Ein ESP32 ersetzt das Bedienteil („Griffin“) von Harvia-Combi-Saunaöfen. Es könnte auch an Öfen ohne Verdampfer (Nicht-Combi) mit demselben Bedienteil funktionieren; das ist aber ungetestet. Er spricht über den 4-Draht-RS-485-Bus mit der Leistungseinheit des Ofens, zeigt alles auf einem 3,5"-Touchdisplay und bietet eine Web-Oberfläche sowie MQTT für Smart-Home-Systeme. Nur lokal, keine Cloud. Das Busprotokoll wurde per Reverse Engineering ermittelt und ist hier dokumentiert.

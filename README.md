@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/stefan-3r/SmartSauna/actions/workflows/ci.yml/badge.svg)](https://github.com/stefan-3r/SmartSauna/actions/workflows/ci.yml) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)](LICENSE)
 
-![SmartSauna: the finished device on the sauna wall](docs/img/gehaeuse-render.png)
+![SmartSauna: the finished device on the sauna wall](docs/img/social-smartsauna.png)
 *The finished device (3D render of the printed case with the display UI).*
 
 An ESP32 replacement for the hand control ("Griffin") of Harvia Combi sauna heaters. It might also work on non-Combi heaters (without steam generator) that use the same control, but this is untested. It talks to the heater's power unit over the 4-wire RS-485 bus, shows everything on a 3.5" touch display and offers a web UI and MQTT for smart-home systems. Local only, no cloud. The bus protocol was reverse-engineered; it is documented here.

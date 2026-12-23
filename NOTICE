@@ -14,4 +14,4 @@ Third-party components (not part of this repository's licenses):
 - LVGL 9.2.2 (MIT, https://lvgl.io), including the Montserrat font (SIL OFL 1.1) in generated font files under firmware/lib/sauna_lvgl/fonts.
 - Unity test framework (MIT).
 - pioarduino / Arduino-ESP32 / ESP-IDF (LGPL-2.1 / Apache-2.0).
-- Icon "sauna" by VectorVibe Designs from Noun Project (CC BY 3.0): docs/img/noun_sauna_6889547.svg, firmware/platform/esp32/webicon.h.
+- Icon "sauna" by VectorVibe Designs from Noun Project (CC BY 3.0): docs/img/noun_sauna_6889547.svg, firmware/platform/esp32/webicon.h, docs/img/social-smartsauna.png, docs/img/social-smartsauna.de.png.
