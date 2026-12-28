@@ -65,3 +65,6 @@ Native Tests: `python3 -I firmware/scripts/fw.py test`.
 - **Zugangsdaten** (WLAN, OTA, MQTT) nur in `firmware/include/secrets.h` (gitignoriert).
 - **Web-Zugriff**: Seite, Zustand und Bedienung ohne Anmeldung; wer im Heimnetz ist, kann ohnehin über ioBroker/MQTT bedienen. Fremde Webseiten sperrt die Origin-Prüfung bei POST. OTA (`/update`) und DevTools-Routen bleiben hinter Basic Auth. Voraussetzung: Gastnetz getrennt, kein Zugriff von außen.
 - **Bei Auffälligkeit am Ofen:** Hauptschalter aus. Die LE schützt sich selbst; danach, wenn eine DevTools-Fassung läuft, das Log sichern (`tools/wlanlog.py`).
+
+## Kindersicherung
+Optionaler Code vor dem Einschalten an Display und Web ([ui.md](ui.md), Abschnitt 12). Reiner Bedienschutz: MQTT, der Hauptschalter und das Ausschalten sind nicht betroffen. Tests: `test_pin_*` in `firmware/test/test_ui`.

@@ -25,6 +25,12 @@ try:
         version = f.read().strip()
 except OSError:
     version = "?"
+# Stand nach dem Release: "0.6.0+2" = 2 Firmware-Commits nach Tag v0.6.0, "*" = uncommittet, "+?" = Tag fehlt. Ohne Git bleibt die Version.
+if git("rev-parse", "--short", "HEAD"):
+    ahead = git("rev-list", "--count", "v%s..HEAD" % version, "--", ".")
+    dirty = "*" if git("status", "--porcelain", "--", ".", ":!.vscode") else ""
+    if ahead != "0" or dirty:
+        version += "+" + (ahead or "?") + dirty
 gen = os.path.join(env.subst("$BUILD_DIR"), "gen")
 os.makedirs(gen, exist_ok=True)
 with open(os.path.join(gen, "build_info.h"), "w", encoding="utf-8") as f:

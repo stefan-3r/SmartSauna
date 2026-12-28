@@ -17,7 +17,7 @@ static void addf(char* b, size_t n, size_t& o, const char* fmt, ...) {
 
 size_t renderText(const UiModel& m, char* b, size_t n) {
   size_t o = 0;
-  if (m.sleeping) { ADD("[Display aus]\n"); return o < n ? o : n - 1; }
+  if (m.sleeping) { if (m.uhr) ADD("[Uhr %02u:%02u]\n", m.uhrStd, m.uhrMin); else ADD("[Display aus]\n"); return o < n ? o : n - 1; }
   ADD("[Leiste] bus=%s wasser=%s tuer=%s wlan=%s mqtt=%s | Licht %d%%\n", m.status.bus ? "STOERUNG" : "ok", m.status.wasser ? "WARNUNG" : "ok",
       m.status.tuer ? "OFFEN" : "-", m.status.wlan ? "ok" : "grau-durchgestrichen",
       !m.status.mqttAktiv ? "-" : m.status.mqtt ? "ok" : "grau-durchgestrichen", m.backlight);
@@ -36,6 +36,10 @@ size_t renderText(const UiModel& m, char* b, size_t n) {
     }
     case UiScreen::WERT_DIALOG:
       ADD("[Wert: %s]  %s   Ring %d%%   Minus | Plus | Fertig | Zurück\n", m.dlgLabel, m.dlgValue, m.dlgFill);
+      break;
+    case UiScreen::PIN:
+      if (m.pinSperreSek) ADD("[PIN] gesperrt %u s | Abbrechen\n", m.pinSperreSek);
+      else ADD("[PIN] %s (%s) %u von 4 | Ziffern | Löschen | Abbrechen\n", m.title, m.dlgLabel, m.pinLen);
       break;
     case UiScreen::ZEIT_DIALOG:
       ADD("[Uhrzeit: %s]  %s   Stunde +/- | Minute +/- | Fertig | Zurück\n", m.dlgLabel, m.dlgValue);

@@ -35,16 +35,18 @@ static void flush(lv_display_t* d, const lv_area_t* a, uint8_t* px) {
 }
 
 // Touch-Diagnose: je Tipp eine Logzeile nach der Auswertung durch LVGL
-static struct { bool offen; int x, y; uint32_t t0, dauer, reb0, reb1, klick0; int ziel0, ziel; bool geschluckt; } tipp = {};
+static struct { bool offen; int x, y; uint32_t t0, dauer, reb0, reb1, klick0; int ziel0, ziel; bool geschluckt, pin; } tipp = {};
 
 static int zielAn(int x, int y) { lv_point_t p = {x, y}; lv_obj_t* o = lv_indev_search_obj(lv_screen_active(), &p); return o ? sauna::UiView::clickCode(o) : -1; }
-static void zielText(int z, char* b, size_t n) { if (z < 0) snprintf(b, n, "-"); else snprintf(b, n, "%s %d", sauna::uiEventName((sauna::UiEventType)(z >> 8)), z & 0xFF); }
+static bool pinZiel(int z) { return z >= 0 && (sauna::UiEventType)(z >> 8) == sauna::UiEventType::PIN; }
+static void zielText(int z, char* b, size_t n) { if (z < 0) snprintf(b, n, "-"); else if (pinZiel(z)) snprintf(b, n, "pin"); else snprintf(b, n, "%s %d", sauna::uiEventName((sauna::UiEventType)(z >> 8)), z & 0xFF); }
 
 static void tippAuswerten() {
   if (!tipp.offen) return;
   tipp.offen = false;
   bool klick = sauna::UiView::clicks() != tipp.klick0;
   char z0[24], z[24]; zielText(tipp.ziel0, z0, sizeof z0); zielText(tipp.ziel, z, sizeof z);
+  if (tipp.pin || view.pinSichtbar() || pinZiel(tipp.ziel0) || pinZiel(tipp.ziel)) tipp.x = tipp.y = -1;   // Code nicht über Koordinaten verraten
   Con.printf("# touch: %d,%d %lu ms ziel=%s/%s klick=%s neuaufbau=%lu%s\n", tipp.x, tipp.y, (unsigned long)tipp.dauer, z0, z, klick ? "ja" : "NEIN",
              (unsigned long)(tipp.reb1 - tipp.reb0), tipp.geschluckt ? " (geschluckt: Wecken)" : "");
 }
@@ -59,7 +61,7 @@ static void touchRead(lv_indev_t*, lv_indev_data_t* data) {
     geschluckt = runner->panelTastenGesperrt();   // Weck-Touch (oder Tipp kurz danach): LVGL sieht ihn bis zum Loslassen gar nicht, also kein Druck-Stil
     sauna::UiEvent e; e.type = sauna::UiEventType::TOUCH; runner->post(e);   // weckt das Display / setzt den Leerlauf zurück
   }
-  if (down && !was) { tipp.x = x; tipp.y = y; tipp.t0 = millis(); tipp.reb0 = view.rebuilds(); tipp.geschluckt = geschluckt; tipp.ziel0 = zielAn(x, y); }
+  if (down && !was) { tipp.x = x; tipp.y = y; tipp.t0 = millis(); tipp.reb0 = view.rebuilds(); tipp.geschluckt = geschluckt; tipp.ziel0 = zielAn(x, y); tipp.pin = view.pinSichtbar(); }
   if (!down && was) {   // Loslassen: Ziel ist das von LVGL gedrückte Objekt; ob CLICKED kam, zeigt sich nach lv_timer_handler
     tipp.dauer = millis() - tipp.t0; tipp.reb1 = view.rebuilds(); tipp.klick0 = sauna::UiView::clicks();
     tipp.ziel = zielAn(x, y);   // Ziel unter der Loslassposition (Ansicht kann inzwischen neu aufgebaut sein)

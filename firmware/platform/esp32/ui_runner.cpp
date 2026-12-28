@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <string.h>
+#include <stddef.h>
 #include "log.h"
 #include "net.h"
 #include "mqtt_adapter.h"
@@ -24,9 +25,21 @@ void UiRunner::begin(ControlRunner& control) {
   UiSettings s;
   Preferences p;
   p.begin(nvs::NS, true);
-  if (p.getBytesLength(nvs::UI_SETTINGS) == sizeof s) p.getBytes(nvs::UI_SETTINGS, &s, sizeof s);
+  pin_.load(p.getUShort(nvs::PIN, PinLock::AUS), p.getUChar(nvs::PIN_FEHLER, 0), millis());
+  pin_.setStore(this);
+  disp_.setPinLock(&pin_); web_.setPinLock(&pin_);
+  const size_t len = p.getBytesLength(nvs::UI_SETTINGS);
+  if (len == sizeof s || len == offsetof(UiSettings, uhr)) p.getBytes(nvs::UI_SETTINGS, &s, len);   // kürzer: gespeichert ohne die Uhr
   p.end();
   disp_.settings() = web_.settings() = saved_ = s;
+}
+
+void UiRunner::savePin(uint16_t code, uint8_t fehler) {
+  Preferences p;
+  p.begin(nvs::NS, false);
+  p.putUShort(nvs::PIN, code);
+  p.putUChar(nvs::PIN_FEHLER, fehler);
+  p.end();
 }
 
 static bool same(const UiSettings& a, const UiSettings& b) { return !memcmp(&a, &b, sizeof a); }
@@ -52,7 +65,7 @@ bool UiRunner::postKey(const char* key, int n, UiTarget t, bool allowShow) {
   UiEventType type = (UiEventType)found;
   if ((type == UiEventType::SHOW && !allowShow) || n < 0 || n > 200) return false;
   UiEvent e; e.type = type;
-  if (type == UiEventType::ITEM || type == UiEventType::STATUS || type == UiEventType::SOLL || type == UiEventType::ZEIT) { e.index = n; n = 1; }
+  if (type == UiEventType::ITEM || type == UiEventType::STATUS || type == UiEventType::SOLL || type == UiEventType::ZEIT || type == UiEventType::PIN) { e.index = n; n = 1; }
   else if (type != UiEventType::PLUS && type != UiEventType::MINUS) n = 1;
   for (int i = 0; i < n; i++) if (!post(e, t)) return false;
   return true;
@@ -91,9 +104,11 @@ void UiRunner::tick() {
   for (UiController* u : {&disp_, &web_}) {
     u->setConnectivity(wlan, mqttOn, mqttOk);
     u->setSystemInfo(si);
+    u->setUhr(netTagSek());
     u->setConfig(cfg, now);
     u->setSnapshot(sn, now);
   }
+  if (pinReset_) { pinReset_ = false; pin_.loeschen(); Con.printf("# pin: Kindersicherung zurückgesetzt\n"); }
   diag::uiStage = 4;
   bool show = false;
   Item it;
@@ -103,7 +118,7 @@ void UiRunner::tick() {
     UiScreen vor = u.model().screen;
     u.onEvent(it.e, now);
     if (it.e.type != UiEventType::TOUCH && it.e.type != UiEventType::SHOW) {   // Diagnose: kam der Tipp an, was hat er bewirkt?
-      Con.printf("# ui %s: %s %d auf %s -> %s (fehler=%u)\n", it.t == UiTarget::WEB ? "web" : "panel", uiEventName(it.e.type), it.e.index, uiScreenName(vor),
+      Con.printf("# ui %s: %s %d auf %s -> %s (fehler=%u)\n", it.t == UiTarget::WEB ? "web" : "panel", uiEventName(it.e.type), it.e.type == UiEventType::PIN ? -1 : it.e.index, uiScreenName(vor),
                  uiScreenName(u.model().screen), sn.fehler);
     }
   }
@@ -116,7 +131,7 @@ void UiRunner::tick() {
   disp_.tick(now); web_.tick(now);
   diag::uiStage = 8;
   const UiModel& m = disp_.model();
-  if (m.backlight != lastBl_) { lastBl_ = m.backlight; Con.printf("# ui licht=%u%%%s\n", m.backlight, m.sleeping ? " (Display aus)" : ""); }
+  if (m.backlight != lastBl_) { lastBl_ = m.backlight; Con.printf("# ui licht=%u%%%s\n", m.backlight, m.uhr ? " (Uhr)" : m.sleeping ? " (Display aus)" : ""); }
   if (show) {
     static char buf[900];
     renderText(m, buf, sizeof buf);

@@ -13,6 +13,17 @@ An ESP32 replacement for the hand control ("Griffin") of Harvia Combi sauna heat
 
 > **Not affiliated with Harvia.** "Harvia" and "Griffin" are trademarks of their owners and are used only to say what this project is compatible with. This is a hobby project, shared as-is.
 
+## Benefits over the original control
+- **One-tap programs:** "Hot" and "Humid" with stored temperature, humidity and run time, which you can change; plus a free start for a single session
+- **Timed start:** you enter when the sauna should be ready; the controller works out the start time from the heat-up times it has learned
+- **Smart home:** monitoring and control via MQTT (e.g. ioBroker), heating-curve logging, notification when ready
+- **Web UI:** the same interface on phone and tablet in your home network
+- **Child lock:** 4-digit code before switching on, with a lock-out against guessing
+- **At a glance:** touch display with current values, remaining time, "ready at" and warnings (water empty, door open)
+- **Local and open to inspect:** no cloud, updates over Wi-Fi, source code, PCB and case available
+
+Controlling the heater requires write mode to be enabled (see below). Door display and the related functions need a door sensor.
+
 **Status:** runs daily on the author's sauna (one Harvia Combi with Griffin control). Everything else is untested. Optional parts (reed door contact, heaters without steam generator) are marked as untested. Implemented with the help of Claude Code, see [How it was made](#how-it-was-made).
 
 > ⚠️ **Safety.** The power unit switches 400 V and contains the over-temperature protection. You work only on the low-voltage bus connector of the hand control, never inside the power unit. This project is **not** a safety device. Read [SAFETY.md](SAFETY.md) before building. Controlling the heater (write mode) is **off by default** and must be enabled consciously, see [firmware/write_mode.ini](firmware/write_mode.ini).

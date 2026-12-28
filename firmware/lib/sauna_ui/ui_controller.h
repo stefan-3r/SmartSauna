@@ -1,4 +1,5 @@
 #pragma once
+#include "pin_lock.h"
 #include "ui_types.h"
 
 namespace sauna {
@@ -8,9 +9,11 @@ class UiController {
   // src: Quelle der erzeugten Befehle (TOUCH für das Display, WEB für die Web-UI); jede Instanz hat eigene Navigation und eigenen Schlafmodus.
   UiController(ICmdSink& sink, const Config& cfg, Source src = Source::TOUCH) : sink_(sink), cfg_(cfg), src_(src) { free_ = cfg.feucht; }
 
+  void setPinLock(PinLock* l) { lock_ = l; }                       // ohne: keine Kindersicherung, keine Systemzeile
   void setSnapshot(const SaunaSnapshot& s, uint32_t nowMs);
   void setConnectivity(bool wlan, bool mqttEnabled, bool mqttConnected);
   void setSystemInfo(const SystemInfo& i) { sys_ = i; }
+  void setUhr(uint32_t tagSek) { tagSek_ = tagSek; }               // Sekunden seit Mitternacht (SNTP), UINT32_MAX unbekannt
   void onEvent(const UiEvent& e, uint32_t nowMs);                  // schluckt das Ereignis, wenn das Display schlief
   void onCmdResult(CmdType t, CmdResult r, uint32_t nowMs);        // Meldung bei Ablehnung
   void tick(uint32_t nowMs);
@@ -31,6 +34,12 @@ class UiController {
  private:
   struct Spec { float min, max, step; };
   void wake(uint32_t now);
+  enum class PinZweck : uint8_t { BEFEHL, NEU, NEU_WDH, AUSSCHALTEN };
+  bool senden(const Cmd& c, const char* was, bool dannHome = false);   // sofort, oder (Sicherung aktiv) erst nach richtigem Code; true: sofort gesendet
+  void pinOeffnen(PinZweck z, const char* unterzeile);
+  void pinTaste(int taste);
+  void pinSchliessen() { if (m_.screen == UiScreen::PIN) back(); }
+  void pinPruefenNochGueltig();             // die andere Instanz kann die Sicherung inzwischen ein- oder ausgeschaltet haben
   void go(UiScreen s);
   void back();
   void rebuild();
@@ -72,6 +81,14 @@ class UiController {
   uint32_t restartUntil_ = 0;          // Neustart ist bis dahin "scharf" (zweiter Tipp löst aus); 0 = nicht scharf
   enum class Bl : uint8_t { AWAKE, DIM, OFF } bl_ = Bl::AWAKE;
   SystemInfo sys_;
+  PinLock* lock_ = nullptr;
+  PinZweck pinZweck_ = PinZweck::BEFEHL;
+  Cmd pinCmd_{};
+  const char* pinSub_ = "";
+  uint16_t pinWert_ = 0, pinErster_ = 0;
+  uint8_t pinLen_ = 0;
+  bool pinFehler_ = false, pinHome_ = false;
+  uint32_t tagSek_ = UINT32_MAX;
   bool wlan_ = true, mqttEnabled_ = false, mqttConnected_ = false;
   uint32_t now_ = 0;
   UiModel m_;

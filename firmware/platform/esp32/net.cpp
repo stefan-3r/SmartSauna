@@ -14,11 +14,11 @@
 #endif
 #include <ElegantOTA.h>
 #include "lvgl_ui.h"
+#include "web_origin.h"
 #include "secrets.h"
 #ifndef NTP_SERVER
 #define NTP_SERVER "pool.ntp.org"   // optional in secrets.h: z. B. der lokale Router
 #endif
-#include "config.h"
 #include "mqtt_adapter.h"
 #include "griffin_tx.h"
 #include "diag.h"
@@ -37,26 +37,23 @@ static UiRunner* uiRunner = nullptr;
 
 // Zugriff: Seite, Zustand und Bedienung sind ohne Anmeldung offen. Basic Auth schützte nur diesen einen Weg (ioBroker/MQTT
 // bedient ohnehin jeder im Heimnetz) und ließ die Startseite im iOS-Webapp-Modus weiß bleiben. Die Außenhülle (Router, Gastnetz getrennt) ist die
-// Verteidigung. Geschützt bleiben OTA (/update, ElegantOTA, Benutzer "sauna", OTA_PASSWORD) und die DevTools-Routen (Log, /cmd, /analyse).
+// Verteidigung. Geschützt bleiben OTA (/update, ElegantOTA, Benutzer "sauna", OTA_PASSWORD), /pin/reset und die DevTools-Routen (Log, /cmd, /analyse).
 // Gegen fremde Webseiten im Browser: POST nur ohne Origin (curl, Skripte) oder mit Origin = Host (eigene Seite); sonst 403.
 static bool originOk() {
   if (httpServer.method() == HTTP_GET) return true;
-  String o = httpServer.header("Origin");
-  if (o.length() == 0) return true;
-  int k = o.indexOf("://");
-  return k >= 0 && o.substring(k + 3) == httpServer.hostHeader();
+  return originAllowed(httpServer.header("Origin").c_str(), httpServer.hostHeader().c_str());
 }
 static bool authOk() {
   if (originOk()) return true;
   httpServer.send(403, "text/plain", "forbidden (origin)\n");
   return false;
 }
-#if FEATURE_DEVTOOLS
 static bool authAdmin() {
   if (httpServer.authenticate("sauna", OTA_PASSWORD)) return true;
   httpServer.requestAuthentication();
   return false;
 }
+#if FEATURE_DEVTOOLS
 static bool isAdminNow() { return true; }
 #endif
 
@@ -116,6 +113,12 @@ static void setupRoutes() {
     if (b.length() > 24 || sscanf(b.c_str(), "%15s %d", key, &n) < 1 || !uiRunner->postKey(key, n, UiTarget::WEB, false)) { httpServer.send(400, "text/plain", "bad request\n"); return; }
     httpServer.send(200, "text/plain", "ok\n");
   });
+  // Kindersicherung: Code vergessen (mit Anmeldung wie OTA; scripts/fw.py pinreset)
+  httpServer.on("/pin/reset", HTTP_POST, []() {
+    if (!authOk() || !authAdmin()) return;
+    uiRunner->pinReset();
+    httpServer.send(200, "text/plain", "ok\n");
+  });
 #endif
   // Heizmodell für die Vorhersage an/aus (Body an|aus, persistent in NVS)
   httpServer.on("/modell", HTTP_POST, []() {
@@ -168,6 +171,9 @@ static String cleanSsid(const String& in) {
 static bool scanPending = false;
 static uint32_t lastStatusMs = 0;
 
+// Zeitzone und SNTP; die Uhrzeit dient Log-Stempeln, "bereit ca. hh:mm" und dem Zeitstart.
+static void startSntp() { configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", NTP_SERVER, "europe.pool.ntp.org"); }
+
 static void wifiEvent(arduino_event_id_t ev, arduino_event_info_t info) {
   switch (ev) {
     case ARDUINO_EVENT_WIFI_STA_CONNECTED:
@@ -176,7 +182,7 @@ static void wifiEvent(arduino_event_id_t ev, arduino_event_info_t info) {
       break;
     case ARDUINO_EVENT_WIFI_STA_GOT_IP:
       Con.printf("# WLAN IP: %s\n", WiFi.localIP().toString().c_str());
-      configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", NTP_SERVER, "europe.pool.ntp.org");   // Uhrzeit für die Log-Zeitstempel (nur Anzeige)
+      startSntp();
       break;
     case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
       Con.printf("# WLAN getrennt, Grund %u\n", info.wifi_sta_disconnected.reason);
@@ -210,9 +216,9 @@ void netBegin(SharedValues& values, ControlRunner& ctl, UiRunner* ui) {
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(OTA_HOSTNAME);
   WiFi.setAutoReconnect(true);
-  configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org", "time.google.com");   // Uhrzeit für "bereit ca. hh:mm" (MQTT); startet nicht blockierend, holt sich die Zeit nach der Verbindung
+  startSntp();   // blockiert nicht, holt die Zeit nach der Verbindung
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);   // nicht blockierend: der Busempfang läuft sofort
-  ArduinoOTA.setHostname(OTA_HOSTNAME);   // mDNS: griffin.local
+  ArduinoOTA.setHostname(OTA_HOSTNAME);
   ArduinoOTA.setPassword(OTA_PASSWORD);
   ArduinoOTA.onStart([]() { netOtaPrepare("ArduinoOTA"); });
   ArduinoOTA.onEnd([]() { Con.printf("# OTA fertig, Neustart\n"); });

@@ -21,6 +21,7 @@ body{margin:0;background:#e9e9e9;font-family:"Helvetica Neue",Arial,sans-serif;c
 .bar.red .right{color:var(--weiss)}
 .sync{width:12px;height:12px;border-radius:50%;background:#f5a000;flex:none;margin-right:-4px}.sync.s1{animation:blink 1s steps(1,end) infinite}.sync.s2{background:#d32f2f}.bar.red .sync{box-shadow:0 0 0 2px var(--weiss)}@keyframes blink{50%{opacity:.3}}   /* Abgleich mit der Leistungseinheit: blinkt = setzt den Befehl um, rot = setzt ihn nicht um */
 .zs{background:#fff3c4;border-radius:12px;padding:3px 10px 3px 8px;gap:6px;font-size:16px}.bar .zs .ico{width:22px;height:22px}.zs{cursor:pointer}.zs.druck{background:#e8cf70!important}
+.halb{cursor:pointer;display:inline-block;width:17px;height:28px;overflow:hidden;flex:none;margin-left:-10px;color:var(--grau)}.halb .ico{margin-left:-11px}
 .nok{color:var(--grau);opacity:.3}.bar.red .nok{color:var(--weiss);opacity:.55}
 .chip{display:inline-flex;align-items:center;gap:4px;background:var(--gelb);color:var(--schwarz);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:600}
 .ib{background:none;border:0;padding:0;margin:0;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600}
@@ -52,8 +53,11 @@ button.sb{cursor:pointer;background:none;border:0;font-family:inherit;padding:6p
 .karte.on{border:1.5px solid #cfcfcf;cursor:pointer}.karte.full{width:100%;height:144px}.karte.off{color:#9a9a9a}.karte .track{margin-top:0}
 .kr{display:flex;align-items:stretch;gap:2px}.kz{font-weight:300;letter-spacing:-3px;line-height:1}.ks{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:38px;padding-top:2px}.ku{font-size:19px}
 .kzl{font-size:17px}.kmid{display:flex;justify-content:center}.kcol{display:flex;flex-direction:column;gap:6px}.kcol .lbl{text-align:left}.kwz{display:flex;gap:12px}
+.pin{position:absolute;inset:0;background:var(--weiss)}.pin .x{position:absolute;left:0;top:0;width:56px;height:48px;background:none;border:0;font-size:22px;color:inherit;cursor:pointer}.pin h1{position:absolute;top:30px;left:0;right:0;margin:0;font-size:24px;font-weight:500;text-align:center}.pin .sub{position:absolute;top:64px;left:0;right:0;text-align:center;font-size:14px;color:var(--grau)}.pin .sub.err{color:var(--rot)}
+.dots{position:absolute;top:89px;left:91px;display:flex;gap:22px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--schwarz)}.dots i.on{background:var(--schwarz)}.dots.err{animation:wackel .12s linear 4}@keyframes wackel{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.pad{position:absolute;top:128px;left:16px;display:grid;grid-template-columns:repeat(3,90px);grid-auto-rows:78px;gap:9px}.pad button{border:2px solid var(--schwarz);border-radius:14px;background:var(--weiss);color:inherit;font:inherit;font-size:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}.pin.zu .pad button,.pin.zu .dots i{color:#c4c4c4;border-color:#c4c4c4}.gesperrt{position:absolute;left:40px;top:230px;width:240px;height:130px;border-radius:14px;background:var(--gelb);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;gap:8px}.gesperrt b{font-size:48px;font-weight:400}
 .grow{flex:1}.center{text-align:center}
-.lst{flex:1;min-height:0;overflow-y:auto;margin:0 -16px;padding:0 16px}.lst .zeile:last-child{border-bottom:0}.lst.kompakt .zeile{min-height:46px;font-size:18px}.lst.kompakt .zeile .w{font-size:16px}.lst.kompakt .ico{width:20px;height:20px}
+.lst{flex:1;min-height:0;overflow-y:auto;margin:0 -16px;padding:0 16px;background:linear-gradient(#fff 30%,rgba(255,255,255,0)) top/100% 32px no-repeat local,linear-gradient(rgba(255,255,255,0),#fff 70%) bottom/100% 32px no-repeat local,linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,0)) top/100% 12px no-repeat scroll,linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.18)) bottom/100% 12px no-repeat scroll}.lst::-webkit-scrollbar{width:4px}.lst::-webkit-scrollbar-thumb{background:#9a9a9a;border-radius:2px}.lst .zeile:last-child{border-bottom:0}.lst.kompakt .zeile{min-height:46px;font-size:18px}.lst.kompakt .zeile .w{font-size:16px}.lst.kompakt .ico{width:20px;height:20px}
 .toast{position:absolute;left:16px;right:16px;bottom:72px;background:var(--gelb);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px;text-align:center}
 #foot{font-size:12px;color:#555;margin:10px 16px 0;max-width:320px;text-align:center}#foot a{color:#555}
 </style></head><body>
@@ -75,6 +79,9 @@ button.sb{cursor:pointer;background:none;border:0;font-family:inherit;padding:6p
 <symbol id="mqtt-x" viewBox="0 0 24 24"><use href="#mqtt"/><path d="M3 21L21 3"/></symbol>
 <symbol id="tuer-offen" viewBox="0 0 24 24"><path d="M5 17V1.5h11V17M1 17h4M13.5 17H23M5 1.5l8.5 5v15.5L5 17"/><circle cx="10.5" cy="12.5" r=".9"/></symbol>
 <symbol id="wasser-leer" viewBox="0 0 24 24"><path d="M5.5 4h13l-1.7 16H7.2z"/><path d="M7.6 16.2q1.1-1.4 2.2 0t2.2 0 2.2 0 2.2 0"/><path d="M3 21L21 3"/></symbol>
+<symbol id="schloss" viewBox="0 0 24 24"><path d="M5 10.5h14V21H5zM8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></symbol>
+<symbol id="schliessen" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2.2"/></symbol>
 <symbol id="wecker" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M4.2 5.2l3-2.2M19.8 5.2l-3-2.2M6.5 20.2L5 22M17.5 20.2L19 22"/></symbol>
 <symbol id="licht" viewBox="0 0 24 24"><path d="M9.5 16v-1.2c0-.9-.5-1.6-1.2-2.3A6 6 0 1 1 15.7 12.5c-.7.7-1.2 1.4-1.2 2.3V16z M9.5 19h5M10.5 21.5h3M2 9h1.5M20.5 9H22M4.5 3.5l1 1M19.5 3.5l-1 1"/></symbol>
 <symbol id="licht-gedimmt" viewBox="0 0 24 24"><path d="M9.5 16v-1.2c0-.9-.5-1.6-1.2-2.3A6 6 0 1 1 15.7 12.5c-.7.7-1.2 1.4-1.2 2.3V16z M9.5 19h5M10.5 21.5h3"/></symbol>
@@ -87,10 +94,11 @@ button.sb{cursor:pointer;background:none;border:0;font-family:inherit;padding:6p
 <script>
 const I=(n,c,st)=>'<svg class="ico '+(c||'')+'"'+(st?' style="'+st+'"':'')+'><use href="#'+n+'"/></svg>';
 const OR='color:var(--orange)',BL='color:var(--blau)';
-const ICON={'Heiß':['flamme',OR],'Feucht':['tropfen',BL],'Frei starten':['regler',''],'Jetzt lüften':['luefter',''],'Lüften abbrechen':['luefter',''],'Programm':['regler',''],'Zeitstart':['wecker',''],'Fertig um':['wecker',''],'System':['zahnrad',''],'Wasser aufgefüllt':['blasen',''],'Temperatur':['thermo',''],'Feuchte':['blasen',''],'Laufzeit':['timer',''],'Restzeit':['timer',''],'Lüften nach':['luefter',''],'Lüftdauer':['luefter',''],'Nachheizen':['thermo',''],'Display aus':['licht-aus',''],'Hell normal':['licht',''],'Hell gedimmt':['licht-gedimmt',''],'Neustart':['aus',''],'Info':['wlan','']};
+const ICON={'Heiß':['flamme',OR],'Feucht':['tropfen',BL],'Frei starten':['regler',''],'Jetzt lüften':['luefter',''],'Lüften abbrechen':['luefter',''],'Programm':['regler',''],'Zeitstart':['wecker',''],'Fertig um':['wecker',''],'System':['zahnrad',''],'Wasser aufgefüllt':['blasen',''],'Temperatur':['thermo',''],'Feuchte':['blasen',''],'Laufzeit':['timer',''],'Restzeit':['timer',''],'Lüften nach':['luefter',''],'Lüftdauer':['luefter',''],'Nachheizen':['thermo',''],'Display aus':['licht-aus',''],'Uhr bei aus':['uhr',''],'Hell normal':['licht',''],'Hell gedimmt':['licht-gedimmt',''],'Neustart':['aus',''],'Kindersicherung':['schloss',''],'Info':['wlan','']};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function sb(gear,ic,n,lab,cls,ico){const c=I(ic,ico||'');return gear?'<button class="ib '+(cls||'')+'" data-k="status" data-n="'+n+'" aria-label="'+lab+'">'+c+'</button>':'<span class="'+(cls||'')+'">'+c+'</span>'}   // Leistensymbol: auf der Startseite Tipp -> Info-Zeile n
 function rechts(m,gear){let r='';if(m.sync)r+='<span class="sync s'+m.sync+'" role="img" aria-label="'+(m.sync==2?'Leistungseinheit setzt den Befehl nicht um':'Leistungseinheit setzt den Befehl um')+'"'+(m.sync==1?' style="animation-delay:-'+(Date.now()%1000)+'ms"':'')+'></span>';   // Blinkphase an der Uhr ausrichten: jeder Neuaufbau der Seite startet die Animation sonst von vorn
+ if(m.kisi&&!(gear&&m.state=='AUS'&&m.zeit))r+=sb(gear,'schloss',8,'Kindersicherung');   // mit Zeitstart-Chip steht es halb dahinter (modeLabel)
  if(m.wasser)r+=sb(gear,'wasser-leer',1,'Wasser leer','chip');if(m.tuer)r+=sb(gear,'tuer-offen',2,'Tür offen','chip');
  if(m.mqttAn)r+=m.mqtt?sb(gear,'mqtt',5,'MQTT verbunden'):sb(gear,'mqtt-x',5,'MQTT getrennt','nok');
  r+=m.wlan?sb(gear,'wlan',3,'WLAN verbunden'):sb(gear,'wlan-x',3,'WLAN getrennt','nok');if(gear||(m.screen!='MENU'&&m.screen!='WERT_DIALOG'&&m.screen!='ZEIT_DIALOG'))r+='<button class="ib" data-k="gear" aria-label="Menü">'+I('zahnrad')+'</button>';return r}
@@ -106,7 +114,7 @@ function modeLabel(m){const s=m.state;
  if(s=='AUFHEIZEN')return '<span class="mode">'+msym(m)+mtxt(m,'heizt auf')+'</span>';
  if(s=='BETRIEBSBEREIT')return '<span class="mode">'+msym(m)+(m.steam===false?'':name(m)+' · ')+I('haken')+(m.steam===false?'Bereit':'bereit')+'</span>';
  if(s=='LUEFTEN_NACHHEIZEN')return '<span class="mode">'+I('luefter')+'Lüften und Nachheizen</span>';
- if(m.zeit)return '<span class="mode zs" role="button" data-k="status" data-n="6" aria-label="Zeitstart öffnen">'+I('wecker')+'<span>'+esc(m.zeit)+'</span>'+(m.zeitP==2?I('tropfen','',BL):I('flamme','',OR))+'</span>';   // Zeitstart scharf: Wecker, Zielzeit, Programm (nur Startseite)
+ if(m.zeit)return '<span class="mode zs" role="button" data-k="status" data-n="6" aria-label="Zeitstart öffnen">'+I('wecker')+'<span>'+esc(m.zeit)+'</span>'+(m.wasser&&m.tuer?'':m.zeitP==2?I('tropfen','',BL):I('flamme','',OR))+'</span>'+(m.kisi?'<span class="halb" role="button" data-k="status" data-n="8" aria-label="Kindersicherung">'+I('schloss')+'</span>':'');   // Zeitstart scharf: Wecker, Zielzeit, Programm (nur Startseite)
  return '<span class="mode muted">Aus</span>'}
 function track(p,farbe,dünn,rechts){return '<div class="track'+(dünn?' thin':'')+'"><i style="width:'+(+p||0)+'%;'+(rechts?'left:auto;right:0;':'')+'background:'+farbe+'"></i></div>'}   // rechts: Balken von rechts verankert, wird links kürzer (Prognose bis bereit)
 function btn(k,ic,txt,extra,dis,emp){return '<button class="btn grow'+(dis?' dis':'')+(emp?' empf':'')+'" data-k="'+k+'" style="'+(extra||'')+'">'+ic+txt+'</button>'}
@@ -157,27 +165,41 @@ function info(m){const lv=['','color:#7a5c00','color:var(--rot)'];   // scrollba
  return bar(m,zurueck('Info'),false,ZURUECK)+'<div class="lst kompakt">'+m.items.map((it,i)=>(it.e?'<button class="zeile'+(m.focus===i?' fokus':'')+'" data-k="item" data-n="'+i+'" data-a="1">':'<div class="zeile'+(m.focus===i?' fokus':'')+'" style="cursor:default">')+esc(it.l)+'<span class="w" style="'+(lv[it.k]||'')+(it.k?';font-weight:600':'')+'">'+esc(it.v)+'</span>'+(it.e?'</button>':'</div>')).join('')+'</div>'}
 function zeitdialog(m){const v=String(m.dlg.v),sp=(n,t)=>'<div style="width:128px;display:flex;flex-direction:column;align-items:center;gap:12px"><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2)+'" data-hold="1" aria-label="Plus">'+I('plus')+'</button><div class="xbig" style="font-size:76px">'+esc(t)+'</div><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2+1)+'" data-hold="1" aria-label="Minus">'+I('minus')+'</button></div>';   // Uhrzeit: Stunde und Minute, Plus über und Minus unter der Zahl
  return bar(m,zurueck(m.dlg.l),false,ZURUECK)+'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'+sp(0,v.slice(0,2))+'<span class="xbig" style="font-size:76px">:</span>'+sp(1,v.slice(3,5))+'</div><div class="grow"></div><button class="btn small" data-k="fertig">Fertig</button>'}
-function render(m){const body=m.screen=='HOME'?home(m):m.screen=='WERT_DIALOG'?dialog(m):m.screen=='ZEIT_DIALOG'?zeitdialog(m):m.screen=='INFO'?info(m):liste(m);
+function pin(m){const z=m.sperre>0,b=(n,t,l)=>'<button'+(z?' disabled':' data-k="pin" data-n="'+n+'"')+(l?' aria-label="'+l+'"':'')+'>'+t+'</button>';
+ let pad='';for(let i=1;i<10;i++)pad+=b(i,i);pad+='<span></span>'+b(0,0)+b(10,I('zurueck','m'),'Löschen');
+ return '<div class="pin'+(z?' zu':'')+'"><button class="x" data-k="back" aria-label="Abbrechen">'+I('schliessen')+'</button><h1>'+esc(m.title)+'</h1><div class="sub'+(m.pinF?' err':'')+'">'+(z?'':esc(m.dlg.l))+'</div><div class="dots'+(m.pinF&&!z?' err':'')+'">'+[0,1,2,3].map(i=>'<i'+(i<m.pinN?' class="on"':'')+'></i>').join('')+'</div><div class="pad">'+pad+'</div>'+
+  (z?'<div class="gesperrt">Gesperrt<b>'+Math.floor(m.sperre/60)+':'+String(m.sperre%60).padStart(2,'0')+'</b></div>':'')+'</div>'}
+function pinEcho(wurzel,n){const d=[...wurzel.querySelectorAll('.dots i')];let c=wurzel.querySelectorAll('.dots i.on').length;if(c==4)c=0;c=n==10?Math.max(0,c-1):c+1;
+ d.forEach((x,i)=>x.classList.toggle('on',i<c));const s=wurzel.querySelector('.sub.err');if(s){s.classList.remove('err');s.textContent=''}return c==4}   // true: Code vollständig
+function pinNachfuehren(p,m){const h=p.querySelector('h1'),s=p.querySelector('.sub'),z=m.sperre>0;   // false: anderer Aufbau nötig. Die Tasten bleiben stehen, sonst verfallen Tipps
+ if(z||p.classList.contains('zu')||h.textContent!=m.title)return false;
+ s.textContent=m.dlg.l;s.classList.toggle('err',!!m.pinF);const d=p.querySelector('.dots');d.classList.toggle('err',!!m.pinF);[...d.children].forEach((x,i)=>x.classList.toggle('on',i<m.pinN));return true}
+function render(m){const body=m.screen=='PIN'?pin(m):m.screen=='HOME'?home(m):m.screen=='WERT_DIALOG'?dialog(m):m.screen=='ZEIT_DIALOG'?zeitdialog(m):m.screen=='INFO'?info(m):liste(m);
  return body+(m.msg?'<div class="toast">'+esc(m.msg)+'</div>':'')}
 function foot(m){let t=m.plant=='sim'?'Anlage: Simulation (DevMode)':m.plant=='bus-live'?'':'Anlage: Beobachtung. Befehle wirken nur auf die Steuerung, die Sauna wird nicht angesteuert.';
  if(!m.rw)t+=' Nur lesen.';if(m.dev)t+=' <a href="/analyse">Analyse</a>';return t.trim()}
 if(typeof document!=='undefined'&&document.getElementById){
- const app=document.getElementById('app'),fo=document.getElementById('foot');let last='',hold=null,ro=false,down=0,pend=null,gedrueckt=null;
+ const app=document.getElementById('app'),fo=document.getElementById('foot');let kette=Promise.resolve(),pinOffen=0,tipps=0,last='',hold=null,ro=false,down=0,pend=null,gedrueckt=null;
  const AKTION={heiss:1,feucht:1,aus:1,lueften:1,skip:1,abbrechen:1,start:1};   // geht an die Anlage: Rahmen bleibt betont, bis die Steuerung reagiert hat (höchstens 1,5 s)
  const KEY=t=>t.replace(/"restSek":(\d+)/,(m,s)=>'"restSek":'+Math.ceil(s/60));   // Sekundenzähler nicht als Änderung werten: sonst baut jede Sekunde das DOM neu und Klicks gehen verloren
- async function poll(){try{const r=await fetch('/ui',{cache:'no-store'});if(r.status==200){const t=await r.text();app.classList.remove('off');
-   if(!pend&&Date.now()-down>2000&&KEY(t)!=KEY(last)){last=t;const m=JSON.parse(t);ro=!m.rw;app.innerHTML=render(m);const fk=app.querySelector(".fokus");if(fk)fk.scrollIntoView({block:"nearest"});fo.innerHTML=foot(m)}}else app.classList.add('off')}catch(e){app.classList.add('off')}
+ let seite='';
+ function zeichne(m){const p=app.querySelector('.pin');if(m.screen=='PIN'&&p&&pinNachfuehren(p,m)){seite=m.screen+m.title;return}const s=m.screen+m.title,l=app.querySelector('.lst'),y=l&&s==seite?l.scrollTop:0;seite=s;ro=!m.rw;app.innerHTML=render(m);const n=app.querySelector('.lst');if(n)n.scrollTop=y;const fk=app.querySelector('.fokus');if(fk)fk.scrollIntoView({block:'nearest'});fo.innerHTML=foot(m)}
+ async function poll(){try{const vor=tipps,r=await fetch('/ui',{cache:'no-store'});if(r.status==200){const t=await r.text();app.classList.remove('off');
+   if(!pend&&!pinOffen&&vor==tipps&&Date.now()-down>2000&&KEY(t)!=KEY(last)){last=t;zeichne(JSON.parse(t))}}else app.classList.add('off')}catch(e){app.classList.add('off')}
   setTimeout(poll,1000)}
  async function send(k,n,el){if(ro){return}const akt=el&&(AKTION[k]||el.dataset.a);if(akt){el.classList.add('wartet');pend={key:KEY(last),seit:Date.now()}}
-  try{await fetch('/ui/event',{method:'POST',body:k+(n!=null&&n!=''?' '+n:'')})}catch(e){}setTimeout(akt?warte:refresh,120)}
+  const post=()=>fetch('/ui/event',{method:'POST',body:k+(n!=null&&n!=''?' '+n:'')}).catch(()=>{});kette=kette.then(post);await kette;setTimeout(akt?warte:refresh,120)}   // Kette: Reihenfolge schneller Tipps (Code) bleibt erhalten
  async function warte(){   // Wartezustand: neu zeichnen, sobald sich das Modell geändert hat; sonst nach 1,5 s Hinweis statt stiller Untätigkeit
-  try{const r=await fetch('/ui',{cache:'no-store'});if(r.status==200){const t=await r.text();if(KEY(t)!=pend.key){pend=null;last=t;const m=JSON.parse(t);ro=!m.rw;app.innerHTML=render(m);fo.innerHTML=foot(m);return}}}catch(e){}
+  try{const r=await fetch('/ui',{cache:'no-store'});if(r.status==200){const t=await r.text();if(KEY(t)!=pend.key){pend=null;last=t;zeichne(JSON.parse(t));return}}}catch(e){}
   if(Date.now()-pend.seit<1500){setTimeout(warte,150);return}
   pend=null;app.querySelectorAll('.wartet').forEach(x=>x.classList.remove('wartet'));
   app.insertAdjacentHTML('beforeend','<div class="toast">Keine Reaktion, bitte erneut tippen</div>');setTimeout(()=>{const x=app.querySelector('.toast');if(x&&x.textContent.startsWith('Keine Reaktion'))x.remove()},3000)}
- async function refresh(){try{const r=await fetch('/ui',{cache:'no-store'});if(r.status==200){const t=await r.text();last=t;const m=JSON.parse(t);ro=!m.rw;app.innerHTML=render(m);const fk=app.querySelector(".fokus");if(fk)fk.scrollIntoView({block:"nearest"});fo.innerHTML=foot(m)}}catch(e){}}
- app.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t||t.dataset.hold)return;send(t.dataset.k,t.dataset.n,t)});
- app.addEventListener('pointerdown',e=>{down=Date.now();const d=e.target.closest('[data-k]');if(d&&!ro){d.classList.add('druck');gedrueckt=d}const t=e.target.closest('[data-hold]');if(!t)return;send(t.dataset.k,t.dataset.n);
+ async function refresh(){try{const vor=tipps,r=await fetch('/ui',{cache:'no-store'});if(r.status==200){const t=await r.text();if(pinOffen||vor!=tipps)return;last=t;zeichne(JSON.parse(t))}}catch(e){}}
+ async function pinTipp(n){if(ro)return;const fertig=pinEcho(app,+n),nr=++tipps;pinOffen++;   // Punkte sofort, Senden im Hintergrund
+  kette=kette.then(()=>fetch('/ui/event',{method:'POST',body:'pin '+n}).catch(()=>{}));await kette;pinOffen--;last='';if(fertig&&nr==tipps)setTimeout(refresh,120)}
+ app.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t||t.dataset.hold)return;if(t.dataset.k=='pin'){if(!e.detail)pinTipp(t.dataset.n);return}send(t.dataset.k,t.dataset.n,t)});
+ app.addEventListener('pointerdown',e=>{down=Date.now();const d=e.target.closest('[data-k]');if(d&&!ro){d.classList.add('druck');gedrueckt=d}if(d&&d.dataset.k=='pin')pinTipp(d.dataset.n);   // Ziffern zählen beim Aufsetzen
+  const t=e.target.closest('[data-hold]');if(!t)return;send(t.dataset.k,t.dataset.n);
   hold=setTimeout(()=>{hold=setInterval(()=>send(t.dataset.k,t.dataset.n),130)},450)});
  const stop=()=>{clearTimeout(hold);clearInterval(hold);hold=null};
  ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{setTimeout(()=>{down=0},60);const g=gedrueckt;gedrueckt=null;if(g)setTimeout(()=>g.classList.remove('druck'),Math.max(0,120-(Date.now()-down)))}));   // Druck mindestens 120 ms sichtbar   // Neuzeichnen erst nach dem Loslassen (Klick kommt vorher an)

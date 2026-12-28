@@ -146,6 +146,10 @@ static void handleOne(String l) {
     int64_t now = esp_timer_get_time();
     Con.printf("{\"note\":\"%s\",\"t_us\":%lld,\"logged_us\":%lld,\"lag_s\":%ld}\n", m.c_str(),
                (long long)(now - (int64_t)lag * 1000000), (long long)now, lag);
+#if FEATURE_UI
+  } else if (l == "pin reset") {   // Code der Kindersicherung vergessen (USB oder /cmd)
+    if (devtoolsUi()) devtoolsUi()->pinReset();
+#endif
   } else if (l == "reboot") {
     Con.printf("# Neustart\n");
     delay(200);

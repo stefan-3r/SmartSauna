@@ -236,6 +236,28 @@ void test_fehler_weckt_display() {
   TEST_ASSERT_TRUE(r.m().status.bus);
 }
 
+void test_uhr_bei_aus() {
+  Rig r;
+  r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);
+  TEST_ASSERT_EQUAL_STRING("Uhr bei aus", r.m().items[4].label);
+  TEST_ASSERT_EQUAL_STRING("Ein", r.m().items[4].value);   // Standard
+  r.ev(UiEventType::ITEM, 4);
+  TEST_ASSERT_EQUAL_STRING("Aus", r.m().items[4].value);
+  r.ev(UiEventType::ITEM, 4);
+  r.ui.setUhr(10 * 3600 + 9 * 60 + 37);
+  r.run(200);
+  TEST_ASSERT_TRUE(r.m().sleeping);
+  TEST_ASSERT_TRUE(r.m().uhr);
+  TEST_ASSERT_EQUAL(10, r.m().uhrStd); TEST_ASSERT_EQUAL(9, r.m().uhrMin); TEST_ASSERT_EQUAL(37, r.m().uhrSek);
+  TEST_ASSERT_EQUAL(20, r.m().backlight);
+  r.ui.setUhr(UINT32_MAX); r.run(1);   // ohne Uhrzeit: Display aus
+  TEST_ASSERT_FALSE(r.m().uhr);
+  TEST_ASSERT_EQUAL(0, r.m().backlight);
+  r.ui.setUhr(0); r.ev(UiEventType::TOUCH);
+  TEST_ASSERT_FALSE(r.m().sleeping);
+  TEST_ASSERT_FALSE(r.m().uhr);
+}
+
 void test_system_und_lueften_manuell() {
   Rig r;
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);
@@ -244,10 +266,10 @@ void test_system_und_lueften_manuell() {
   TEST_ASSERT_EQUAL_STRING("1:00", r.m().items[0].value);
   r.ev(UiEventType::ITEM, 0); r.plus(1); r.ev(UiEventType::FERTIG);
   TEST_ASSERT_EQUAL_UINT32(65, r.ctl.config().wartetimerMin);
-  r.ev(UiEventType::ITEM, 4); r.minus(2); r.ev(UiEventType::FERTIG);   // Helligkeit normal 100 -> 80
+  r.ev(UiEventType::ITEM, 5); r.minus(2); r.ev(UiEventType::FERTIG);   // Helligkeit normal 100 -> 80
   TEST_ASSERT_EQUAL(80, r.m().backlight);
   TEST_ASSERT_EQUAL(1, r.cfgs);   // Anzeige-Einstellungen gehen nicht an den Controller
-  TEST_ASSERT_EQUAL(7, r.m().itemCount);   // Info steht im Menü, nicht mehr in System; letzte Zeile: Neustart
+  TEST_ASSERT_EQUAL(8, r.m().itemCount);   // Info steht im Menü, nicht mehr in System; letzte Zeile: Neustart
   r.ev(UiEventType::BACK); r.ev(UiEventType::BACK);
   TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 4);
@@ -582,13 +604,13 @@ void test_programmwerte_im_menue_starten_nichts() {   // Heiß/Feucht nur Werte;
 
 void test_ui_namen_eindeutig_und_wie_web_api() {   // POST /ui/event und `ui <name>` hängen an diesen Namen (webui_sauna.h)
   static const char* const API[] = {"touch", "heiss", "feucht", "aus", "lueften", "skip", "abbrechen", "gear", "back", "item", "plus", "minus",
-                                    "fertig", "start", "soll", "status", "zeit", "show"};
+                                    "fertig", "start", "soll", "status", "zeit", "pin", "show"};
   TEST_ASSERT_EQUAL(UI_EVENT_TYPES, (int)(sizeof API / sizeof API[0]));
   for (int i = 0; i < UI_EVENT_TYPES; i++) {
     TEST_ASSERT_EQUAL_STRING(API[i], uiEventName((UiEventType)i));
     for (int k = 0; k < i; k++) TEST_ASSERT_TRUE(strcmp(uiEventName((UiEventType)i), uiEventName((UiEventType)k)) != 0);
   }
-  for (int i = 0; i <= (int)UiScreen::ZEIT_DIALOG; i++) TEST_ASSERT_TRUE(strcmp(uiScreenName((UiScreen)i), "?") != 0);
+  for (int i = 0; i <= (int)UiScreen::PIN; i++) TEST_ASSERT_TRUE(strcmp(uiScreenName((UiScreen)i), "?") != 0);
   TEST_ASSERT_EQUAL_STRING("WERT_DIALOG", uiScreenName(UiScreen::WERT_DIALOG));
 }
 
@@ -637,14 +659,14 @@ void tearDown() {}
 void test_helligkeit_wirkt_im_dialog_sofort() {
   Rig r;
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);   // Menü -> System
-  r.ev(UiEventType::ITEM, 4);                            // Hell normal (100 %)
+  r.ev(UiEventType::ITEM, 5);                            // Hell normal (100 %)
   TEST_ASSERT_TRUE(UiScreen::WERT_DIALOG == r.m().screen);
   TEST_ASSERT_EQUAL(9, r.m().dlgSteps);                  // 10..100 in Zehnerschritten
   r.minus(3);
   TEST_ASSERT_EQUAL(70, r.m().backlight);                // Vorschau schon vor Fertig
   r.ev(UiEventType::BACK);
   TEST_ASSERT_EQUAL(100, r.m().backlight);               // ohne Fertig zurück auf den gespeicherten Wert
-  r.ev(UiEventType::ITEM, 5);                            // Hell gedimmt (20 %)
+  r.ev(UiEventType::ITEM, 6);                            // Hell gedimmt (20 %)
   r.plus(2);
   TEST_ASSERT_EQUAL(30, r.m().backlight);                // der gedimmte Wert ist auch im wachen Zustand zu sehen
   r.ev(UiEventType::FERTIG);
@@ -654,13 +676,13 @@ void test_helligkeit_wirkt_im_dialog_sofort() {
 void test_neustart_braucht_zwei_tipps() {
   Rig r;
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);   // Menü -> System
-  r.ev(UiEventType::ITEM, 6);                            // erster Tipp: scharf
+  r.ev(UiEventType::ITEM, 7);                            // erster Tipp: scharf
   TEST_ASSERT_EQUAL(0, r.restarts);
-  TEST_ASSERT_EQUAL_STRING("nochmal tippen", r.m().items[6].value);
+  TEST_ASSERT_EQUAL_STRING("nochmal tippen", r.m().items[7].value);
   r.run(6);                                              // nach 4 s nicht mehr scharf
-  r.ev(UiEventType::ITEM, 6);
+  r.ev(UiEventType::ITEM, 7);
   TEST_ASSERT_EQUAL(0, r.restarts);
-  r.ev(UiEventType::ITEM, 6);                            // zweiter Tipp innerhalb von 4 s
+  r.ev(UiEventType::ITEM, 7);                            // zweiter Tipp innerhalb von 4 s
   TEST_ASSERT_EQUAL(1, r.restarts);
 }
 
@@ -691,6 +713,122 @@ void test_tasten_gesperrt_fuer_touch_treiber() {   // dieselbe Regel, nach der d
   TEST_ASSERT_FALSE(r.ui.tastenGesperrt());
 }
 
+// ---- Kindersicherung ----
+static void code(Rig& r, int c) { for (int teiler = 1000; teiler; teiler /= 10) r.ev(UiEventType::PIN, c / teiler % 10); }
+struct Gesichert : Rig {
+  PinLock lock;
+  explicit Gesichert(Source src = Source::TOUCH) : Rig(src) { lock.setzen(1234); ui.setPinLock(&lock); ui.tick(now); }
+};
+
+void test_pin_start_erst_nach_richtigem_code() {
+  Gesichert r;
+  r.ev(UiEventType::HOME_HEISS);
+  TEST_ASSERT_TRUE(UiScreen::PIN == r.m().screen);
+  TEST_ASSERT_EQUAL(0, r.cmds);
+  code(r, 1111);
+  TEST_ASSERT_TRUE(r.m().pinFehler);
+  TEST_ASSERT_EQUAL(0, r.cmds);
+  code(r, 1234);
+  TEST_ASSERT_EQUAL(1, r.cmds);
+  TEST_ASSERT_TRUE(CmdType::START == r.last.type && Program::HEISS == r.last.program);
+  TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
+  r.run(1);
+  r.ev(UiEventType::HOME_AUS);   // Aus ohne Code
+  TEST_ASSERT_TRUE(CmdType::AUS == r.last.type);
+  r.run(1);
+  r.ev(UiEventType::HOME_LUEFTEN);
+  TEST_ASSERT_TRUE(UiScreen::PIN == r.m().screen);
+  r.ev(UiEventType::BACK);
+  TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
+  TEST_ASSERT_EQUAL(2, r.cmds);
+}
+
+void test_pin_zeitstart_und_frei() {
+  Gesichert r;
+  r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 1); r.ev(UiEventType::ITEM, 0);   // Zeitstart scharf
+  TEST_ASSERT_TRUE(UiScreen::PIN == r.m().screen);
+  code(r, 1234);
+  TEST_ASSERT_TRUE(UiScreen::ZEITSTART == r.m().screen);
+  TEST_ASSERT_TRUE(CmdType::ZEIT_AN == r.last.type);
+  r.run(1);
+  const int vor = r.cmds;
+  r.ev(UiEventType::ITEM, 0);   // ausschalten ohne Code
+  TEST_ASSERT_EQUAL(vor + 1, r.cmds);
+  r.ev(UiEventType::BACK); r.ev(UiEventType::BACK);
+  r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 0); r.ev(UiEventType::ITEM, 2); r.ev(UiEventType::START);   // Frei starten
+  TEST_ASSERT_TRUE(UiScreen::PIN == r.m().screen);
+  r.ev(UiEventType::BACK);
+  TEST_ASSERT_TRUE(UiScreen::WERT_LISTE == r.m().screen);
+  r.ev(UiEventType::START); code(r, 1234);
+  TEST_ASSERT_TRUE(CmdType::START == r.last.type);
+  TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
+}
+
+void test_pin_vergeben_und_ausschalten() {
+  Rig r;
+  PinLock lock;
+  r.ui.setPinLock(&lock);
+  r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);
+  TEST_ASSERT_EQUAL(9, r.m().itemCount);
+  TEST_ASSERT_EQUAL_STRING("Kindersicherung", r.m().items[7].label);
+  r.ev(UiEventType::ITEM, 7); code(r, 4711); code(r, 4712);
+  TEST_ASSERT_FALSE(lock.aktiv());
+  TEST_ASSERT_TRUE(r.m().pinFehler);
+  code(r, 4711); code(r, 4711);
+  TEST_ASSERT_TRUE(lock.aktiv());
+  TEST_ASSERT_TRUE(UiScreen::SYSTEM_LISTE == r.m().screen);
+  TEST_ASSERT_TRUE(r.m().kindersicherung);
+  r.ev(UiEventType::ITEM, 7); code(r, 1111);
+  TEST_ASSERT_TRUE(lock.aktiv());
+  code(r, 4711);
+  TEST_ASSERT_FALSE(lock.aktiv());
+}
+
+void test_pin_sperre_nach_fehlversuchen() {
+  Gesichert r;
+  r.ev(UiEventType::HOME_HEISS);
+  for (int i = 0; i < 5; i++) code(r, 1111);
+  TEST_ASSERT_EQUAL(60, r.m().pinSperreSek);
+  code(r, 1234);   // während der Sperre zählt nichts
+  TEST_ASSERT_EQUAL(0, r.cmds);
+  r.ev(UiEventType::BACK); r.run(61); r.ev(UiEventType::HOME_HEISS);
+  TEST_ASSERT_EQUAL(0, r.m().pinSperreSek);
+  code(r, 1111);
+  TEST_ASSERT_EQUAL(300, r.m().pinSperreSek);
+  PinLock neu; neu.load(1234, 7, 0);   // Neustart: Sperre beginnt von vorn
+  TEST_ASSERT_EQUAL_UINT32(15u * 60000u, neu.sperreMs(0));
+  TEST_ASSERT_FALSE(neu.pruefen(1234, 1000));
+  TEST_ASSERT_TRUE(neu.pruefen(1234, 15u * 60000u));
+}
+
+void test_pin_abbruch_nach_leerlauf_und_zustandswechsel() {
+  Gesichert r;
+  r.ev(UiEventType::HOME_HEISS); r.run(31);
+  TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
+  r.ev(UiEventType::HOME_HEISS);
+  r.submit(Cmd::start(Program::HEISS, Source::MQTT)); r.run(1);   // Start von außen, ohne Code
+  TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
+}
+
+void test_pin_fernstart_prueft_erst_die_tuer() {
+  Gesichert r(Source::WEB);
+  r.door.present = true; r.door.known = true; r.door.open = true; r.run(1);
+  r.ev(UiEventType::HOME_HEISS);
+  TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
+  TEST_ASSERT_EQUAL_STRING("Tür nicht geschlossen", r.m().message);
+  r.door.open = false; r.run(1);
+  r.ev(UiEventType::HOME_HEISS);
+  TEST_ASSERT_TRUE(UiScreen::PIN == r.m().screen);
+}
+
+void test_pin_schloss_oeffnet_system() {
+  Gesichert r;
+  r.ev(UiEventType::STATUS, 8);
+  TEST_ASSERT_TRUE(UiScreen::SYSTEM_LISTE == r.m().screen);
+  r.ev(UiEventType::BACK);
+  TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_home_start_heiss_feucht);
@@ -705,6 +843,7 @@ int main() {
   RUN_TEST(test_laufend_nur_dimmen_und_zustandswechsel_weckt);
   RUN_TEST(test_wartet_bleibt_an_und_nur_gedimmt);
   RUN_TEST(test_fehler_weckt_display);
+  RUN_TEST(test_uhr_bei_aus);
   RUN_TEST(test_system_und_lueften_manuell);
   RUN_TEST(test_status_tipp_oeffnet_info_mit_details);
   RUN_TEST(test_info_zeigt_wasser_und_tuer);
@@ -732,5 +871,12 @@ int main() {
   RUN_TEST(test_ui_namen_eindeutig_und_wie_web_api);
   RUN_TEST(test_zeitstart_chip_oeffnet_zeitsteuerung);
   RUN_TEST(test_zeitstart_menue_liste_dialog);
+  RUN_TEST(test_pin_start_erst_nach_richtigem_code);
+  RUN_TEST(test_pin_fernstart_prueft_erst_die_tuer);
+  RUN_TEST(test_pin_zeitstart_und_frei);
+  RUN_TEST(test_pin_vergeben_und_ausschalten);
+  RUN_TEST(test_pin_schloss_oeffnet_system);
+  RUN_TEST(test_pin_sperre_nach_fehlversuchen);
+  RUN_TEST(test_pin_abbruch_nach_leerlauf_und_zustandswechsel);
   return UNITY_END();
 }

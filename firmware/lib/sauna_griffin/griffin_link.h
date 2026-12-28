@@ -53,7 +53,6 @@ class GriffinLink {
   uint32_t sent() const { return sent_; }
   uint32_t answered() const { return answered_; }
   uint32_t rejected() const { return rejected_; }
-  int relogins() const { return relogins_; }
   const LinkConfig& config() const { return cfg_; }
 
  private:

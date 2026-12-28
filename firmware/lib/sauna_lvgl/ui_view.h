@@ -22,8 +22,13 @@ class UiView {
   uint32_t rebuilds() const { return rebuilds_; }
   uint32_t inPlace() const { return inPlace_; }   // Aktualisierungen ohne Neuaufbau
   static uint32_t clicks() { return clicks_; }
+  bool pinSichtbar() const { return pinPunkte_ != nullptr; }   // Touch-Log verschweigt dann die Koordinaten
   static int clickCode(lv_obj_t* o);
  private:
+  void uhr();
+  void uhrNachfuehren(const UiModel& m);
+  static void zeichneUhr(lv_event_t* e);
+  lv_obj_t* uhr_ = nullptr;
   void bar(const UiModel& m);
   void home(const UiModel& m);
   void liste(const UiModel& m);
@@ -31,6 +36,8 @@ class UiView {
   void zeitDialog(const UiModel& m);   // Uhrzeit: Stunden und Minuten mit Plus über und Minus unter der Zahl
   void info(const UiModel& m);
   void toast(const UiModel& m);
+  void pinSeite(const UiModel& m);
+  void pinNachfuehren(const UiModel& m);   // nur Punkte und Unterzeile, die Tasten bleiben stehen (schnelles Tippen)
   void emit(UiEventType t, int index = 0);
   void wirken(const UiModel& m);        // Dauer-Effekte (Glühen, Blasen) und Konfetti aus dem Modell ableiten; bei jedem update()
   void setDlgValue(const char* v);      // Zahl groß, Einheit klein daneben
@@ -42,6 +49,8 @@ class UiView {
   lv_obj_t* syncDot_ = nullptr;     // blinkendes Abgleichslicht der Leiste (nur bei sync == 1), sonst nullptr
   bool blinkHell_ = true;
   lv_obj_t* root_ = nullptr;
+  lv_obj_t* liste_ = nullptr;      // scrollbare Liste der aktuellen Seite
+  lv_obj_t* pinPunkte_ = nullptr; lv_obj_t* pinSub_ = nullptr; lv_obj_t* pinZeit_ = nullptr;
   lv_obj_t* zeitH_ = nullptr; lv_obj_t* zeitM_ = nullptr;
   lv_obj_t* arc_ = nullptr; lv_obj_t* dlgValue_ = nullptr; lv_obj_t* dlgUnit_ = nullptr; lv_obj_t* dlgHint_ = nullptr;
   float gestA_ = 0, gestAcc_ = 0; bool gestOk_ = false;   // Kreisgeste: letzter Winkel, aufgelaufener Winkel seit dem letzten Schritt

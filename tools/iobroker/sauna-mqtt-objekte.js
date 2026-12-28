@@ -291,6 +291,7 @@ const OBJEKTE = {
     "role": "sensor.door",
     "read": true,
     "write": false,
+    "storage": "Number",
     "influx": true
   },
   "safety.water_empty": {
@@ -555,13 +556,15 @@ async function erreichbar() {
 }
 
 async function ergaenze(id, common, influxDa) {
-  const { influx, ...rest } = common;
+  const { influx, storage, ...rest } = common;
   let obj = await getObjectAsync(id);
   if (!obj) {
     obj = { type: 'state', common: rest, native: { topic: id.split('.').slice(2).join('/') } };   // ohne Instanz (mqtt.N)
     await setObjectAsync(id, obj);
   }
-  if (influxDa && influx && !(obj.common && obj.common.custom && obj.common.custom[INFLUX])) rest.custom = { [INFLUX]: INFLUX_AN };
+  // storage: Text "null" (Zustand unbekannt) verwirft der InfluxDB-Adapter so, statt an einem Typkonflikt zu scheitern
+  const alt = obj.common && obj.common.custom && obj.common.custom[INFLUX];
+  if (influxDa && influx && (!alt || (storage && !alt.storageType))) rest.custom = { [INFLUX]: { ...(alt || INFLUX_AN), storageType: storage || '' } };
   await extendObjectAsync(id, { common: rest });
 }
 

@@ -4,6 +4,8 @@
     python -I scripts/fw.py build [--env ...]   (ohne --env: alle aus ALL_ENVS, ohne Test-Envs)
     python -I scripts/fw.py usb [--port COM4] [--env ...]       (flasht auch Bootloader und Partitionstabelle)
     python -I scripts/fw.py ota --host 192.0.2.89 [--skip-build] [--env ...]
+    python -I scripts/fw.py pinreset --host 192.0.2.89 | --port COM4   (Code der Kindersicherung vergessen)
+    python -I scripts/fw.py usb --pin-reset ...                   (flashen und danach den Code löschen)
     python -I scripts/fw.py test [--install-zig]                  (native Unity-Tests, braucht g++ auf dem Host)
     python -I scripts/fw.py hostcc [--install-zig]                (nur Host-Compiler einrichten/prüfen)
 Ohne gcc/g++ (Container, kein Root): Ersatz ziglang im venv /tmp/gv mit Wrappern in /tmp/zigbin. Die Installation per pip
@@ -189,13 +191,55 @@ def cmd_ota(args, env):
     return 1
 
 
+# Läuft mit einem Python, das pyserial hat (PlatformIO bringt es mit). DTR/RTS aus, damit das Öffnen möglichst keinen Reset auslöst.
+SERIAL_RESET = """
+import sys, time, serial
+from serial.tools import list_ports
+port = sys.argv[1]
+if not port:
+    found = [p.device for p in list_ports.comports() if p.vid]
+    if len(found) != 1: sys.exit("Port bitte mit --port angeben (gefunden: %s)" % ", ".join(found))
+    port = found[0]
+s = serial.Serial(); s.port = port; s.baudrate = 115200; s.timeout = 0.5; s.dtr = False; s.rts = False; s.open()
+end = time.time() + 30
+next_send = time.time() + 3
+while time.time() < end:
+    if time.time() >= next_send: s.write(b"\\npin reset\\n"); next_send = time.time() + 3
+    if b"# pin:" in s.readline(): print("Kindersicherung zurueckgesetzt."); sys.exit(0)
+sys.exit("Keine Bestaetigung vom Geraet.")
+"""
+
+
+def serial_pin_reset(port):
+    home = Path.home() / ".platformio/penv"
+    for py in (sys.executable, str(home / "Scripts/python.exe"), str(home / "bin/python"), "/tmp/pio-venv/bin/python"):
+        if Path(py).is_file() and subprocess.call([py, "-c", "import serial"], stderr=subprocess.DEVNULL) == 0:
+            return subprocess.call([py, "-c", SERIAL_RESET, port or ""])
+    sys.exit("Kein Python mit pyserial gefunden.")
+
+
+def cmd_pinreset(args):
+    if args.port:
+        return serial_pin_reset(args.port)
+    host = args.host or os.environ.get("SAUNA_HOST")
+    if not host:
+        sys.exit("--host <IP>, SAUNA_HOST oder --port <USB-Port> angeben.")
+    auth = "Basic " + base64.b64encode(f"sauna:{password()}".encode()).decode()
+    st, body = http_request(host, "POST", "/pin/reset", {"Authorization": auth, "Content-Type": "text/plain"}, "")
+    if st != 200:
+        sys.exit(f"Abgelehnt: HTTP {st} {body[:200]}")
+    print("Kindersicherung zurueckgesetzt.")
+    return 0
+
+
 def main():
     load_env_local()
     linux_dirs()
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build"); b.add_argument("--env", choices=ALL_ENVS + [TX_ENV, ADC_ENV, ADC_TX_ENV])
-    u = sub.add_parser("usb"); u.add_argument("--port"); u.add_argument("--env", choices=ALL_ENVS + [TX_ENV, ADC_ENV, ADC_TX_ENV])
+    u = sub.add_parser("usb"); u.add_argument("--port"); u.add_argument("--env", choices=ALL_ENVS + [TX_ENV, ADC_ENV, ADC_TX_ENV]); u.add_argument("--pin-reset", action="store_true")
+    r = sub.add_parser("pinreset"); r.add_argument("--host"); r.add_argument("--port")
     o = sub.add_parser("ota"); o.add_argument("--host"); o.add_argument("--skip-build", action="store_true"); o.add_argument("--env", choices=ALL_ENVS + [TX_ENV, ADC_ENV, ADC_TX_ENV])
     t = sub.add_parser("test"); t.add_argument("--install-zig", action="store_true")
     h = sub.add_parser("hostcc"); h.add_argument("--install-zig", action="store_true")
@@ -209,7 +253,10 @@ def main():
         print("Host-Compiler bereit.")
         return 0
     if a.cmd == "usb":
-        return run_pio(["-t", "upload"] + (["--upload-port", a.port] if a.port else []), a.env)
+        rc = run_pio(["-t", "upload"] + (["--upload-port", a.port] if a.port else []), a.env)
+        return serial_pin_reset(a.port) if a.pin_reset and rc == 0 else rc
+    if a.cmd == "pinreset":
+        return cmd_pinreset(a)
     return cmd_ota(a, a.env or PIO_ENV)
 
 

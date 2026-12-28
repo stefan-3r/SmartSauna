@@ -2,6 +2,19 @@
 
 Versions follow [Semantic Versioning](https://semver.org). German: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## 0.7.0
+
+### New Features 💫
+* Child lock: 4-digit code before switching on, on display and web UI (under "System"); lock-out after 5 wrong attempts. MQTT is not affected
+* Tapping the lock icon on the start page opens "System", where the child lock can be switched off
+* Forgotten code: reset with `fw.py pinreset` over the network or USB
+* Display: analog clock while the sauna is off (switch "Uhr bei aus" under "System", on by default)
+
+### Other Changes ☀️
+* Long lists show a scroll bar and keep their scroll position
+* Info page shows how many commits the build is ahead of the release
+* ioBroker script: `door_open` is logged to InfluxDB as a number (run the new script once)
+
 ## 0.6.0
 
 ### New Features 💫

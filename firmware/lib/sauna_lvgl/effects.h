@@ -8,11 +8,10 @@ namespace sauna {
 class UiEffects {
  public:
   void init();
+  void ohneKonfetti() { konfetti_ = false; }                         // Simulator: Schnipsel verdecken sonst die folgenden Ansichten
   void glow(bool an, const lv_area_t& karte);                          // pulsierender Schein um die Karte (2 s Periode)
   void bubbles(bool an, const lv_area_t& karte);                       // Blasen steigen in der Karte auf
   void confetti(uint32_t vorMs = 0);                                   // einmal: zwei Kanonen schießen von unten, Schnipsel segeln herab (ca. 6 s)
-  bool glowAn() const { return glow_ != nullptr; }
-  bool bubblesAn() const { return bub_ != nullptr; }
  private:
   static constexpr int NB = 7, NK = 48;   // NK < LV_INV_BUF_SIZE, sonst zeichnet LVGL den ganzen Schirm neu
   struct Schnipsel { float x0, y0, weite, hoehe, steigen, sinken, drift, schwung, start, dreh, phase; uint32_t farbe; uint8_t h, opa; lv_area_t a; };
@@ -23,6 +22,7 @@ class UiEffects {
   void stepBubbles(uint32_t t);
   void stepConfetti(uint32_t t);
   void update();   // Timer an/aus je nach aktiven Effekten
+  bool konfetti_ = true;
   lv_timer_t* timer_ = nullptr;
   lv_obj_t* glow_ = nullptr; int glowW_ = -1, glowOpa_ = -1;
   lv_obj_t *bub_ = nullptr, *b_[NB] = {}; uint32_t bubStart_ = 0; int bubW_ = 0, bubH_ = 0;

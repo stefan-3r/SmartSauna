@@ -24,6 +24,7 @@ void UiController::setSnapshot(const SaunaSnapshot& s, uint32_t now) {
     // Zustandswechsel (auch von außen, z. B. MQTT) und neue Fehler wecken das Display (Störung/Warnung weckt von selbst)
     if (s.state != prevState_ || (s.fehler & ~prevFehler_)) wake(now);
   }
+  if (!first && s.state != prevState_ && pinZweck_ == PinZweck::BEFEHL) pinSchliessen();   // der wartende Befehl passt nicht mehr
   prevState_ = s.state; prevFehler_ = s.fehler;
   // Menüs, die zum Zustand nicht mehr passen, verlassen (z. B. Betrieb-Liste nach Ablauf des Programms)
   if (ctx_ == EditCtx::BETRIEB && (m_.screen == UiScreen::WERT_LISTE || m_.screen == UiScreen::WERT_DIALOG) && !running(s.state)) { depth_ = 0; m_.screen = UiScreen::HOME; }
@@ -94,7 +95,7 @@ void UiController::fmtValue(EditTarget t, float v, char* b, size_t n) const {
 }
 
 void UiController::setItem(int i, const char* label, const char* value, bool enabled, uint8_t level, uint8_t kind) {
-  if (i >= 8) return;
+  if (i >= 9) return;
   m_.items[i].level = level;
   m_.items[i].kind = kind;
   copy(m_.items[i].label, sizeof m_.items[i].label, label);
@@ -110,6 +111,56 @@ void UiController::go(UiScreen s) {
 
 void UiController::back() {
   m_.screen = depth_ ? stack_[--depth_] : UiScreen::HOME;
+}
+
+bool UiController::senden(const Cmd& c, const char* was, bool dannHome) {
+  if (!lock_ || !lock_->aktiv()) { sink_.submit(c); return true; }
+  // Fernstart: erst die Tür, dann der Code (wie im Controller gilt die Tür nur für den Fernstart)
+  if (c.type == CmdType::START && src_ != Source::TOUCH && snap_.tuerSensor && (!snap_.tuerBekannt || snap_.tuerOffen)) {
+    onCmdResult(c.type, snap_.tuerBekannt ? CmdResult::TUER_OFFEN : CmdResult::TUER_UNBEKANNT, now_);
+    return false;
+  }
+  pinCmd_ = c; pinHome_ = dannHome;
+  pinOeffnen(PinZweck::BEFEHL, was);
+  return false;
+}
+
+void UiController::pinOeffnen(PinZweck z, const char* unterzeile) {
+  pinZweck_ = z; pinSub_ = unterzeile; pinWert_ = 0; pinLen_ = 0; pinFehler_ = false;
+  m_.message[0] = 0;
+  go(UiScreen::PIN);
+}
+
+void UiController::pinPruefenNochGueltig() {
+  if (m_.screen != UiScreen::PIN || !lock_) return;
+  const bool neu = pinZweck_ == PinZweck::NEU || pinZweck_ == PinZweck::NEU_WDH;
+  if (neu == lock_->aktiv()) pinSchliessen();
+}
+
+void UiController::pinTaste(int taste) {
+  if (!lock_ || lock_->sperreMs(now_)) return;
+  if (taste == 10) { if (pinLen_) { pinLen_--; pinWert_ /= 10; } return; }
+  if (taste < 0 || taste > 9) return;
+  if (pinFehler_) { pinFehler_ = false; pinSub_ = pinZweck_ == PinZweck::NEU ? "1 von 2" : ""; }
+  pinWert_ = (uint16_t)(pinWert_ * 10 + taste);
+  if (++pinLen_ < 4) return;
+  const uint16_t wert = pinWert_;
+  pinWert_ = 0; pinLen_ = 0;
+  auto meldung = [this](const char* t) { back(); copy(m_.message, sizeof m_.message, t); msgUntil_ = now_ + 4000; };
+  switch (pinZweck_) {
+    case PinZweck::NEU: pinErster_ = wert; pinZweck_ = PinZweck::NEU_WDH; pinSub_ = "2 von 2"; break;
+    case PinZweck::NEU_WDH:
+      if (wert == pinErster_) { lock_->setzen(wert); meldung("Kindersicherung ein"); }
+      else { pinZweck_ = PinZweck::NEU; pinSub_ = "Codes ungleich"; pinFehler_ = true; }
+      break;
+    case PinZweck::AUSSCHALTEN: case PinZweck::BEFEHL:
+      if (!lock_->pruefen(wert, now_)) { pinSub_ = "Falscher Code"; pinFehler_ = true; break; }
+      if (pinZweck_ == PinZweck::AUSSCHALTEN) { lock_->loeschen(); meldung("Kindersicherung aus"); break; }
+      back();
+      if (pinHome_) { depth_ = 0; m_.screen = UiScreen::HOME; }
+      sink_.submit(pinCmd_);
+      break;
+  }
 }
 
 void UiController::rebuild() {
@@ -134,9 +185,18 @@ void UiController::rebuild() {
   }
   m_.itemCount = 0; m_.showStart = false; m_.title[0] = 0;
   if (m_.message[0] && (int32_t)(now_ - msgUntil_) >= 0) m_.message[0] = 0;
+  m_.kindersicherung = lock_ && lock_->aktiv();
+  m_.pinLen = 0; m_.pinFehler = false; m_.pinSperreSek = 0;
 
   switch (m_.screen) {
     case UiScreen::HOME: break;
+    case UiScreen::PIN: {
+      copy(m_.title, sizeof m_.title, pinZweck_ == PinZweck::NEU ? "Neuer Code" : pinZweck_ == PinZweck::NEU_WDH ? "Code wiederholen" : "Code eingeben");
+      copy(m_.dlgLabel, sizeof m_.dlgLabel, pinSub_);
+      m_.pinLen = pinLen_; m_.pinFehler = pinFehler_;
+      m_.pinSperreSek = lock_ ? (uint16_t)((lock_->sperreMs(now_) + 999) / 1000) : 0;
+      break;
+    }
     case UiScreen::INFO: {   // nur Anzeige: Ursachen von Leiste und Störung im Klartext
       bool bus = (snap_.fehler & ERR_BUS) != 0, wasser = (snap_.fehler & ERR_WASSER) != 0;
       copy(m_.title, sizeof m_.title, "Info");
@@ -235,14 +295,20 @@ void UiController::rebuild() {
       copy(m_.title, sizeof m_.title, "System");
       static const EditTarget sys[] = {EditTarget::WARTETIMER, EditTarget::LUEFTDAUER, EditTarget::NACHHEIZ_T, EditTarget::SLEEP_AFTER, EditTarget::BRIGHT_NORMAL, EditTarget::BRIGHT_DIM};
       static const char* nm[] = {"Lüften nach", "Lüftdauer", "Nachheizen", "Display aus", "Hell normal", "Hell gedimmt"};
-      for (int i = 0; i < 6; i++) { fmtValue(sys[i], get(EditCtx::SYSTEM, sys[i]), v, sizeof v); setItem(i, nm[i], v); }
+      for (int i = 0; i < 6; i++) { fmtValue(sys[i], get(EditCtx::SYSTEM, sys[i]), v, sizeof v); setItem(i < 4 ? i : i + 1, nm[i], v); }
+      setItem(4, "Uhr bei aus", ui_.uhr ? "Ein" : "Aus", true, 0, 1);   // Schalter
       const bool scharf = restartUntil_ != 0 && (int32_t)(restartUntil_ - now_) > 0;
-      setItem(6, "Neustart", scharf ? "nochmal tippen" : "", true, scharf ? 1 : 0, 4);   // Taster   // zwei Tipps, damit nichts versehentlich neu startet
+      if (lock_) setItem(7, "Kindersicherung", lock_->aktiv() ? "Ein" : "Aus", true, 0, 1);   // Schalter
+      setItem(lock_ ? 8 : 7, "Neustart", scharf ? "nochmal tippen" : "", true, scharf ? 1 : 0, 4);   // Taster   // zwei Tipps, damit nichts versehentlich neu startet
       break;
     }
   }
   m_.sleeping = bl_ == Bl::OFF;
-  m_.backlight = bl_ == Bl::OFF ? 0 : bl_ == Bl::DIM ? ui_.brightDim : ui_.brightNormal;
+  m_.uhr = m_.sleeping && ui_.uhr && tagSek_ < 86400;
+  m_.uhrStd = m_.uhr ? (uint8_t)(tagSek_ / 3600) : 0;
+  m_.uhrMin = m_.uhr ? (uint8_t)(tagSek_ / 60 % 60) : 0;
+  m_.uhrSek = m_.uhr ? (uint8_t)(tagSek_ % 60) : 0;
+  m_.backlight = bl_ == Bl::OFF ? (m_.uhr ? ui_.brightDim : 0) : bl_ == Bl::DIM ? ui_.brightDim : ui_.brightNormal;
   // Helligkeits-Dialog: der eingestellte Wert wirkt sofort (Vorschau), auch der gedimmte; Zurück ohne Fertig stellt den gespeicherten Wert wieder her
   if (bl_ != Bl::OFF && m_.screen == UiScreen::WERT_DIALOG && ctx_ == EditCtx::SYSTEM && (target_ == EditTarget::BRIGHT_NORMAL || target_ == EditTarget::BRIGHT_DIM)) m_.backlight = (uint8_t)dlg_;
 }
@@ -332,7 +398,7 @@ void UiController::listItem(int idx) {
       case 1: go(UiScreen::ZEITSTART); break;
       case 2:   // Lüften: im Betrieb gesperrt (die Web-Zeile ist trotz "grau" antippbar)
         if (snap_.state == State::LUEFTEN_NACHHEIZEN) { sink_.submit(Cmd::simple(CmdType::LUEFTEN_ABBRECHEN, src_)); depth_ = 0; m_.screen = UiScreen::HOME; }
-        else if (!laeuft) { sink_.submit(Cmd::simple(CmdType::JETZT_LUEFTEN, src_)); depth_ = 0; m_.screen = UiScreen::HOME; }
+        else if (!laeuft && senden(Cmd::simple(CmdType::JETZT_LUEFTEN, src_), "Jetzt lüften", true)) { depth_ = 0; m_.screen = UiScreen::HOME; }
         break;
       case 3: ctx_ = EditCtx::SYSTEM; go(UiScreen::SYSTEM_LISTE); break;
       case 4: ctx_ = EditCtx::SYSTEM; go(UiScreen::INFO); break;
@@ -340,9 +406,14 @@ void UiController::listItem(int idx) {
   } else if (m_.screen == UiScreen::ZEITSTART) {
     if (!HAS_STEAMER && idx >= 1 && idx < 10) idx++;   // ohne Programmzeile rutschen die Zeilen nach oben
     switch (idx) {
-      case 0: sink_.submit(Cmd::zeitAn(!snap_.zeitAn, src_)); break;
-      case 10: sink_.submit(Cmd::zeitProg(Program::HEISS, src_)); break;    // Kachel Heiß
-      case 11: sink_.submit(Cmd::zeitProg(Program::FEUCHT, src_)); break;   // Kachel Feucht
+      case 0:   // scharf schalten braucht den Code, ausschalten nicht
+        if (snap_.zeitAn) sink_.submit(Cmd::zeitAn(false, src_)); else senden(Cmd::zeitAn(true, src_), "Zeitstart");
+        break;
+      case 10: case 11: {   // Kacheln Heiß, Feucht; Änderung an einem scharfen Zeitstart braucht den Code
+        const Cmd c = Cmd::zeitProg(idx == 10 ? Program::HEISS : Program::FEUCHT, src_);
+        if (snap_.zeitAn && (idx == 11) != (snap_.zeitProg == 2)) senden(c, "Zeitstart"); else sink_.submit(c);
+        break;
+      }
       case 2: zeitDialogOeffnen(); break;
     }
   } else if (m_.screen == UiScreen::PROGRAMM_WAHL) {
@@ -358,8 +429,10 @@ void UiController::listItem(int idx) {
     if (idx >= 0 && idx < listCount_) openDialog(listTargets_[idx]);
   } else if (m_.screen == UiScreen::SYSTEM_LISTE) {
     static const EditTarget sys[] = {EditTarget::WARTETIMER, EditTarget::LUEFTDAUER, EditTarget::NACHHEIZ_T, EditTarget::SLEEP_AFTER, EditTarget::BRIGHT_NORMAL, EditTarget::BRIGHT_DIM};
-    if (idx >= 0 && idx < 6) { ctx_ = EditCtx::SYSTEM; openDialog(sys[idx]); }
-    else if (idx == 6) {
+    if (idx == 4) ui_.uhr = ui_.uhr ? 0 : 1;
+    else if (idx == 7 && lock_) pinOeffnen(lock_->aktiv() ? PinZweck::AUSSCHALTEN : PinZweck::NEU, lock_->aktiv() ? "Sicherung aus" : "1 von 2");
+    else if (idx >= 0 && idx < 7) { ctx_ = EditCtx::SYSTEM; openDialog(sys[idx < 4 ? idx : idx - 1]); }
+    else if (idx == (lock_ ? 8 : 7)) {
       if (restartUntil_ != 0 && (int32_t)(restartUntil_ - now_) > 0) { restartUntil_ = 0; sink_.restartDevice(); }
       else restartUntil_ = now_ + 4000;
     }
@@ -370,14 +443,14 @@ void UiController::home(UiEventType t, int index, uint32_t now) {
   State st = snap_.state;
   bool idle = st == State::AUS || st == State::WARTET_AUF_LUEFTUNG;
   switch (t) {
-    case UiEventType::HOME_HEISS: if (idle) sink_.submit(Cmd::start(Program::HEISS, src_)); break;
+    case UiEventType::HOME_HEISS: if (idle) senden(Cmd::start(Program::HEISS, src_), HAS_STEAMER ? "Heiß starten" : "Starten"); break;
     case UiEventType::HOME_FEUCHT:
       if (!idle) break;
       if (m_.feuchtGesperrt) { copy(m_.message, sizeof m_.message, "Verdampfer nachfüllen"); msgUntil_ = now + 5000; break; }
-      sink_.submit(Cmd::start(Program::FEUCHT, src_));
+      senden(Cmd::start(Program::FEUCHT, src_), "Feucht starten");
       break;
     case UiEventType::HOME_AUS: if (running(st)) sink_.submit(Cmd::simple(CmdType::AUS, src_)); break;   // ohne Bestätigung
-    case UiEventType::HOME_LUEFTEN: if (st == State::WARTET_AUF_LUEFTUNG) sink_.submit(Cmd::simple(CmdType::JETZT_LUEFTEN, src_)); break;
+    case UiEventType::HOME_LUEFTEN: if (st == State::WARTET_AUF_LUEFTUNG) senden(Cmd::simple(CmdType::JETZT_LUEFTEN, src_), "Jetzt lüften"); break;
     case UiEventType::HOME_SKIP: if (st == State::WARTET_AUF_LUEFTUNG) sink_.submit(Cmd::simple(CmdType::UEBERSPRINGEN, src_)); break;
     case UiEventType::HOME_ABBRECHEN: if (st == State::LUEFTEN_NACHHEIZEN) sink_.submit(Cmd::simple(CmdType::LUEFTEN_ABBRECHEN, src_)); break;
     case UiEventType::SOLL: {   // Tipp auf Soll: direkt zum Dialog dieses Werts, Zurück und Fertig führen wieder hierher
@@ -403,6 +476,10 @@ void UiController::onEvent(const UiEvent& e, uint32_t now) {
   if (bl_ == Bl::OFF) wakeGuardUntil_ = now + 800;   // weckende Berührung löst keine Taste aus, ein zweiter Tipp, weil das Display noch nicht leuchtet, auch nicht
   wake(now);
   if (gesperrt) { rebuild(); return; }
+  if (m_.screen == UiScreen::PIN) {   // Code-Eingabe: nur Ziffern und Abbrechen
+    if (e.type == UiEventType::PIN) pinTaste(e.index); else if (e.type == UiEventType::BACK) back();
+    rebuild(); return;
+  }
   switch (e.type) {
     case UiEventType::TOUCH: break;
     case UiEventType::BACK: back(); break;
@@ -412,6 +489,8 @@ void UiController::onEvent(const UiEvent& e, uint32_t now) {
     case UiEventType::STATUS:
       if (m_.screen == UiScreen::HOME && e.index == 6) {   // Zeitstart-Chip der Leiste: direkt in die Zeitsteuerung (Zurück führt auf die Startseite)
         depth_ = 0; go(UiScreen::ZEITSTART);
+      } else if (m_.screen == UiScreen::HOME && e.index == 8) {   // Schloss: direkt zur Systemseite mit der Kindersicherung
+        depth_ = 0; ctx_ = EditCtx::SYSTEM; go(UiScreen::SYSTEM_LISTE);
       } else if (m_.screen == UiScreen::HOME) {   // von der Startseite; Zurück führt dorthin
         depth_ = 0; ctx_ = EditCtx::SYSTEM; go(UiScreen::INFO);
         m_.infoFokus = (e.index >= 0 && e.index < 8) ? (int8_t)e.index : -1;
@@ -436,13 +515,16 @@ void UiController::onEvent(const UiEvent& e, uint32_t now) {
       break;
     case UiEventType::FERTIG:
       if (m_.screen == UiScreen::WERT_DIALOG) { commit(); back(); }
-      else if (m_.screen == UiScreen::ZEIT_DIALOG) { sink_.submit(Cmd::zeitUhr((uint32_t)zeitH_ * 60 + zeitM_, src_)); back(); }
+      else if (m_.screen == UiScreen::ZEIT_DIALOG) {
+        const uint32_t min = (uint32_t)zeitH_ * 60 + zeitM_;
+        back();
+        if (snap_.zeitAn && min != snap_.zeitMin) senden(Cmd::zeitUhr(min, src_), "Zeitstart"); else sink_.submit(Cmd::zeitUhr(min, src_));
+      }
       break;
     case UiEventType::START:
       if (m_.screen == UiScreen::WERT_LISTE && ctx_ == EditCtx::FREI) {
         if (free_.hSoll > 0 && m_.feuchtGesperrt) { copy(m_.message, sizeof m_.message, "Verdampfer nachfüllen"); msgUntil_ = now + 5000; break; }
-        sink_.submit(Cmd::startFrei(free_.tSoll, free_.hSoll, free_.minuten, src_));
-        depth_ = 0; m_.screen = UiScreen::HOME;
+        if (senden(Cmd::startFrei(free_.tSoll, free_.hSoll, free_.minuten, src_), "Frei starten", true)) { depth_ = 0; m_.screen = UiScreen::HOME; }
       }
       break;
     default:
@@ -469,6 +551,9 @@ void UiController::tick(uint32_t now) {
   now_ = now;
   if (wakeGuardUntil_ && (int32_t)(now - wakeGuardUntil_) >= 0) wakeGuardUntil_ = 0;
   if (haveSnap_) updateSleep(now);
+  if (lock_) lock_->tick(now);
+  if (m_.screen == UiScreen::PIN && now - lastTouch_ > 30000) pinSchliessen();
+  pinPruefenNochGueltig();
   rebuild();
 }
 

@@ -28,6 +28,7 @@ void uiFields(JsonWriter& w, const UiModel& m, const char* plant, bool rw, bool 
   w.objectField("dlg");
   w.str("l", m.dlgLabel); w.str("v", m.dlgValue); w.num("f", m.dlgFill); w.str("c", colors[(int)m.dlgColor]);
   w.endObject();
+  w.flag("kisi", m.kindersicherung); w.num("pinN", m.pinLen); w.flag("pinF", m.pinFehler); w.num("sperre", m.pinSperreSek);
   w.str("msg", m.message); w.num("light", m.backlight);
   w.str("plant", plant); w.flag("rw", rw); w.flag("dev", dev);
 }

@@ -98,6 +98,7 @@ void UiEffects::stepBubbles(uint32_t t) {
 
 // ---- Konfetti ----
 void UiEffects::confetti(uint32_t vorMs) {
+  if (!konfetti_) return;
   weg(conf_);
   confVor_ = vorMs;
   const lv_area_t a = {0, 0, theme::WIDTH - 1, 479};

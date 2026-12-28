@@ -50,7 +50,6 @@ class GriffinPlanner {
   void reset() { *this = GriffinPlanner(cfg_); }
   bool failed() const { return nFailed_ > 0; }     // mindestens eine Aktion ist nach maxRetries nicht wirksam geworden (nur diese sind gesperrt, bis sich das Soll ändert)
   const char* failedAction() const { return nFailed_ ? actionName(failedActs_[nFailed_ - 1]) : ""; }   // zuletzt gescheiterte Aktion
-  const char* lastAction() const { return actionName(action_); }
 
  private:
   bool act(PlanOut& out, Action a, uint32_t nowMs, bool aus);

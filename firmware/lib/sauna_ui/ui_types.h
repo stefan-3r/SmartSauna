@@ -7,7 +7,7 @@
 namespace sauna {
 
 enum class UiScreen : uint8_t { HOME, PROGRAMM_WAHL, WERT_LISTE, WERT_DIALOG, SYSTEM_LISTE, INFO, MENU,   // MENU: Ziel des Zahnrads in jedem Zustand
-                           ZEITSTART, ZEIT_DIALOG };   // Zeitstart: Liste (Ein/Aus, Programm, Zielzeit) und Uhrzeit-Dialog mit Stunden/Minuten-Pfeilen
+                           ZEITSTART, ZEIT_DIALOG, PIN };   // PIN: Code-Eingabe der Kindersicherung; Zeitstart: Liste (Ein/Aus, Programm, Zielzeit) und Uhrzeit-Dialog mit Stunden/Minuten-Pfeilen
 enum class EditCtx : uint8_t { HEISS, FEUCHT, FREI, BETRIEB, SYSTEM };
 enum class EditTarget : uint8_t { TEMP, FEUCHTE, LAUFZEIT, RESTZEIT, WARTETIMER, LUEFTDAUER, NACHHEIZ_T, SLEEP_AFTER, BRIGHT_NORMAL, BRIGHT_DIM };
 enum class UiColor : uint8_t { SCHWARZ, ORANGE, BLAU };
@@ -18,8 +18,9 @@ enum class UiEventType : uint8_t {
   HOME_HEISS, HOME_FEUCHT, HOME_AUS, HOME_LUEFTEN, HOME_SKIP, HOME_ABBRECHEN,
   GEAR, BACK, ITEM, PLUS, MINUS, FERTIG, START,
   SOLL,                                            // Tipp auf einen Sollwert im laufenden Betrieb: öffnet direkt dessen Wert-Dialog, index 0 Temperatur, 1 Feuchte, 2 Restzeit
-  STATUS,                                          // Tipp auf ein Leistensymbol: öffnet Info, index = Zeile (0 Bus, 1 Wasser, 2 Tür, 3 WLAN, 5 MQTT); 6 = Zeitstart-Chip: öffnet die Zeitsteuerung
+  STATUS,                                          // Tipp auf ein Leistensymbol: öffnet Info, index = Zeile (0 Bus, 1 Wasser, 2 Tür, 3 WLAN, 5 MQTT); 6 = Zeitstart-Chip: öffnet die Zeitsteuerung, 8 = Schloss: öffnet System
   ZEIT,                                            // Uhrzeit-Dialog (Zeitstart): index 0 Stunde +, 1 Stunde -, 2 Minute +, 3 Minute - (Minuten im 5er-Raster)
+  PIN,                                             // Code-Eingabe: index 0..9 Ziffer, 10 letzte Ziffer löschen (Abbrechen: BACK); Ziffern nie loggen
   SHOW                                             // nur DevMode: Modell ausgeben
 };
 struct UiEvent { UiEventType type = UiEventType::TOUCH; int index = 0; };
@@ -33,7 +34,7 @@ inline const char* uiEventName(UiEventType t) {
     case UiEventType::HOME_ABBRECHEN: return "abbrechen"; case UiEventType::GEAR: return "gear"; case UiEventType::BACK: return "back";
     case UiEventType::ITEM: return "item"; case UiEventType::PLUS: return "plus"; case UiEventType::MINUS: return "minus";
     case UiEventType::FERTIG: return "fertig"; case UiEventType::START: return "start"; case UiEventType::SOLL: return "soll";
-    case UiEventType::STATUS: return "status"; case UiEventType::ZEIT: return "zeit"; case UiEventType::SHOW: return "show";
+    case UiEventType::STATUS: return "status"; case UiEventType::ZEIT: return "zeit"; case UiEventType::PIN: return "pin"; case UiEventType::SHOW: return "show";
   }
   return "?";
 }
@@ -41,7 +42,7 @@ inline const char* uiScreenName(UiScreen s) {
   switch (s) {
     case UiScreen::HOME: return "HOME"; case UiScreen::PROGRAMM_WAHL: return "PROGRAMM_WAHL"; case UiScreen::WERT_LISTE: return "WERT_LISTE";
     case UiScreen::WERT_DIALOG: return "WERT_DIALOG"; case UiScreen::SYSTEM_LISTE: return "SYSTEM_LISTE"; case UiScreen::INFO: return "INFO"; case UiScreen::MENU: return "MENU";
-    case UiScreen::ZEITSTART: return "ZEITSTART"; case UiScreen::ZEIT_DIALOG: return "ZEIT_DIALOG";
+    case UiScreen::ZEITSTART: return "ZEITSTART"; case UiScreen::ZEIT_DIALOG: return "ZEIT_DIALOG"; case UiScreen::PIN: return "PIN";
   }
   return "?";
 }
@@ -52,6 +53,8 @@ struct UiSettings {                                // reine Anzeige-Einstellunge
   uint16_t sleepAfterSec = 120;                    // AUS: danach Display aus
   uint16_t dimAfterSec = 60;                       // laufende Zustände: danach dimmen
   uint8_t brightNormal = 100, brightDim = 20;
+  uint8_t uhr = 1;                                 // 1: im Ruhezustand Analoguhr (gedimmt) statt Display aus
+  uint8_t reserve = 0;                             // hält die Struktur ohne Füllbytes (Vergleich und NVS)
 };
 
 struct SystemInfo {                                // Angaben für die Info-Seite, von der Plattform gesetzt
@@ -76,7 +79,7 @@ struct UiModel {
   char heissInfo[24] = "";                         // Beschriftung der Starttaste: "90 °C · 3:00 h"
   char feuchtInfo[32] = "";                        // "55 °C · 75 % · 3:00 h"
   char title[24] = "";
-  UiItem items[8];
+  UiItem items[9];
   uint8_t itemCount = 0;
   bool showStart = false;                          // große Taste "Starten" (Frei starten)
   char dlgLabel[16] = "";
@@ -89,6 +92,12 @@ struct UiModel {
   int8_t infoFokus = -1;                           // INFO: Zeile, die zum angetippten Leistensymbol gehört (hervorheben, sichtbar scrollen); -1 keine
   uint8_t backlight = 100;                         // Prozent, 0 = Display aus
   bool sleeping = false;
+  bool uhr = false;                                // im Ruhezustand Analoguhr statt Display aus
+  uint8_t uhrStd = 0, uhrMin = 0, uhrSek = 0;
+  bool kindersicherung = false;                    // Code gesetzt: Schloss in der Leiste
+  uint8_t pinLen = 0;                              // PIN: eingegebene Stellen (Überschrift in title, Unterzeile in dlgLabel)
+  bool pinFehler = false;                          // PIN: Unterzeile meldet einen Fehler
+  uint16_t pinSperreSek = 0;                       // PIN: Restzeit der Sperre nach Fehlversuchen, 0 = Eingabe möglich
 };
 
 // Ausgang der UI: Befehle und Konfiguration (Controller-Seite entscheidet und prüft).

@@ -13,6 +13,7 @@ Gemeinsame Oberfläche für das Display (LVGL, `firmware/lib/sauna_lvgl`) und di
 - **Lüften:** Beim Ausschalten startet der Ofen-Standard (Lüfter und Nachheizen) nicht. Die Steuerung merkt sich „noch nicht gelüftet“ und lüftet auf Tastendruck, per MQTT oder automatisch nach dem Wartetimer (Heizung auf 40 °C, Lüfter 45 min).
 
 ## 3. Bedienprinzipien
+- Passt eine Liste nicht auf die Seite, ist das letzte Element angeschnitten und rechts steht ein Scrollbalken (Web: zusätzlich ein Schatten am Rand).
 - Wenige klare Zustände, jeder Bildschirm zeigt nur ein oder zwei Dinge.
 - Ein Tipp zum Start: in AUS zwei große Starttasten (plus Zahnrad).
 - Beim Aufheizen zählen die Ist-Werte, danach ist die Restzeit die größte Zahl.
@@ -58,7 +59,7 @@ Menü (Zahnrad): Programm, Zeitstart, Jetzt lüften (im Betrieb gesperrt, in LÜ
 1. **Programm** (nur aus AUS und WARTET): Heiß, Feucht, Frei starten. Änderungen an Heiß und Feucht werden gespeichert. „Frei starten“ hat zusätzlich eine große Taste „Starten“, Feuchte „aus“ heißt nur Ofen; die Werte gelten für diesen Lauf und werden als Startwerte gemerkt. Im Betrieb (Zahnrad) zeigt die Liste direkt die Zielwerte des laufenden Gangs; als Zeit gilt die **Restzeit**. Änderungen gelten nur für diesen Gang.
 2. **Wert ändern:** der Wert groß in der Mitte, darum ein Ring für die Lage im Bereich (Orange Temperatur, Blau Feuchte, Schwarz Zeit), Minus und Plus, unten „Fertig“; „←“ verwirft. Gedrückt halten wiederholt schneller. Zusätzlich **Kreisgeste**: Kreisen im Uhrzeigersinn erhöht, dagegen verringert (Fläche über dem Ring, ab 28 px Abstand zur Mitte, je `270° / Schrittzahl` ein Schritt); in der Web-Seite nur Plus/Minus. Helligkeitswerte wirken im Dialog sofort, Zurück ohne Fertig stellt den gespeicherten Wert wieder her. Keine Erklärtexte, keine Angabe von Schrittweite oder Bereich.
 3. **Zeitstart:** Aktiv (Schiebeschalter), Programm (zwei Kacheln Heiß/Feucht), Fertig um (Uhrzeit-Dialog: Stunde 1er-, Minute 5er-Schritte), Start ca. (errechnet), Zuletzt (Ergebnis des letzten Versuchs). Verhalten und Grenzen: `docs/de/sicherheit.md`.
-4. **System:** Lüften nach, Lüftdauer, Nachheiztemperatur, Display aus nach, Helligkeit normal und gedimmt, Neustart (breiter Taster, der erste Tipp fragt nach, der zweite löst aus). Ab sechs Zeilen kompakte, scrollbare Liste.
+4. **System:** Lüften nach, Lüftdauer, Nachheiztemperatur, Display aus nach, Uhr bei aus (Schalter), Helligkeit normal und gedimmt, Kindersicherung (Schalter, Abschnitt 12), Neustart (breiter Taster, der erste Tipp fragt nach, der zweite löst aus). Ab sechs Zeilen kompakte, scrollbare Liste.
 5. **Info** (nur Anzeige): Bus, Wasser, Tür, WLAN, IP-Adresse, MQTT, Firmware (Versionsnummer aus `VERSION`). Warnungen gelb, Störungen rot. Erreichbar über das Menü und per Tipp auf ein Symbol der Statusleiste (die zugehörige Zeile wird sichtbar gescrollt).
 
 Senden und Analyse auf dem Bus gibt es nur in der Web-Entwickleransicht (`/analyse`), nicht auf dem Display.
@@ -84,7 +85,7 @@ Senden und Analyse auf dem Bus gibt es nur in der Web-Entwickleransicht (`/analy
 Eine große Taste **Start** (Standardprogramm), keine Feuchtekarte: Temperatur in voller Breite (große Zahl), darunter die Restzeit. Statusleiste „Heizt auf“ / „Bereit“ ohne Programmname. Programmmenü „Standard“ und „Frei starten“ ohne Feuchte, Zeitstart ohne Programmzeile. Der Controller lehnt Feuchtewerte und das Programm Feucht ab. Bilder: `docs/img/ui-display-ohne-verdampfer.png`.
 
 ## 10. Schlafmodus
-- In AUS geht das Display nach der eingestellten Zeit aus (Backlight), eine Berührung weckt es. In WARTET und in allen laufenden Zuständen wird nur gedimmt.
+- In AUS geht das Display nach der eingestellten Zeit aus (Backlight), eine Berührung weckt es. Mit „Uhr bei aus“ zeigt es stattdessen gedimmt eine Analoguhr (weiß auf schwarz, Sekundenzeiger rot); ohne gültige Uhrzeit bleibt es aus. In WARTET und in allen laufenden Zuständen wird nur gedimmt.
 - Die weckende Berührung (und jede weitere in den folgenden 800 ms) löst **keine** Taste aus, damit kein Tipp auf das dunkle Display ein Programm startet (`UiController::tastenGesperrt`).
 - Eine Störung oder Warnung weckt das Display. Bus, WLAN und MQTT laufen weiter.
 
@@ -105,3 +106,17 @@ Schmale Leiste oben, nur Symbole, keine Erklärtexte. Auf der Startseite ist jed
 - **Tür offen:** Der Türsensor wird nur beim Programmstart geprüft und sperrt nur den Fernstart (Web, MQTT). Am Display wird die Tür nur angezeigt. Ohne Sensor oder bei unbekanntem Zustand entfällt die Prüfung (Fernstart bei unbekanntem Zustand gesperrt, `docs/de/mqtt.md`).
 - **Busausfall:** Die Steuerung greift im Betrieb nicht ein und zeigt nur an; nach Wiederkehr läuft das Programm weiter. Die LE behält ihren Übertemperaturschutz, die eigene Steuerung ist nie die einzige Sicherheitseinrichtung.
 - Kurze Rückmeldungen auf nicht ausführbare Klicks erscheinen 5 s als Meldung („Tür nicht geschlossen“, „Verdampfer nachfüllen“, „Wert nicht zulässig“, „Keine Verbindung zur Leistungseinheit“).
+
+## 12. Kindersicherung
+4-stelliger Code, ein- und ausgeschaltet unter „System“ (beim Einschalten zweimal eingeben; zum Ändern aus- und wieder einschalten). Ist sie aktiv, zeigt die Leiste ein Schloss (auf der Startseite antippbar, öffnet „System“); bei scharfem Zeitstart schaut es halb hinter dem Zeitstart-Chip hervor. Sind dabei zugleich „Wasser leer“ und „Tür offen“ zu zeigen, entfällt das Programmsymbol im Chip.
+
+- **Code nötig:** Start (Heiß, Feucht, Frei starten), „Jetzt lüften“, Zeitstart scharf schalten oder einen scharfen Zeitstart ändern, Sicherung ausschalten.
+- **Ohne Code:** Aus, Abbrechen, Überspringen, Zeitstart ausschalten, Werte ändern (auch im Betrieb), das automatische Lüften.
+- **Display und Web** verlangen denselben Code mit gemeinsamem Fehlerzähler. **MQTT** bleibt ohne Code (Automationen).
+- **Tür zuerst:** Beim Fernstart (Web) wird die Tür vor der Code-Eingabe geprüft; das Display startet wie bisher unabhängig von der Tür.
+- **Eingabe:** Vollbild mit Ziffernfeld, eine Ziffer zählt schon beim Aufsetzen des Fingers; Prüfung nach der vierten Ziffer. Abbruch mit ✕, nach 30 s ohne Tipp oder wenn sich der Zustand ändert.
+- **Gegen Ausprobieren:** nach 5 Fehlversuchen 1 min Sperre, dann 5 min, dann jeweils 15 min. Der Zähler liegt im Flash; nach einem Neustart beginnt die Sperre von vorn.
+- Code und Ziffern erscheinen weder in Log, `/state`, `/ui` noch in MQTT.
+- **Code vergessen:** `python -I firmware/scripts/fw.py pinreset --host <IP>` (OTA-Passwort) oder per USB `--port <Port>` bzw. `fw.py usb --pin-reset`.
+
+Die Kindersicherung ist ein Bedienschutz, keine Sicherheitseinrichtung.

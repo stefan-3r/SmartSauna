@@ -32,6 +32,7 @@ function iobSkript() {
     const common = { name: o.name, desc: o.desc, type: o.type, role: o.role, read: !eingang(o), write: eingang(o) };
     if (o.unit) common.unit = o.unit;
     if (o.states) common.states = o.states;
+    if (o.storage) common.storage = o.storage;
     if (o.influx) common.influx = true;   // wird im Skript zu custom.influxdb (nur falls dort noch nichts eingestellt ist)
     return [o.id, common];
   });
@@ -60,13 +61,15 @@ async function erreichbar() {
 }
 
 async function ergaenze(id, common, influxDa) {
-  const { influx, ...rest } = common;
+  const { influx, storage, ...rest } = common;
   let obj = await getObjectAsync(id);
   if (!obj) {
     obj = { type: 'state', common: rest, native: { topic: id.split('.').slice(2).join('/') } };   // ohne Instanz (mqtt.N)
     await setObjectAsync(id, obj);
   }
-  if (influxDa && influx && !(obj.common && obj.common.custom && obj.common.custom[INFLUX])) rest.custom = { [INFLUX]: INFLUX_AN };
+  // storage: Text "null" (Zustand unbekannt) verwirft der InfluxDB-Adapter so, statt an einem Typkonflikt zu scheitern
+  const alt = obj.common && obj.common.custom && obj.common.custom[INFLUX];
+  if (influxDa && influx && (!alt || (storage && !alt.storageType))) rest.custom = { [INFLUX]: { ...(alt || INFLUX_AN), storageType: storage || '' } };
   await extendObjectAsync(id, { common: rest });
 }
 

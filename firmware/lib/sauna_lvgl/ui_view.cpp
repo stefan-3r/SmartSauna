@@ -29,6 +29,13 @@ lv_obj_t* flex(lv_obj_t* parent, int w, int h, lv_flex_flow_t flow, lv_flex_alig
   lv_obj_set_style_pad_gap(o, gap, 0);
   return o;
 }
+// Senkrecht scrollbare Liste; der Balken erscheint nur, wenn der Inhalt nicht passt, rechts neben den Zeilen
+void scrollbar(lv_obj_t* l) {
+  lv_obj_set_width(l, theme::WIDTH - 32 + 10); lv_obj_set_style_pad_right(l, 10, 0);
+  lv_obj_add_flag(l, LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_scroll_dir(l, LV_DIR_VER); lv_obj_set_scrollbar_mode(l, LV_SCROLLBAR_MODE_AUTO);
+  lv_obj_set_style_width(l, 4, LV_PART_SCROLLBAR); lv_obj_set_style_radius(l, 2, LV_PART_SCROLLBAR);
+  lv_obj_set_style_bg_opa(l, LV_OPA_COVER, LV_PART_SCROLLBAR); lv_obj_set_style_bg_color(l, lv_color_hex(0x9A9A9A), LV_PART_SCROLLBAR);
+}
 lv_obj_t* spacer(lv_obj_t* parent) { lv_obj_t* s = box(parent, 1, 1); lv_obj_set_flex_grow(s, 1); return s; }
 lv_obj_t* icon(lv_obj_t* parent, const char* name, int px, uint32_t color) {
   lv_obj_t* img = lv_image_create(parent);
@@ -220,6 +227,7 @@ void UiView::update(const UiModel& m) {
   if (!gedrueckt) aufschubSeit_ = 0;
   wirken(m);
   if (have_ && !memcmp(&prev_, &m, sizeof m)) return;
+  if (have_ && uhr_ && m.sleeping && m.uhr) { uhrNachfuehren(m); return; }
   // Wert-Dialog: nur Zahl und Ring nachführen, damit gehaltene Plus/Minus-Tasten nicht verschwinden
   if (have_ && arc_ && m.screen == UiScreen::WERT_DIALOG && prev_.screen == UiScreen::WERT_DIALOG && !strcmp(prev_.dlgLabel, m.dlgLabel) &&
       prev_.dlgColor == m.dlgColor && !memcmp(&prev_.status, &m.status, sizeof m.status) && !strcmp(prev_.message, m.message) && prev_.sleeping == m.sleeping) {
@@ -236,6 +244,8 @@ void UiView::update(const UiModel& m) {
     lv_label_set_text(zeitH_, hh); lv_label_set_text(zeitM_, mm);
     return;
   }
+  if (have_ && pinPunkte_ && m.screen == UiScreen::PIN && prev_.screen == UiScreen::PIN && !strcmp(prev_.title, m.title) &&
+      (prev_.pinSperreSek != 0) == (m.pinSperreSek != 0) && prev_.sleeping == m.sleeping) { pinNachfuehren(m); return; }
   // Startseite, nur laufende Werte geändert: an Ort und Stelle nachführen (kein Löschen und Neuanlegen, auch während eines Drucks sicher)
   if (nurLaufendeWerte(m)) { nachfuehren(m); return; }
   // Nicht neu aufbauen, solange ein Finger liegt: das Löschen der gedrückten Taste beendet den Druck, CLICKED käme nie
@@ -246,12 +256,16 @@ void UiView::update(const UiModel& m) {
     if (!aufschubSeit_) aufschubSeit_ = jetzt | 1;
     if (jetzt - aufschubSeit_ < 2000) return;
   }
+  const int32_t scrollY = liste_ && prev_.screen == m.screen && !strcmp(prev_.title, m.title) ? lv_obj_get_scroll_y(liste_) : 0;
+  liste_ = nullptr;
   prev_ = m; have_ = true;
   rebuilds_++;
   lv_obj_clean(root_);
-  arc_ = dlgValue_ = dlgUnit_ = dlgHint_ = zeitH_ = zeitM_ = syncDot_ = nullptr;
+  arc_ = dlgValue_ = dlgUnit_ = dlgHint_ = zeitH_ = zeitM_ = syncDot_ = uhr_ = pinPunkte_ = pinSub_ = pinZeit_ = nullptr;
   memset(dyn_, 0, sizeof dyn_);
-  if (m.sleeping) return;   // Display aus: schwarz wäre Sache des Backlights, hier nur leer
+  lv_obj_set_style_bg_color(root_, col(m.sleeping && m.uhr ? 0x000000 : theme::BG), 0);
+  if (m.sleeping) { if (m.uhr) uhr(); return; }   // ohne Uhr: Backlight aus, Inhalt leer
+  if (m.screen == UiScreen::PIN) { pinSeite(m); return; }   // Vollbild ohne Leiste
   bar(m);
   switch (m.screen) {
     case UiScreen::HOME: home(m); break;
@@ -260,7 +274,67 @@ void UiView::update(const UiModel& m) {
     case UiScreen::INFO: info(m); break;
     default: liste(m); break;
   }
+  if (liste_ && scrollY > 0) { lv_obj_update_layout(liste_); lv_obj_scroll_to_y(liste_, scrollY, LV_ANIM_OFF); }
   toast(m);
+}
+
+// Ruheanzeige: Analoguhr. Ein einziges Objekt, das alles selbst zeichnet; so wird beim Sekundenschritt nur die Fläche der Zeiger neu gesendet.
+namespace {
+constexpr int UHR_X = 160, UHR_Y = 240;
+lv_point_precise_t uhrPunkt(float grad, int r) {
+  const float a = grad * 3.14159265f / 180.0f;
+  return {(lv_value_precise_t)lroundf(UHR_X + sinf(a) * r), (lv_value_precise_t)lroundf(UHR_Y - cosf(a) * r)};
+}
+void uhrStrich(lv_layer_t* layer, float grad, int r0, int r1, int breite, uint32_t farbe, bool rund) {
+  lv_draw_line_dsc_t d; lv_draw_line_dsc_init(&d);
+  d.p1 = uhrPunkt(grad, r0); d.p2 = uhrPunkt(grad, r1);
+  d.width = breite; d.color = col(farbe); d.round_start = d.round_end = rund;
+  lv_draw_line(layer, &d);
+}
+void uhrKreis(lv_layer_t* layer, int d, uint32_t farbe, int rand) {
+  lv_draw_rect_dsc_t r; lv_draw_rect_dsc_init(&r);
+  r.radius = LV_RADIUS_CIRCLE; r.bg_color = col(rand ? 0x000000 : farbe);
+  r.border_color = col(farbe); r.border_width = rand;
+  const lv_area_t a = {UHR_X - d / 2, UHR_Y - d / 2, UHR_X + d / 2, UHR_Y + d / 2};
+  lv_draw_rect(layer, &r, &a);
+}
+float gradStd(const UiModel& m) { return (m.uhrStd % 12) * 30.0f + m.uhrMin * 0.5f; }
+// Fläche eines Zeigers vom Gegenende bis zur Spitze neu zeichnen
+void uhrSchmutzig(lv_obj_t* o, float grad, int hinten, int spitze) {
+  const lv_point_precise_t a = uhrPunkt(grad + 180, hinten), b = uhrPunkt(grad, spitze);
+  constexpr int RAND = 12;   // Strichbreite und Mittenring
+  const lv_area_t f = {(int32_t)LV_MIN(a.x, b.x) - RAND, (int32_t)LV_MIN(a.y, b.y) - RAND, (int32_t)LV_MAX(a.x, b.x) + RAND, (int32_t)LV_MAX(a.y, b.y) + RAND};
+  lv_obj_invalidate_area(o, &f);
+}
+}  // namespace
+
+void UiView::zeichneUhr(lv_event_t* e) {
+  const UiModel& m = ((UiView*)lv_event_get_user_data(e))->prev_;
+  lv_layer_t* l = lv_event_get_layer(e);
+  for (int i = 0; i < 60; i++) uhrStrich(l, i * 6, i % 5 ? 137 : 124, 146, i % 5 ? 2 : 4, i % 5 ? 0x808080 : 0xFFFFFF, false);
+  const float std_ = gradStd(m), min_ = m.uhrMin * 6.0f, sek = m.uhrSek * 6.0f;
+  uhrStrich(l, std_, 0, 26, 3, 0xFFFFFF, false); uhrStrich(l, std_, 24, 74, 11, 0xFFFFFF, true);
+  uhrStrich(l, min_, 0, 26, 3, 0xFFFFFF, false); uhrStrich(l, min_, 24, 112, 7, 0xFFFFFF, true);
+  uhrKreis(l, 16, 0xFFFFFF, 3);
+  uhrStrich(l, sek + 180, 0, 26, 2, theme::ROT, true); uhrStrich(l, sek, 0, 120, 2, theme::ROT, true);
+  uhrKreis(l, 6, theme::ROT, 0);
+}
+
+void UiView::uhr() {
+  uhr_ = lv_obj_create(root_);
+  lv_obj_remove_style_all(uhr_);
+  lv_obj_set_size(uhr_, W, 480);
+  lv_obj_add_event_cb(uhr_, zeichneUhr, LV_EVENT_DRAW_MAIN, this);
+}
+
+void UiView::uhrNachfuehren(const UiModel& m) {
+  uhrSchmutzig(uhr_, prev_.uhrSek * 6.0f, 28, 122); uhrSchmutzig(uhr_, m.uhrSek * 6.0f, 28, 122);
+  if (m.uhrMin != prev_.uhrMin || m.uhrStd != prev_.uhrStd) {
+    uhrSchmutzig(uhr_, gradStd(prev_), 0, 80); uhrSchmutzig(uhr_, gradStd(m), 0, 80);
+    uhrSchmutzig(uhr_, prev_.uhrMin * 6.0f, 0, 116); uhrSchmutzig(uhr_, m.uhrMin * 6.0f, 0, 116);
+  }
+  prev_ = m;
+  inPlace_++;
 }
 
 // Leiste (docs/de/ui.md): nur Symbole; auf der Startseite ist jedes antippbar und öffnet die Info-Zeile.
@@ -323,9 +397,17 @@ void UiView::bar(const UiModel& m) {
       lv_obj_set_style_pad_left(c, 6, 0); lv_obj_set_style_pad_right(c, 8, 0);
       icon(c, "wecker", 28, theme::FG);
       label(c, v.zeitstart, &sauna_text_19, theme::FG);
-      icon(c, v.zeitProg == 2 ? "tropfen" : "flamme", 28, v.zeitProg == 2 ? theme::BLAU : theme::ORANGE);
+      if (!(m.status.wasser && m.status.tuer))   // beide Warnungen: ohne Programmsymbol, sonst fällt das Zahnrad aus der Leiste
+        icon(c, v.zeitProg == 2 ? "tropfen" : "flamme", 28, v.zeitProg == 2 ? theme::BLAU : theme::ORANGE);
       klick(c, UiEventType::STATUS, 6);   // Tipp öffnet die Zeitsteuerung
       lv_obj_set_style_bg_color(c, col(0xE8CF70), LV_STATE_PRESSED);
+      if (m.kindersicherung) {   // Platz sparen: das Schloss schaut halb hinter dem Chip hervor
+        lv_obj_t* s = box(b, 17, 28);
+        lv_obj_set_style_margin_left(s, -3, 0);
+        lv_obj_set_pos(icon(s, "schloss", 28, theme::FG), -11, 0);
+        klick(s, UiEventType::STATUS, 8);
+        lv_obj_set_ext_click_area(s, 10);   // nur halb sichtbar, Tippfläche größer
+      }
     } else { lv_obj_t* l = label(b, "Aus", &sauna_text_19, theme::GRAU); lv_obj_set_flex_grow(l, 1); wachsend = true; }
   }
   if (!wachsend) spacer(b);
@@ -338,6 +420,7 @@ void UiView::bar(const UiModel& m) {
     if (red) lv_obj_set_style_border_width(l, 2, 0), lv_obj_set_style_border_color(l, col(0xFFFFFF), 0);   // auf roter Leiste weiß umrandet
     if (st.sync == 1) { syncDot_ = l; setBlink(blinkHell_); }
   }
+  if (m.kindersicherung && !(start && !red && m.home.screen == State::AUS && m.home.zeitstart[0])) slot("schloss", fg, false, UiEventType::STATUS, 8, start);
   if (st.wasser) slot("wasser-leer", theme::FG, true, UiEventType::STATUS, 1, start);
   if (st.tuer) slot("tuer-offen", theme::FG, true, UiEventType::STATUS, 2, start);
   if (st.mqttAktiv) slot(st.mqtt ? "mqtt" : "mqtt-x", st.mqtt ? fg : nok, false, UiEventType::STATUS, 5, start);
@@ -499,15 +582,16 @@ void UiView::home(const UiModel& m) {
 // ---- Listen (Programm wählen, Werte, System) ----
 void UiView::liste(const UiModel& m) {
   const bool kompakt = m.itemCount > 5;
-  const int h = m.showStart ? 300 : 360;
+  const int h = m.showStart ? 300 : 408;   // eine lange Liste endet mitten in einem Element: man sieht, dass es weitergeht
   lv_obj_t* l = flex(root_, INNEN, h, LV_FLEX_FLOW_COLUMN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
   lv_obj_set_pos(l, 16, 48);
-  lv_obj_add_flag(l, LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_scroll_dir(l, LV_DIR_VER); lv_obj_set_scrollbar_mode(l, LV_SCROLLBAR_MODE_OFF);
+  scrollbar(l);
+  liste_ = l;
   struct Sym { const char* name; const char* ic; uint32_t c; };
   static const Sym SYM[] = {{"Heiß", "flamme", theme::ORANGE}, {"Standard", "flamme", theme::ORANGE}, {"Feucht", "tropfen", theme::BLAU}, {"Frei starten", "regler", theme::FG}, {"Jetzt lüften", "luefter", theme::FG}, {"Lüften abbrechen", "luefter", theme::FG}, {"Programm", "regler", theme::FG}, {"Zeitstart", "wecker", theme::FG}, {"Fertig um", "wecker", theme::FG},
     {"System", "zahnrad", theme::FG}, {"Wasser aufgefüllt", "blasen", theme::FG}, {"Temperatur", "thermo", theme::FG}, {"Feuchte", "blasen", theme::FG}, {"Laufzeit", "timer", theme::FG}, {"Restzeit", "timer", theme::FG},
-    {"Lüften nach", "luefter", theme::FG}, {"Lüftdauer", "luefter", theme::FG}, {"Nachheizen", "thermo", theme::FG}, {"Display aus", "licht-aus", theme::FG},
-    {"Hell normal", "licht", theme::FG}, {"Hell gedimmt", "licht-gedimmt", theme::FG}, {"Neustart", "aus", theme::FG}, {"Info", "wlan", theme::FG}};
+    {"Lüften nach", "luefter", theme::FG}, {"Lüftdauer", "luefter", theme::FG}, {"Nachheizen", "thermo", theme::FG}, {"Display aus", "licht-aus", theme::FG}, {"Uhr bei aus", "uhr", theme::FG},
+    {"Hell normal", "licht", theme::FG}, {"Hell gedimmt", "licht-gedimmt", theme::FG}, {"Neustart", "aus", theme::FG}, {"Kindersicherung", "schloss", theme::FG}, {"Info", "wlan", theme::FG}};
   for (int i = 0; i < m.itemCount; i++) {
     const UiItem& it = m.items[i];
     if (it.kind == 3) {   // Kacheln Heiß | Feucht, die gewählte farbig umrandet
@@ -694,7 +778,7 @@ void UiView::zeitDialog(const UiModel& m) {
 void UiView::info(const UiModel& m) {
   lv_obj_t* l = flex(root_, INNEN, 416, LV_FLEX_FLOW_COLUMN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
   lv_obj_set_pos(l, 16, 48);
-  lv_obj_add_flag(l, LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_scroll_dir(l, LV_DIR_VER); lv_obj_set_scrollbar_mode(l, LV_SCROLLBAR_MODE_OFF);
+  scrollbar(l);
   lv_obj_t* fokus = nullptr;
   for (int i = 0; i < m.itemCount; i++) {
     const UiItem& it = m.items[i];
@@ -708,6 +792,70 @@ void UiView::info(const UiModel& m) {
   }
   lv_obj_update_layout(l);
   if (fokus) lv_obj_scroll_to_view(fokus, LV_ANIM_OFF);
+}
+
+// ---- Code-Eingabe der Kindersicherung: Vollbild, Abbrechen oben links, vier Punkte, Ziffernfeld ----
+void UiView::pinSeite(const UiModel& m) {
+  lv_obj_t* x = flex(root_, 56, 48, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_pos(x, 0, 0);
+  icon(x, "schliessen", 28, theme::FG);
+  klick(x, UiEventType::BACK);
+  auto mitte = [this](const char* t, const lv_font_t* f, int y, uint32_t c) {
+    lv_obj_t* l = label(root_, t, f, c);
+    lv_obj_set_width(l, W); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_pos(l, 0, y);
+    return l;
+  };
+  mitte(m.title, &sauna_text_24, 32, theme::FG);
+  pinSub_ = mitte("", &sauna_text_16, 64, theme::GRAU);
+  pinPunkte_ = box(root_, 138, 18);
+  lv_obj_set_pos(pinPunkte_, 91, 89);
+  const bool gesperrt = m.pinSperreSek != 0;
+  for (int i = 0; i < 4; i++) {
+    lv_obj_t* p = box(pinPunkte_, 18, 18);
+    lv_obj_set_pos(p, i * 40, 0);
+    rahmen(p, gesperrt ? HELLGRAU : theme::FG, LV_RADIUS_CIRCLE);
+    lv_obj_set_style_bg_color(p, col(theme::FG), 0);
+  }
+  for (int i = 0; i < 12; i++) {
+    if (i == 9) continue;
+    lv_obj_t* k = flex(root_, 90, 78, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_pos(k, 16 + (i % 3) * 99, 128 + (i / 3) * 87);
+    const uint32_t c = gesperrt ? HELLGRAU : theme::FG;
+    rahmen(k, c, 14);
+    const int taste = i < 9 ? i + 1 : i == 10 ? 0 : 10;
+    if (taste == 10) icon(k, "zurueck", 36, c);
+    else { char z[2] = {(char)('0' + taste), 0}; label(k, z, &sauna_text_34, c); }
+    if (!gesperrt) {   // zählt schon beim Aufsetzen: beim schnellen Tippen geht kein Druck durch leichtes Verrutschen verloren
+      lv_obj_add_flag(k, LV_OBJ_FLAG_CLICKABLE);
+      druckStil(k, false);
+      lv_obj_add_event_cb(k, onPress, LV_EVENT_PRESSED, (void*)code(UiEventType::PIN, taste));
+    }
+  }
+  if (gesperrt) {
+    lv_obj_t* h = flex(root_, 240, 130, LV_FLEX_FLOW_COLUMN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, 8);
+    lv_obj_set_pos(h, 40, 230);
+    lv_obj_set_style_bg_color(h, col(theme::GELB), 0); lv_obj_set_style_bg_opa(h, LV_OPA_COVER, 0); lv_obj_set_style_radius(h, 14, 0);
+    label(h, "Gesperrt", &sauna_text_24, theme::FG);
+    pinZeit_ = label(h, "", &sauna_num_48, theme::FG);
+  }
+  pinNachfuehren(m);
+}
+
+void UiView::pinNachfuehren(const UiModel& m) {
+  const bool neuerFehler = m.pinFehler && !(prev_.screen == UiScreen::PIN && prev_.pinFehler);
+  for (int i = 0; i < 4; i++) lv_obj_set_style_bg_opa(lv_obj_get_child(pinPunkte_, i), i < m.pinLen ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+  setzeText(pinSub_, m.pinSperreSek ? "" : m.dlgLabel);
+  lv_obj_set_style_text_color(pinSub_, col(m.pinFehler ? theme::ROT : theme::GRAU), 0);
+  if (pinZeit_) { char t[8]; snprintf(t, sizeof t, "%u:%02u", m.pinSperreSek / 60u, m.pinSperreSek % 60u); setzeText(pinZeit_, t); }
+  if (neuerFehler && !m.pinSperreSek) {   // Punkte wackeln
+    lv_anim_t a; lv_anim_init(&a);
+    lv_anim_set_var(&a, pinPunkte_); lv_anim_set_values(&a, 79, 103);
+    lv_anim_set_duration(&a, 60); lv_anim_set_playback_duration(&a, 60); lv_anim_set_repeat_count(&a, 3);
+    lv_anim_set_exec_cb(&a, [](void* o, int32_t v) { lv_obj_set_x((lv_obj_t*)o, v); });
+    lv_anim_set_completed_cb(&a, [](lv_anim_t* an) { lv_obj_set_x((lv_obj_t*)an->var, 91); });
+    lv_anim_start(&a);
+  }
+  prev_ = m;
 }
 
 // ---- Meldung (Toast): kurz, zeitlich begrenzt (Zeitsteuerung im UiController) ----

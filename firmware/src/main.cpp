@@ -89,11 +89,27 @@ static void uiTask(void*) {
 #endif
 
 // net: WLAN, HTTP, OTA, DevTools.
+#if FEATURE_UI && !FEATURE_DEVTOOLS
+// USB-Konsole des Produktivbuilds: nur "pin reset" (Code der Kindersicherung vergessen). Mit DevTools übernimmt das devtoolsPoll.
+static void serialPoll() {
+  static char zeile[16];
+  static size_t n = 0;
+  while (Serial.available()) {
+    const char c = (char)Serial.read();
+    if (c == '\n') { zeile[n < sizeof zeile ? n : 0] = 0; if (!strcmp(zeile, "pin reset")) uiRunner.pinReset(); n = 0; }
+    else if (c != '\r' && n < sizeof zeile) zeile[n++] = c;   // voller Puffer: Zeile ist zu lang und zählt nicht
+  }
+}
+#endif
+
 static void netTask(void*) {
   for (;;) {
     netLoop();
     mqttLoop();
     devtoolsPoll();
+#if FEATURE_UI && !FEATURE_DEVTOOLS
+    serialPoll();
+#endif
     vTaskDelay(pdMS_TO_TICKS(1));
   }
 }

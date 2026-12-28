@@ -45,7 +45,7 @@ test('AUS: Starttasten zeigen die Programmwerte, bei Wasser leer statt der Feuch
 
 test('Listen: scrollbarer Container, ab 6 Zeilen kompakt (System)', () => {
   const sys = render(SCENARIOS['System']);
-  assert.match(sys, /<div class="lst kompakt">/); assert.equal(count(sys, /data-k="item"/g), 7);   // 6 Zeilen + Neustart-Taster
+  assert.match(sys, /<div class="lst kompakt">/); assert.equal(count(sys, /data-k="item"/g), 8);   // 6 Zeilen + Kindersicherung + Neustart-Taster
   assert.match(render(SCENARIOS['Programm wählen']), /<div class="lst">/);   // 3 Zeilen: normale Höhe
   assert.match(html, /\.lst\{[^}]*overflow-y:auto/);                          // wirklich scrollbar
   assert.match(html, /\.lst\.kompakt \.zeile\{min-height:46px/);
@@ -248,4 +248,13 @@ test('ohne Verdampfer (steam:false): eine Starttaste "Start", keine Feuchte in S
   const wartet = render({ ...BASE, steam: false, state: 'WARTET_AUF_LUEFTUNG', restSek: 600 });
   assert.equal(count(wartet, /data-k="heiss"/g), 1);
   assert.ok(!/data-k="feucht"/.test(wartet));
+});
+
+test('Kindersicherung: Ziffernfeld, Punkte, Sperre ohne Tasten, Schloss in der Leiste', () => {
+  const h = render(SCENARIOS['Kindersicherung: Code eingeben']);
+  assert.equal(count(h, /data-k="pin"/g), 11); assert.equal(count(h, /<i class="on">/g), 2); assert.match(h, /data-k="back"/); assert.match(h, /Heiß starten/);
+  assert.match(render(SCENARIOS['Kindersicherung: falscher Code']), /class="sub err">Falscher Code/);
+  const z = render(SCENARIOS['Kindersicherung: gesperrt']);
+  assert.ok(!/data-k="pin"/.test(z)); assert.match(z, /Gesperrt<b>4:37</);
+  assert.match(render({ ...BASE, kisi: true }), /#schloss/); assert.ok(!/#schloss/.test(render(BASE)));
 });

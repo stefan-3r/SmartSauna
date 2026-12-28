@@ -13,6 +13,17 @@ Ein ESP32 ersetzt das Bedienteil („Griffin“) von Harvia-Combi-Saunaöfen. Es
 
 > **Nicht mit Harvia verbunden.** „Harvia“ und „Griffin“ sind Marken ihrer Inhaber und werden nur genannt, um die Kompatibilität zu beschreiben. Ein Hobbyprojekt, weitergegeben wie es ist.
 
+## Vorteile gegenüber dem Original-Bedienteil
+- **Programme auf Tastendruck:** „Heiß“ und „Feucht“ mit gespeicherten Werten für Temperatur, Luftfeuchtigkeit und Laufzeit, frei änderbar; dazu „Frei starten“ für einen einzelnen Gang
+- **Zeitstart:** Du gibst an, wann die Sauna bereit sein soll; die Steuerung errechnet den Start aus den gelernten Aufheizzeiten
+- **Smart Home:** Beobachten und Steuern per MQTT (z. B. ioBroker), Aufzeichnung der Heizkurve, Benachrichtigung bei „bereit“
+- **Bedienung im Browser:** dieselbe Oberfläche auf Handy und Tablet im Heimnetz
+- **Kindersicherung:** 4-stelliger Code vor dem Einschalten, mit Sperre gegen Ausprobieren
+- **Übersicht:** Touchdisplay mit Ist-Werten, Restzeit, „bereit ca.“ und Hinweisen (Wasser leer, Tür offen)
+- **Lokal und nachvollziehbar:** keine Cloud, Updates über WLAN, Quellcode, Platine und Gehäuse einsehbar
+
+Zum Steuern des Ofens muss der Schreibmodus eingeschaltet sein (siehe unten). Türanzeige und die Funktionen dazu brauchen einen Türsensor.
+
 **Stand:** läuft täglich an der Sauna des Autors (ein Harvia Combi mit Griffin-Bedienteil). Alles andere ist ungetestet. Optionale Teile (Reed-Türkontakt, Ofen ohne Verdampfer) sind als ungetestet gekennzeichnet. Umgesetzt mit Hilfe von Claude Code, siehe [Entstehung](#entstehung).
 
 > ⚠️ **Sicherheit.** Die Leistungseinheit schaltet 400 V und enthält den Übertemperaturschutz. Du arbeitest nur am Kleinspannungs-Stecker des Bedienteils, nie in der Leistungseinheit. Dieses Projekt ist **keine** Sicherheitseinrichtung. Lies vor dem Bau [SAFETY.de.md](SAFETY.de.md). Das Steuern des Ofens (Schreibmodus) ist **standardmäßig aus** und muss bewusst eingeschaltet werden, siehe [firmware/write_mode.ini](firmware/write_mode.ini).
