@@ -18,6 +18,7 @@ Ein ESP32 ersetzt das Bedienteil („Griffin“) von Harvia-Combi-Saunaöfen. Es
 - **Zeitstart:** Du gibst an, wann die Sauna bereit sein soll; die Steuerung errechnet den Start aus den gelernten Aufheizzeiten
 - **Smart Home:** Beobachten und Steuern per MQTT (z. B. ioBroker), Aufzeichnung der Heizkurve, Benachrichtigung bei „bereit“
 - **Bedienung im Browser:** dieselbe Oberfläche auf Handy und Tablet im Heimnetz
+- **Sprachen:** Deutsch (Standard) oder Englisch, Wahl beim Bauen (`lang` in `firmware/platformio.ini`); [eigene ergänzen](firmware/lang/README.de.md)
 - **Kindersicherung:** 4-stelliger Code vor dem Einschalten, mit Sperre gegen Ausprobieren
 - **Übersicht:** Touchdisplay mit Ist-Werten, Restzeit, „bereit ca.“ und Hinweisen (Wasser leer, Tür offen)
 - **Lokal und nachvollziehbar:** keine Cloud, Updates über WLAN, Quellcode, Platine und Gehäuse einsehbar
@@ -29,10 +30,10 @@ Zum Steuern des Ofens muss der Schreibmodus eingeschaltet sein (siehe unten). T�
 > ⚠️ **Sicherheit.** Die Leistungseinheit schaltet 400 V und enthält den Übertemperaturschutz. Du arbeitest nur am Kleinspannungs-Stecker des Bedienteils, nie in der Leistungseinheit. Dieses Projekt ist **keine** Sicherheitseinrichtung. Lies vor dem Bau [SAFETY.de.md](SAFETY.de.md). Das Steuern des Ofens (Schreibmodus) ist **standardmäßig aus** und muss bewusst eingeschaltet werden, siehe [firmware/write_mode.ini](firmware/write_mode.ini).
 
 ## Bilder
-![Display-Oberfläche](docs/img/ui-display.png)
+![Display-Oberfläche](docs/img/ui-display.de.png)
 *Display-Oberfläche (aus dem echten Firmware-Code gerendert).*
 
-![Display-Oberfläche ohne Verdampfer](docs/img/ui-display-ohne-verdampfer.png)
+![Display-Oberfläche ohne Verdampfer](docs/img/ui-display-ohne-verdampfer.de.png)
 *Variante für Öfen ohne Verdampfer (`-DHAS_STEAMER=0`).*
 
 <img src="docs/img/platine-v0.5.1-vorne.png" width="420" alt="SmartSauna-Platine v0.5.1, Bestückungsseite (KiCad-Rendering)"> <img src="docs/img/platine-v0.5.1-hinten.png" width="420" alt="SmartSauna-Platine v0.5.1, Lötseite (KiCad-Rendering)">

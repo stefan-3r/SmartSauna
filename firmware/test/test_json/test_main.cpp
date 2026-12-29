@@ -133,7 +133,7 @@ void test_ui_felder_liste_dialog_und_sonderzeichen() {
   m.screen = UiScreen::WERT_DIALOG; m.home.zeitProg = 2; snprintf(m.home.zeitstart, sizeof m.home.zeitstart, "18:00");
   snprintf(m.title, sizeof m.title, "Menü \"x\"");
   m.itemCount = 2;
-  snprintf(m.items[0].label, sizeof m.items[0].label, "Temperatur"); snprintf(m.items[0].value, sizeof m.items[0].value, "55 °C"); m.items[0].kind = 1;
+  snprintf(m.items[0].label, sizeof m.items[0].label, "Temperatur"); snprintf(m.items[0].value, sizeof m.items[0].value, "55 °C"); m.items[0].kind = 1; m.items[0].id = UiId::TEMP; m.items[0].sel = 1;
   snprintf(m.items[1].label, sizeof m.items[1].label, "Neustart"); m.items[1].enabled = false; m.items[1].level = 1;
   snprintf(m.dlgLabel, sizeof m.dlgLabel, "Temperatur"); snprintf(m.dlgValue, sizeof m.dlgValue, "65"); m.dlgFill = 40; m.dlgColor = UiColor::ORANGE;
   m.empfohlen = 1; m.backlight = 100; m.status.sync = 2;
@@ -143,7 +143,7 @@ void test_ui_felder_liste_dialog_und_sonderzeichen() {
   TEST_ASSERT_TRUE(hat(o, "\"screen\":\"WERT_DIALOG\""));
   TEST_ASSERT_TRUE(hat(o, "\"zeit\":\"18:00\",\"zeitP\":2"));
   TEST_ASSERT_TRUE(hat(o, "\"title\":\"Menü \\\"x\\\"\""));
-  TEST_ASSERT_TRUE(hat(o, "\"items\":[{\"l\":\"Temperatur\",\"v\":\"55 °C\",\"e\":true,\"k\":0,\"t\":1},{\"l\":\"Neustart\",\"v\":\"\",\"e\":false,\"k\":1,\"t\":0}]"));
+  TEST_ASSERT_TRUE(hat(o, "\"items\":[{\"l\":\"Temperatur\",\"v\":\"55 °C\",\"e\":true,\"k\":0,\"t\":1,\"id\":\"TEMP\",\"s\":1},{\"l\":\"Neustart\",\"v\":\"\",\"e\":false,\"k\":1,\"t\":0,\"id\":\"NONE\",\"s\":0}]"));
   TEST_ASSERT_TRUE(hat(o, "\"dlg\":{\"l\":\"Temperatur\",\"v\":\"65\",\"f\":40,\"c\":\"ORANGE\"}"));
   TEST_ASSERT_TRUE(hat(o, "\"sync\":2"));
   TEST_ASSERT_TRUE(hat(o, "\"empf\":1")); TEST_ASSERT_TRUE(hat(o, "\"plant\":\"bus-live\",\"rw\":true,\"dev\":false"));

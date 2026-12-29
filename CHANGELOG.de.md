@@ -2,6 +2,16 @@
 
 Versionen nach [Semantic Versioning](https://semver.org). Englisch: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.8.0
+
+### Neue Funktionen 💫
+* Display und Web-Oberfläche auf Deutsch oder Englisch, Wahl beim Bauen (`lang = en` in `platformio.ini`, Standard Deutsch)
+* Eigene Sprachen mit einer einzigen Textdatei in `firmware/lang/`, ohne Codeänderung; der Bau prüft Länge, Platzhalter und Zeichen
+
+### Sonstiges ☀️
+* Meldungen sehen auf Display und Web jetzt gleich aus, sind nach Art gefärbt (Info, Warnung, Störung) und lassen Tipps durch
+* README-Bilder auf Englisch und Deutsch
+
 ## 0.7.0
 
 ### Neue Funktionen 💫

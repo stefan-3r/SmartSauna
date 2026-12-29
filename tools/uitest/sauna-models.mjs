@@ -59,3 +59,8 @@ export const SCENARIOS = {
   'Zeitstart: Uhrzeit': m({ screen: 'ZEIT_DIALOG', title: 'Fertig um', dlg: { l: 'Fertig um', v: '06:30', f: 0, c: 'SCHWARZ' } }),
   'System mit Störung (Zurück erreichbar)': m({ screen: 'SYSTEM_LISTE', title: 'System', bus: true, items: [['Lüften nach', '1:00'], ['Info', '']].map(([l, v]) => ({ l, v, e: true })) }),
 };
+
+// Zeilen-ID und Auswahl wie ui_controller.cpp, aus den deutschen Beschriftungen der Szenarien
+const IDS = {'Heiß':'HOT','Standard':'HOT','Feucht':'HUMID','Frei starten':'FREE','Jetzt lüften':'VENT_NOW','Lüften abbrechen':'VENT_ABORT','Programm':'PROGRAM','Zeitstart':'TIMER','Fertig um':'READY_AT','System':'SYSTEM','Info':'INFO','Wasser aufgefüllt':'WATER_FILLED','Temperatur':'TEMP','Feuchte':'HUMIDITY','Laufzeit':'DURATION','Restzeit':'REMAINING','Lüften nach':'VENT_AFTER','Lüftdauer':'VENT_DURATION','Nachheizen':'AFTERHEAT','Display aus':'SLEEP_AFTER','Uhr bei aus':'CLOCK_OFF','Hell normal':'BRIGHT_NORMAL','Hell gedimmt':'BRIGHT_DIM','Neustart':'RESTART','Kindersicherung':'CHILD_LOCK'};
+for (const sc of Object.values(SCENARIOS))
+  sc.items = sc.items.map((it) => ({ id: IDS[it.l] || 'NONE', s: it.t === 3 ? (it.v === 'Feucht' ? 2 : 1) : it.v === 'Ein' ? 1 : 0, ...it }));

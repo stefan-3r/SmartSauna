@@ -1,0 +1,166 @@
+# Language: English (reference and fallback). UTF-8, one 'key = text' per line. See README.md in this folder.
+
+# Page titles (display and web)
+title.menu = Menu
+title.info = Info
+title.system = System
+title.program = Program
+title.timer = Timer
+title.ready_at = Ready at
+title.pin_new = New code
+title.pin_repeat = Repeat code
+title.pin_enter = Enter code
+title.hot = Dry
+title.standard = Standard
+title.humid = Steam
+title.free_start = Custom start
+title.current_run = Current session
+
+# Row labels in lists
+item.water_filled = Water refilled
+item.program = Program
+item.timer = Timer
+item.vent_abort = Stop venting
+item.vent_now = Vent now
+item.system = System
+item.info = Info
+item.active = Active
+item.ready_at = Ready at
+item.start_at = Starts approx.
+item.last = Last time
+item.clock = Time
+item.hot = Dry
+item.standard = Standard
+item.humid = Steam
+item.free_start = Custom start
+item.bus = Bus
+item.water_empty = Water empty
+item.water = Water
+item.door = Door
+item.wlan = Wi-Fi
+item.ip = IP address
+item.mqtt = MQTT
+item.firmware = Firmware
+item.clock_when_off = Clock when off
+item.child_lock = Child lock
+item.restart = Restart
+
+# Names of adjustable values (row label and dialog heading)
+name.temp = Temperature
+name.humidity = Humidity
+name.duration = On time
+name.remaining = Remaining time
+name.vent_after = Vent after
+name.vent_duration = Venting time
+name.afterheat = Drying heat
+name.sleep_after = Display off
+name.bright_normal = Brightness
+name.bright_dim = Dimmed
+
+# Values on the right side of a row
+val.hot = Dry
+val.humid = Steam
+val.free = Custom
+val.off = off
+val.on_switch = On
+val.off_switch = Off
+val.no_reply = no reply
+val.ok = ok
+val.refilled_q = refilled?
+val.no_sensor = no sensor
+val.unknown = unknown
+val.open = open
+val.closed = closed
+val.connected = connected
+val.disconnected = offline
+val.tap_again = tap again
+val.started = started
+val.exp_state = missed: busy
+val.exp_door = missed: door
+val.exp_water = missed: water
+val.exp_bus = missed: bus
+val.exp_value = missed: value
+
+# Short messages over the bottom button
+msg.no_water_warning = No water warning
+msg.door_open = Door is not closed
+msg.door_unknown = No signal from door sensor
+msg.refill_steamer = Refill the steamer
+msg.no_power_unit = No connection to the power unit
+msg.value_invalid = Value not allowed
+msg.lock_on = Child lock on
+msg.lock_off = Child lock off
+msg.water_confirmed = Water confirmed
+
+# Subtitle of the code entry
+pin.step1 = 1 of 2
+pin.step2 = 2 of 2
+pin.mismatch = Codes differ
+pin.wrong = Wrong code
+pin.disable = Disable lock
+pin.start_hot = Start dry
+pin.start_humid = Start steam
+pin.start = Start
+pin.free_start = Custom start
+pin.vent_now = Vent now
+pin.timer = Timer
+
+# Main screens (display and web). %s and %u are placeholders, %% is a percent sign.
+view.hot = Dry
+view.humid = Steam
+view.heating = heating
+view.ready = ready
+view.heating_only = Heating
+view.ready_only = Ready
+view.afterheat = Drying
+view.off = Off
+view.ready_at = ready approx. %s
+view.until_ready = until ready
+view.of_hours = of %s h
+view.vent_starts = Venting starts in %u min
+view.target_temp = Target %s °C
+view.target_humidity = Target %s %%
+view.water_empty = Water empty
+view.unaired = Sauna not ventilated
+view.vent_now = Vent now
+view.skip = Skip
+view.stop = Off
+view.cancel = Cancel
+view.hours_left = Hours left · of %s h
+view.restart_confirm = Really restart? Tap again
+view.tap_twice = Tap twice
+view.start = Start
+view.start_only = Start
+view.swipe_circle = Swipe in a circle
+view.done = Done
+view.locked = Locked
+view.next = Next
+view.update_running = Updating
+view.update_ota = Over-the-air update
+view.update_reboot = Restarts automatically
+
+# Web page only
+web.lang = en
+web.title = Sauna control
+web.venting = Venting and drying
+web.back = Back
+web.menu = Menu
+web.abort = Cancel
+web.delete = Delete
+web.plus = Plus
+web.minus = Minus
+web.open_timer = Open timer
+web.sync_pending = Power unit is applying the command
+web.sync_fault = Power unit does not apply the command
+web.water_empty = Water empty
+web.door_open = Door open
+web.mqtt_on = MQTT connected
+web.mqtt_off = MQTT disconnected
+web.wlan_on = Wi-Fi connected
+web.wlan_off = Wi-Fi disconnected
+web.bus_fault = Fault: no reply on the bus
+web.no_reaction = No response, please tap again
+web.plant_sim = System: simulation (DevMode)
+web.plant_watch = System: monitoring only. Commands affect the controller, the sauna is not driven.
+web.read_only = Read only.
+web.analysis = Analysis

@@ -18,6 +18,7 @@ An ESP32 replacement for the hand control ("Griffin") of Harvia Combi sauna heat
 - **Timed start:** you enter when the sauna should be ready; the controller works out the start time from the heat-up times it has learned
 - **Smart home:** monitoring and control via MQTT (e.g. ioBroker), heating-curve logging, notification when ready
 - **Web UI:** the same interface on phone and tablet in your home network
+- **Languages:** English or German, chosen at build time (`lang = en` in `firmware/platformio.ini`, default German); [add your own](firmware/lang/README.md)
 - **Child lock:** 4-digit code before switching on, with a lock-out against guessing
 - **At a glance:** touch display with current values, remaining time, "ready at" and warnings (water empty, door open)
 - **Local and open to inspect:** no cloud, updates over Wi-Fi, source code, PCB and case available

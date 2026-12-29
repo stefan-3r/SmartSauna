@@ -11,6 +11,8 @@ enum class UiScreen : uint8_t { HOME, PROGRAMM_WAHL, WERT_LISTE, WERT_DIALOG, SY
 enum class EditCtx : uint8_t { HEISS, FEUCHT, FREI, BETRIEB, SYSTEM };
 enum class EditTarget : uint8_t { TEMP, FEUCHTE, LAUFZEIT, RESTZEIT, WARTETIMER, LUEFTDAUER, NACHHEIZ_T, SLEEP_AFTER, BRIGHT_NORMAL, BRIGHT_DIM };
 enum class UiColor : uint8_t { SCHWARZ, ORANGE, BLAU };
+// Art einer Meldung: erledigt (weiß auf Schwarz), nicht ausgeführt und behebbar (Gelb), Anlage nicht erreichbar (Rot)
+enum class MsgArt : uint8_t { INFO, WARNUNG, STOERUNG };
 
 // Logische Eingaben (die LVGL-Views übersetzen Berührungen in diese Ereignisse).
 enum class UiEventType : uint8_t {
@@ -47,7 +49,20 @@ inline const char* uiScreenName(UiScreen s) {
   return "?";
 }
 
-struct UiItem { char label[20] = ""; char value[16] = ""; bool enabled = true; uint8_t level = 0; uint8_t kind = 0; };   // kind: 0 Untermenü/Aktion (Pfeil >), 1 Schalter (value "Ein"/"Aus"), 2 reine Anzeige (kein Pfeil, nicht antippbar), 3 Kacheln Heiß/Feucht (value = gewählt; Tipp = ITEM 10 bzw. 11), 4 Taster (Neustart; level 1 = scharf)   // level: 0 normal, 1 Warnung (gelb), 2 Störung (rot); nur Info-Seite
+// Sprachneutrale Kennung einer Listenzeile (Symbol, Verhalten); label und value sind nur Anzeige und je Sprache verschieden.
+#define UI_ITEM_IDS(X) X(NONE) X(HOT) X(HUMID) X(FREE) X(VENT_NOW) X(VENT_ABORT) X(PROGRAM) X(TIMER) X(READY_AT) X(SYSTEM) X(INFO) X(WATER_FILLED) \
+  X(TEMP) X(HUMIDITY) X(DURATION) X(REMAINING) X(VENT_AFTER) X(VENT_DURATION) X(AFTERHEAT) X(SLEEP_AFTER) X(CLOCK_OFF) X(BRIGHT_NORMAL) X(BRIGHT_DIM) X(RESTART) X(CHILD_LOCK)
+#define UI_ID_ENUM(n) n,
+enum class UiId : uint8_t { UI_ITEM_IDS(UI_ID_ENUM) };
+#undef UI_ID_ENUM
+inline const char* uiIdName(UiId id) {
+#define UI_ID_NAME(n) #n,
+  static const char* const names[] = { UI_ITEM_IDS(UI_ID_NAME) };
+#undef UI_ID_NAME
+  return names[(int)id];
+}
+
+struct UiItem { char label[20] = ""; char value[16] = ""; bool enabled = true; uint8_t level = 0; uint8_t kind = 0; UiId id = UiId::NONE; uint8_t sel = 0; };   // kind: 0 Untermenü/Aktion (Pfeil >), 1 Schalter (sel 1 = ein), 2 reine Anzeige (kein Pfeil, nicht antippbar), 3 Kacheln Heiß/Feucht (sel 1 Heiß, 2 Feucht; Tipp = ITEM 10 bzw. 11), 4 Taster (Neustart; level 1 = scharf)   // level: 0 normal, 1 Warnung (gelb), 2 Störung (rot); nur Info-Seite
 
 struct UiSettings {                                // reine Anzeige-Einstellungen
   uint16_t sleepAfterSec = 120;                    // AUS: danach Display aus
@@ -88,6 +103,7 @@ struct UiModel {
   uint8_t dlgSteps = 0;                            // Anzahl Schritte über den ganzen Bereich, bis 255 (Winkel je Schritt der Kreisgeste); uint8_t, weil die View das Modell mit memcmp vergleicht und Füllbytes jeden Vergleich scheitern ließen
   UiColor dlgColor = UiColor::SCHWARZ;
   char message[40] = "";                           // kurze Meldung (z. B. "Tür nicht geschlossen"), verschwindet von selbst
+  MsgArt messageArt = MsgArt::INFO;
   StatusBar status;
   int8_t infoFokus = -1;                           // INFO: Zeile, die zum angetippten Leistensymbol gehört (hervorheben, sichtbar scrollen); -1 keine
   uint8_t backlight = 100;                         // Prozent, 0 = Display aus

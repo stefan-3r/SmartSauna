@@ -258,3 +258,8 @@ test('Kindersicherung: Ziffernfeld, Punkte, Sperre ohne Tasten, Schloss in der L
   assert.ok(!/data-k="pin"/.test(z)); assert.match(z, /Gesperrt<b>4:37</);
   assert.match(render({ ...BASE, kisi: true }), /#schloss/); assert.ok(!/#schloss/.test(render(BASE)));
 });
+
+test('Meldungen: Farbe nach Art (Info, Warnung, Störung)', () => {
+  const h = (msgArt) => render({ ...BASE, msg: 'x', msgArt });
+  assert.match(h(0), /class="toast">x/); assert.match(h(1), /class="toast warn">x/); assert.match(h(2), /class="toast err">x/);
+});

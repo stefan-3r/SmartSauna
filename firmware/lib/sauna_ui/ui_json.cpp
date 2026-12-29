@@ -21,7 +21,7 @@ void uiFields(JsonWriter& w, const UiModel& m, const char* plant, bool rw, bool 
   w.arrayField("items");
   for (int i = 0; i < m.itemCount; i++) {
     w.elemObject();
-    w.str("l", m.items[i].label); w.str("v", m.items[i].value); w.flag("e", m.items[i].enabled); w.num("k", m.items[i].level); w.num("t", m.items[i].kind);
+    w.str("l", m.items[i].label); w.str("v", m.items[i].value); w.flag("e", m.items[i].enabled); w.num("k", m.items[i].level); w.num("t", m.items[i].kind); w.str("id", uiIdName(m.items[i].id)); w.num("s", m.items[i].sel);
     w.endObject();
   }
   w.endArray();
@@ -29,6 +29,6 @@ void uiFields(JsonWriter& w, const UiModel& m, const char* plant, bool rw, bool 
   w.str("l", m.dlgLabel); w.str("v", m.dlgValue); w.num("f", m.dlgFill); w.str("c", colors[(int)m.dlgColor]);
   w.endObject();
   w.flag("kisi", m.kindersicherung); w.num("pinN", m.pinLen); w.flag("pinF", m.pinFehler); w.num("sperre", m.pinSperreSek);
-  w.str("msg", m.message); w.num("light", m.backlight);
+  w.str("msg", m.message); w.num("msgArt", (int)m.messageArt); w.num("light", m.backlight);
   w.str("plant", plant); w.flag("rw", rw); w.flag("dev", dev);
 }

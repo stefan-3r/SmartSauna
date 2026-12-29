@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org). German: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## 0.8.0
+
+### New Features 💫
+* Display and web UI in English or German, chosen at build time (`lang = en` in `platformio.ini`, default German)
+* Add your own language with a single text file in `firmware/lang/`, no code changes; the build checks length, placeholders and characters
+
+### Other Changes ☀️
+* Messages now look the same on display and web UI, are colored by kind (info, warning, fault) and no longer block taps
+* README screenshots in English and German
+
 ## 0.7.0
 
 ### New Features 💫
