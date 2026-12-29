@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org). German: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### New Features 💫
+* Display and web UI in German or English, chosen at build time (`lang` in `platformio.ini`); further languages are a text file in `firmware/lang/`
+
+### Other Changes ☀️
+* Messages look the same on display and web UI and are colored by kind: info black, warning yellow, fault red
+* Messages sit above the bottom button and no longer block taps
+* A wrong child-lock code is shown as a yellow sign
+
 ## 0.7.0
 
 ### New Features 💫

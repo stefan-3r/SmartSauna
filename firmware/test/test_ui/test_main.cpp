@@ -829,6 +829,16 @@ void test_pin_schloss_oeffnet_system() {
   TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
 }
 
+void test_meldungsarten() {
+  Rig r;
+  r.ui.onCmdResult(CmdType::START, CmdResult::TUER_OFFEN, r.now); r.ui.tick(r.now);
+  TEST_ASSERT_TRUE(MsgArt::WARNUNG == r.m().messageArt);
+  r.ui.onCmdResult(CmdType::START, CmdResult::BUS_AUSGEFALLEN, r.now); r.ui.tick(r.now);
+  TEST_ASSERT_TRUE(MsgArt::STOERUNG == r.m().messageArt);
+  r.ui.onCmdResult(CmdType::WASSER_GEFUELLT, CmdResult::FALSCHER_ZUSTAND, r.now); r.ui.tick(r.now);
+  TEST_ASSERT_TRUE(MsgArt::INFO == r.m().messageArt);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_home_start_heiss_feucht);
@@ -876,6 +886,7 @@ int main() {
   RUN_TEST(test_pin_zeitstart_und_frei);
   RUN_TEST(test_pin_vergeben_und_ausschalten);
   RUN_TEST(test_pin_schloss_oeffnet_system);
+  RUN_TEST(test_meldungsarten);
   RUN_TEST(test_pin_sperre_nach_fehlversuchen);
   RUN_TEST(test_pin_abbruch_nach_leerlauf_und_zustandswechsel);
   return UNITY_END();

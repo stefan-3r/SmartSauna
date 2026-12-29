@@ -4,7 +4,7 @@ Das Gehäuse ersetzt das Griffin direkt: Maße für Wandmontage und Kabeldurchf�
 
 Zwei gedruckte Teile: **Front** (Display, Platine, Befestigungspfosten) und **Korpus** (Seitenwände, Rückwand mit Schraubenaugen und Kabeldurchführung). Dateien in `hardware/gehaeuse/`: `slicer/*.3mf` (druckfertige PrusaSlicer-Projekte), `step/` (Konstruktionsdaten), `parameter.csv` (alle Maße des Modells). Das Fusion-360-Modell selbst ist nicht Teil des Repos; Änderungen am Gehäuse gehen über die STEP-Dateien oder ein eigenes Modell mit den Maßen aus `parameter.csv`.
 
-![Das zusammengesetzte Gehäuse mit Display](../img/gehaeuse-render.png)
+![Das zusammengesetzte Gehäuse mit Display](../img/gehaeuse-render.de.png)
 
 _Das zusammengesetzte Gehäuse._
 

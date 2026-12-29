@@ -13,6 +13,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install platformio
       - run: cp firmware/include/secrets.example.h firmware/include/secrets.h
+      - run: python firmware/scripts/gen_lang.py --check
       - name: Host-Tests (mit Verdampfer, Schreibweg, ohne Verdampfer)
         working-directory: firmware
         run: pio test -e native -e native_tx -e native_nosteam -e native_nohint
@@ -32,6 +33,7 @@ jobs:
           - { env: d1mini32_display, flags: "" }
           - { env: d1mini32, flags: "" }
           - { env: d1mini32_display, flags: "-DHAS_STEAMER=0" }
+          - { env: d1mini32_display, flags: "", lang: en }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -42,4 +44,5 @@ jobs:
         working-directory: firmware
         env:
           PLATFORMIO_BUILD_FLAGS: ${{ matrix.flags }}
+          SAUNA_LANG: ${{ matrix.lang }}
         run: pio run -e ${{ matrix.env }}

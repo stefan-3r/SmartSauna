@@ -1,6 +1,6 @@
 # UI: Bedienung, Zustände, Gestaltung
 
-Gemeinsame Oberfläche für das Display (LVGL, `firmware/lib/sauna_lvgl`) und die Web-Seite (`firmware/platform/esp32/webui_sauna.h`, Route `/`). Logik und Zustände liegen in `firmware/lib/sauna_ui` und sind ohne Display testbar. Bilder: `docs/img/ui-display.png`.
+Gemeinsame Oberfläche für das Display (LVGL, `firmware/lib/sauna_lvgl`) und die Web-Seite (`firmware/platform/esp32/webui_sauna.h`, Route `/`). Logik und Zustände liegen in `firmware/lib/sauna_ui` und sind ohne Display testbar. Bilder: `docs/img/ui-display.de.png`. Die Texte beider Oberflächen kommen aus `firmware/lang/` (Sprache zur Bauzeit, Standard Deutsch; [Anleitung](../../firmware/lang/README.de.md)); unten stehen die deutschen.
 
 ## 1. Rahmen
 - Display 3,5" IPS, 320 × 480, kapazitiver Touch, **Hochformat**. Das Gerät hängt außerhalb der Kabine im Trockenen.
@@ -74,7 +74,7 @@ Senden und Analyse auf dem Bus gibt es nur in der Web-Entwickleransicht (`/analy
 | Orange | Wärme | Flamme, Temperaturbalken |
 | Blau | Feuchte | Tropfen, Feuchtebalken |
 | Gelb | Achtung | Fläche mit schwarzem Inhalt: „Sauna ungelüftet“, Wasser leer, Tür offen, Zeitstart-Chip, „Nächster“ |
-| Rot | Störung | nur die Statusleiste als rote Fläche mit weißer Schrift |
+| Rot | Störung | rote Fläche mit weißer Schrift: Statusleiste und Störungsmeldung |
 
 - „Bereit“ ist schwarz (Haken plus Text), Lüften und Nachheizen ohne Farbe. Restzeit: Timer-Symbol und schwarzer, rückwärts laufender Balken (10 px, rund).
 - Das Backlight wird gedimmt statt eines Nachtmodus.
@@ -82,7 +82,7 @@ Senden und Analyse auf dem Bus gibt es nur in der Web-Entwickleransicht (`/analy
 - **Update-Bildschirm:** Sobald ein Over-the-Air-Update beginnt, zeigt das Display „Update läuft“ (nicht antippbar). Er verschwindet mit dem Neustart, nach einem gemeldeten Fehler oder spätestens nach 2 Minuten.
 
 ## 9. Ofen ohne Verdampfer (`-DHAS_STEAMER=0`)
-Eine große Taste **Start** (Standardprogramm), keine Feuchtekarte: Temperatur in voller Breite (große Zahl), darunter die Restzeit. Statusleiste „Heizt auf“ / „Bereit“ ohne Programmname. Programmmenü „Standard“ und „Frei starten“ ohne Feuchte, Zeitstart ohne Programmzeile. Der Controller lehnt Feuchtewerte und das Programm Feucht ab. Bilder: `docs/img/ui-display-ohne-verdampfer.png`.
+Eine große Taste **Start** (Standardprogramm), keine Feuchtekarte: Temperatur in voller Breite (große Zahl), darunter die Restzeit. Statusleiste „Heizt auf“ / „Bereit“ ohne Programmname. Programmmenü „Standard“ und „Frei starten“ ohne Feuchte, Zeitstart ohne Programmzeile. Der Controller lehnt Feuchtewerte und das Programm Feucht ab. Bilder: `docs/img/ui-display-ohne-verdampfer.de.png`.
 
 ## 10. Schlafmodus
 - In AUS geht das Display nach der eingestellten Zeit aus (Backlight), eine Berührung weckt es. Mit „Uhr bei aus“ zeigt es stattdessen gedimmt eine Analoguhr (weiß auf schwarz, Sekundenzeiger rot); ohne gültige Uhrzeit bleibt es aus. In WARTET und in allen laufenden Zuständen wird nur gedimmt.
@@ -105,7 +105,13 @@ Schmale Leiste oben, nur Symbole, keine Erklärtexte. Auf der Startseite ist jed
 - **Wasser leer:** Feucht ist nicht wählbar, die Leistungseinheit schaltet die Verdampferheizung selbst ab, Heiß bleibt möglich. Die Warnung bleibt, bis das Auffüllen bestätigt wird (Tipp auf das Symbol, Info-Zeile „aufgefüllt?“, Menüzeile „Wasser aufgefüllt“ oder MQTT `cmd/water_refilled`); der Planer quittiert den Alarm an der LE und startet die Feuchte neu.
 - **Tür offen:** Der Türsensor wird nur beim Programmstart geprüft und sperrt nur den Fernstart (Web, MQTT). Am Display wird die Tür nur angezeigt. Ohne Sensor oder bei unbekanntem Zustand entfällt die Prüfung (Fernstart bei unbekanntem Zustand gesperrt, `docs/de/mqtt.md`).
 - **Busausfall:** Die Steuerung greift im Betrieb nicht ein und zeigt nur an; nach Wiederkehr läuft das Programm weiter. Die LE behält ihren Übertemperaturschutz, die eigene Steuerung ist nie die einzige Sicherheitseinrichtung.
-- Kurze Rückmeldungen auf nicht ausführbare Klicks erscheinen 5 s als Meldung („Tür nicht geschlossen“, „Verdampfer nachfüllen“, „Wert nicht zulässig“, „Keine Verbindung zur Leistungseinheit“).
+- Kurze Rückmeldungen auf nicht ausführbare Klicks erscheinen 5 s als Meldung (an Display und Web gleich über der unteren Taste, Tipps gehen hindurch; Farbe nach Art, siehe Tabelle unten; „Tür nicht geschlossen“, „Verdampfer nachfüllen“, „Wert nicht zulässig“, „Keine Verbindung zur Leistungseinheit“).
+
+| Meldungsart | Farbe | Meldungen |
+| --- | --- | --- |
+| Info: erledigt | weiß auf Schwarz | Kindersicherung ein, Kindersicherung aus, Wasser bestätigt, Keine Wasserwarnung |
+| Warnung: nicht ausgeführt, behebbar | schwarz auf Gelb | Tür nicht geschlossen, Türsensor ohne Meldung, Verdampfer nachfüllen, Wert nicht zulässig, Keine Reaktion (nur Web); bei der Code-Eingabe „Falscher Code“ und „Codes ungleich“ |
+| Störung: Anlage nicht erreichbar | weiß auf Rot | Keine Verbindung zur Leistungseinheit |
 
 ## 12. Kindersicherung
 4-stelliger Code, ein- und ausgeschaltet unter „System“ (beim Einschalten zweimal eingeben; zum Ändern aus- und wieder einschalten). Ist sie aktiv, zeigt die Leiste ein Schloss (auf der Startseite antippbar, öffnet „System“); bei scharfem Zeitstart schaut es halb hinter dem Zeitstart-Chip hervor. Sind dabei zugleich „Wasser leer“ und „Tür offen“ zu zeigen, entfällt das Programmsymbol im Chip.

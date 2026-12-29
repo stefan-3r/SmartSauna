@@ -84,6 +84,7 @@ Dateien in `hardware/gehaeuse/`: `slicer/*.3mf` (druckfertige PrusaSlicer-Projek
   1. **Per MQTT** (`in/door`, getestet): Ein Türkontakt in deinem Smart-Home-System schreibt den Zustand (`closed`/`open`/`unknown`, alle 60 s und bei Änderung) an die Steuerung ([MQTT](mqtt.md)). Das ist der einzige Weg, der am echten Ofen getestet ist.
   2. **Reed-Kontakt direkt an einem Pin** (ungetestet): am Reserve-Anschluss J5 (IN1, IO4 oder IO13), eingeschaltet mit `-DDOOR_SENSOR_PIN=<GPIO>` unter `[sauna_options]` (Pegel und Pull-up: `firmware/include/config.h`).
   3. **Ohne Türsensor** (nicht empfohlen): Dann gibt es keine Türprüfung beim Fernstart und keine Leerlauf-Abschaltung („niemand hat die Tür geöffnet“).
+- **Sprache:** unter `[sauna_options]` `lang = en` statt `de` (Display und Web-Seite). Weitere Sprachen: [firmware/lang/README.de.md](../../firmware/lang/README.de.md).
 - **Band „Nächster“ aus:** Auf dem Startbildschirm trägt das zuletzt nicht gelaufene Programm (Heiß/Feucht) ein gelbes Band „Nächster“. Abschalten mit `-DNEXT_PROGRAM_HINT=0` unter `[sauna_options]`.
 - **Ofen ohne Verdampfer:** in `firmware/platformio.ini` unter `[sauna_options]` `flags = -DHAS_STEAMER=0` eintragen. Dann gibt es ein Programm „Start“, keine Feuchte-Anzeige und keine Feuchte-Befehle (am Gerät nicht erprobt).
 - Web-UI: `http://<gerätename>/`; MQTT: [mqtt.md](mqtt.md) (mit Hinweisen und Skript für ioBroker); Optionen (Reed-Türkontakt, NTP): `firmware/include/config.h`.

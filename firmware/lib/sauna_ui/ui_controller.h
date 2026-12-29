@@ -34,6 +34,7 @@ class UiController {
  private:
   struct Spec { float min, max, step; };
   void wake(uint32_t now);
+  void melde(const char* text, MsgArt art, uint32_t ms);
   enum class PinZweck : uint8_t { BEFEHL, NEU, NEU_WDH, AUSSCHALTEN };
   bool senden(const Cmd& c, const char* was, bool dannHome = false);   // sofort, oder (Sicherung aktiv) erst nach richtigem Code; true: sofort gesendet
   void pinOeffnen(PinZweck z, const char* unterzeile);
@@ -46,7 +47,7 @@ class UiController {
   Spec spec(EditTarget t) const;
   float get(EditCtx c, EditTarget t) const;
   void commit();
-  void setItem(int i, const char* label, const char* value, bool enabled = true, uint8_t level = 0, uint8_t kind = 0);
+  void setItem(int i, UiId id, const char* label, const char* value, bool enabled = true, uint8_t level = 0, uint8_t kind = 0, uint8_t sel = 0);
   void fmtValue(EditTarget t, float v, char* b, size_t n) const;
   void openDialog(EditTarget t);
   void listItem(int idx);

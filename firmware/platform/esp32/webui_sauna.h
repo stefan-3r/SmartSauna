@@ -1,12 +1,13 @@
 #pragma once
 #include <Arduino.h>
+#include "lang_gen.h"
 // Sauna-Seite (Web-Frontend): gleiche Logik und Gestaltung wie das Display (docs/de/ui.md). Zeichnet das UiModel aus GET /ui,
 // Bedienung per POST /ui/event (nur Admin). Quelle: docs/UI/mood-entwurf.html. Die Render-Funktion ist rein (tools/uitest/sauna-render.test.mjs).
 static const char SAUNA_HTML[] PROGMEM = R"HTML(<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sauna"><meta name="theme-color" content="#f2f2f2">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Saunasteuerung</title>
+<title>Sauna</title>
 <style>
 :root{--schwarz:#000;--grau:#6b6b6b;--linie:#cfcfcf;--weiss:#fff;--orange:#f07800;--blau:#0047bb;--gelb:#ffcc00;--rot:#d40000}
 *{box-sizing:border-box}
@@ -35,7 +36,7 @@ body{margin:0;background:#e9e9e9;font-family:"Helvetica Neue",Arial,sans-serif;c
 .ico.m{width:36px;height:36px;stroke-width:1.8}.ico.l{width:56px;height:56px;stroke-width:1.8}.ico.xl{width:104px;height:104px;stroke-width:1.6}.ico.ml{width:44px;height:44px;stroke-width:1.8}
 .muted{color:var(--grau)}.stale{color:#b5b5b5}
 .btn{border:2px solid var(--schwarz);border-radius:12px;background:var(--weiss);color:inherit;display:flex;align-items:center;justify-content:center;gap:12px;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
-.btn.empf{position:relative}.btn.empf::before,.btn.empf::after{content:'Nächster';position:absolute;top:21px;right:-20px;width:104px;line-height:26px;text-align:center;font-size:15px;font-weight:500;color:#141414;background:rgba(255,204,0,.9);transform:rotate(45deg);clip-path:polygon(0 0,2px 4.33px,0 8.67px,2px 13px,0 17.33px,2px 21.67px,0 26px,104px 26px,102px 21.67px,104px 17.33px,102px 13px,104px 8.67px,102px 4.33px,104px 0);pointer-events:none}.btn.empf::before{content:'';background:rgba(0,0,0,.3);transform:translate(0,2px) rotate(45deg)}.btn.small{font-size:16px;height:48px;padding:0 14px}.btn.ghost{border-color:var(--linie)}.btn.dis{opacity:.35}
+.btn.empf{position:relative}.btn.empf::before,.btn.empf::after{content:attr(data-t);position:absolute;top:21px;right:-20px;width:104px;line-height:26px;text-align:center;font-size:15px;font-weight:500;color:#141414;background:rgba(255,204,0,.9);transform:rotate(45deg);clip-path:polygon(0 0,2px 4.33px,0 8.67px,2px 13px,0 17.33px,2px 21.67px,0 26px,104px 26px,102px 21.67px,104px 17.33px,102px 13px,104px 8.67px,102px 4.33px,104px 0);pointer-events:none}.btn.empf::before{content:'';background:rgba(0,0,0,.3);transform:translate(0,2px) rotate(45deg)}.btn.small{font-size:16px;height:48px;padding:0 14px}.btn.ghost{border-color:var(--linie)}.btn.dis{opacity:.35}
 .huge{font-size:104px;font-weight:300;line-height:.95;letter-spacing:-3px}.xbig{font-size:92px;font-weight:300;line-height:.95;letter-spacing:-3px}
 .mid{font-size:60px;font-weight:300;line-height:1;letter-spacing:-1px}.small{font-size:36px;font-weight:300;line-height:1}.unit{font-size:.38em;font-weight:400;letter-spacing:0}
 .track{height:10px;background:#ececec;border-radius:5px;position:relative;margin-top:8px}.track.thin{height:6px}.track>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
@@ -53,12 +54,12 @@ button.sb{cursor:pointer;background:none;border:0;font-family:inherit;padding:6p
 .karte.on{border:1.5px solid #cfcfcf;cursor:pointer}.karte.full{width:100%;height:144px}.karte.off{color:#9a9a9a}.karte .track{margin-top:0}
 .kr{display:flex;align-items:stretch;gap:2px}.kz{font-weight:300;letter-spacing:-3px;line-height:1}.ks{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:38px;padding-top:2px}.ku{font-size:19px}
 .kzl{font-size:17px}.kmid{display:flex;justify-content:center}.kcol{display:flex;flex-direction:column;gap:6px}.kcol .lbl{text-align:left}.kwz{display:flex;gap:12px}
-.pin{position:absolute;inset:0;background:var(--weiss)}.pin .x{position:absolute;left:0;top:0;width:56px;height:48px;background:none;border:0;font-size:22px;color:inherit;cursor:pointer}.pin h1{position:absolute;top:30px;left:0;right:0;margin:0;font-size:24px;font-weight:500;text-align:center}.pin .sub{position:absolute;top:64px;left:0;right:0;text-align:center;font-size:14px;color:var(--grau)}.pin .sub.err{color:var(--rot)}
+.pin{position:absolute;inset:0;background:var(--weiss)}.pin .x{position:absolute;left:0;top:0;width:56px;height:48px;background:none;border:0;font-size:22px;color:inherit;cursor:pointer}.pin h1{position:absolute;top:30px;left:0;right:0;margin:0;font-size:24px;font-weight:500;text-align:center}.pin .sub{position:absolute;top:64px;left:0;right:0;text-align:center;font-size:14px;color:var(--grau)}.pin .sub.err{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;background:var(--gelb);color:var(--schwarz);border-radius:10px;padding:1px 12px;top:62px}.pin .sub.err:empty{display:none}
 .dots{position:absolute;top:89px;left:91px;display:flex;gap:22px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--schwarz)}.dots i.on{background:var(--schwarz)}.dots.err{animation:wackel .12s linear 4}@keyframes wackel{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
 .pad{position:absolute;top:128px;left:16px;display:grid;grid-template-columns:repeat(3,90px);grid-auto-rows:78px;gap:9px}.pad button{border:2px solid var(--schwarz);border-radius:14px;background:var(--weiss);color:inherit;font:inherit;font-size:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}.pin.zu .pad button,.pin.zu .dots i{color:#c4c4c4;border-color:#c4c4c4}.gesperrt{position:absolute;left:40px;top:230px;width:240px;height:130px;border-radius:14px;background:var(--gelb);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;gap:8px}.gesperrt b{font-size:48px;font-weight:400}
 .grow{flex:1}.center{text-align:center}
 .lst{flex:1;min-height:0;overflow-y:auto;margin:0 -16px;padding:0 16px;background:linear-gradient(#fff 30%,rgba(255,255,255,0)) top/100% 32px no-repeat local,linear-gradient(rgba(255,255,255,0),#fff 70%) bottom/100% 32px no-repeat local,linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,0)) top/100% 12px no-repeat scroll,linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.18)) bottom/100% 12px no-repeat scroll}.lst::-webkit-scrollbar{width:4px}.lst::-webkit-scrollbar-thumb{background:#9a9a9a;border-radius:2px}.lst .zeile:last-child{border-bottom:0}.lst.kompakt .zeile{min-height:46px;font-size:18px}.lst.kompakt .zeile .w{font-size:16px}.lst.kompakt .ico{width:20px;height:20px}
-.toast{position:absolute;left:16px;right:16px;bottom:72px;background:var(--gelb);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px;text-align:center}
+.toast{position:absolute;left:16px;right:16px;bottom:72px;background:var(--schwarz);color:var(--weiss);border-radius:12px;padding:10px;font-weight:500;font-size:18px;text-align:center;pointer-events:none}.toast.warn{background:var(--gelb);color:var(--schwarz)}.toast.err{background:var(--rot);color:var(--weiss)}
 #foot{font-size:12px;color:#555;margin:10px 16px 0;max-width:320px;text-align:center}#foot a{color:#555}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -92,32 +93,34 @@ button.sb{cursor:pointer;background:none;border:0;font-family:inherit;padding:6p
 </defs></svg>
 <div id="wrap"><div id="app" class="s"></div></div><div id="foot"></div>
 <script>
+)HTML" TR_WEB_JS R"HTML(
+const F=(t,a)=>t.replace(/%[su%]/g,x=>x=='%%'?'%':a);
 const I=(n,c,st)=>'<svg class="ico '+(c||'')+'"'+(st?' style="'+st+'"':'')+'><use href="#'+n+'"/></svg>';
 const OR='color:var(--orange)',BL='color:var(--blau)';
-const ICON={'Heiß':['flamme',OR],'Feucht':['tropfen',BL],'Frei starten':['regler',''],'Jetzt lüften':['luefter',''],'Lüften abbrechen':['luefter',''],'Programm':['regler',''],'Zeitstart':['wecker',''],'Fertig um':['wecker',''],'System':['zahnrad',''],'Wasser aufgefüllt':['blasen',''],'Temperatur':['thermo',''],'Feuchte':['blasen',''],'Laufzeit':['timer',''],'Restzeit':['timer',''],'Lüften nach':['luefter',''],'Lüftdauer':['luefter',''],'Nachheizen':['thermo',''],'Display aus':['licht-aus',''],'Uhr bei aus':['uhr',''],'Hell normal':['licht',''],'Hell gedimmt':['licht-gedimmt',''],'Neustart':['aus',''],'Kindersicherung':['schloss',''],'Info':['wlan','']};
+const ICON={HOT:['flamme',OR],HUMID:['tropfen',BL],FREE:['regler',''],VENT_NOW:['luefter',''],VENT_ABORT:['luefter',''],PROGRAM:['regler',''],TIMER:['wecker',''],READY_AT:['wecker',''],SYSTEM:['zahnrad',''],WATER_FILLED:['blasen',''],TEMP:['thermo',''],HUMIDITY:['blasen',''],DURATION:['timer',''],REMAINING:['timer',''],VENT_AFTER:['luefter',''],VENT_DURATION:['luefter',''],AFTERHEAT:['thermo',''],SLEEP_AFTER:['licht-aus',''],CLOCK_OFF:['uhr',''],BRIGHT_NORMAL:['licht',''],BRIGHT_DIM:['licht-gedimmt',''],RESTART:['aus',''],CHILD_LOCK:['schloss',''],INFO:['wlan','']};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function sb(gear,ic,n,lab,cls,ico){const c=I(ic,ico||'');return gear?'<button class="ib '+(cls||'')+'" data-k="status" data-n="'+n+'" aria-label="'+lab+'">'+c+'</button>':'<span class="'+(cls||'')+'">'+c+'</span>'}   // Leistensymbol: auf der Startseite Tipp -> Info-Zeile n
-function rechts(m,gear){let r='';if(m.sync)r+='<span class="sync s'+m.sync+'" role="img" aria-label="'+(m.sync==2?'Leistungseinheit setzt den Befehl nicht um':'Leistungseinheit setzt den Befehl um')+'"'+(m.sync==1?' style="animation-delay:-'+(Date.now()%1000)+'ms"':'')+'></span>';   // Blinkphase an der Uhr ausrichten: jeder Neuaufbau der Seite startet die Animation sonst von vorn
- if(m.kisi&&!(gear&&m.state=='AUS'&&m.zeit))r+=sb(gear,'schloss',8,'Kindersicherung');   // mit Zeitstart-Chip steht es halb dahinter (modeLabel)
- if(m.wasser)r+=sb(gear,'wasser-leer',1,'Wasser leer','chip');if(m.tuer)r+=sb(gear,'tuer-offen',2,'Tür offen','chip');
- if(m.mqttAn)r+=m.mqtt?sb(gear,'mqtt',5,'MQTT verbunden'):sb(gear,'mqtt-x',5,'MQTT getrennt','nok');
- r+=m.wlan?sb(gear,'wlan',3,'WLAN verbunden'):sb(gear,'wlan-x',3,'WLAN getrennt','nok');if(gear||(m.screen!='MENU'&&m.screen!='WERT_DIALOG'&&m.screen!='ZEIT_DIALOG'))r+='<button class="ib" data-k="gear" aria-label="Menü">'+I('zahnrad')+'</button>';return r}
-function bar(m,links,gear,back){if(m.bus){const st=sb(gear,'achtung',0,'Störung: Bus ohne Antwort');   // rote Leiste nur mit Warndreieck; auf Unterseiten bleibt Zurück erreichbar
+function rechts(m,gear){let r='';if(m.sync)r+='<span class="sync s'+m.sync+'" role="img" aria-label="'+(m.sync==2?T['web.sync_fault']:T['web.sync_pending'])+'"'+(m.sync==1?' style="animation-delay:-'+(Date.now()%1000)+'ms"':'')+'></span>';   // Blinkphase an der Uhr ausrichten: jeder Neuaufbau der Seite startet die Animation sonst von vorn
+ if(m.kisi&&!(gear&&m.state=='AUS'&&m.zeit))r+=sb(gear,'schloss',8,T['item.child_lock']);   // mit Zeitstart-Chip steht es halb dahinter (modeLabel)
+ if(m.wasser)r+=sb(gear,'wasser-leer',1,T['web.water_empty'],'chip');if(m.tuer)r+=sb(gear,'tuer-offen',2,T['web.door_open'],'chip');
+ if(m.mqttAn)r+=m.mqtt?sb(gear,'mqtt',5,T['web.mqtt_on']):sb(gear,'mqtt-x',5,T['web.mqtt_off'],'nok');
+ r+=m.wlan?sb(gear,'wlan',3,T['web.wlan_on']):sb(gear,'wlan-x',3,T['web.wlan_off'],'nok');if(gear||(m.screen!='MENU'&&m.screen!='WERT_DIALOG'&&m.screen!='ZEIT_DIALOG'))r+='<button class="ib" data-k="gear" aria-label="'+T['web.menu']+'">'+I('zahnrad')+'</button>';return r}
+function bar(m,links,gear,back){if(m.bus){const st=sb(gear,'achtung',0,T['web.bus_fault']);   // rote Leiste nur mit Warndreieck; auf Unterseiten bleibt Zurück erreichbar
   return '<div class="bar red">'+(gear?'':(back||''))+st+'<span class="right">'+rechts(m,gear)+'</span></div>'}
  return '<div class="bar">'+links+'<span class="right">'+rechts(m,gear)+'</span></div>'}
-const ZURUECK='<button class="ib" data-k="back" aria-label="Zurück">'+I('zurueck')+'</button>';
+const ZURUECK='<button class="ib" data-k="back" aria-label="'+T['web.back']+'">'+I('zurueck')+'</button>';
 function zurueck(t,sym){return '<span class="mode">'+ZURUECK+(sym||'')+esc(t)+'</span>'}
-function name(m){return m.modus=='TROPFEN'?'Feucht':'Heiß'}
-function mtxt(m,t){return m.steam===false?t.charAt(0).toUpperCase()+t.slice(1):name(m)+' · '+t}   // ohne Verdampfer kein Programmname
+function name(m){return m.modus=='TROPFEN'?T['view.humid']:T['view.hot']}
+function mtxt(m,k){return m.steam===false?T[k+'_only']:name(m)+' · '+T[k]}   // ohne Verdampfer kein Programmname
 function msym(m){return m.modus=='TROPFEN'?I('tropfen','',BL):I('flamme','',OR)}
 function modeLabel(m){const s=m.state;
- if(s=='AUFHEIZEN')return '<span class="mode">'+msym(m)+mtxt(m,'heizt auf')+'</span>';
- if(s=='BETRIEBSBEREIT')return '<span class="mode">'+msym(m)+(m.steam===false?'':name(m)+' · ')+I('haken')+(m.steam===false?'Bereit':'bereit')+'</span>';
- if(s=='LUEFTEN_NACHHEIZEN')return '<span class="mode">'+I('luefter')+'Lüften und Nachheizen</span>';
- if(m.zeit)return '<span class="mode zs" role="button" data-k="status" data-n="6" aria-label="Zeitstart öffnen">'+I('wecker')+'<span>'+esc(m.zeit)+'</span>'+(m.wasser&&m.tuer?'':m.zeitP==2?I('tropfen','',BL):I('flamme','',OR))+'</span>'+(m.kisi?'<span class="halb" role="button" data-k="status" data-n="8" aria-label="Kindersicherung">'+I('schloss')+'</span>':'');   // Zeitstart scharf: Wecker, Zielzeit, Programm (nur Startseite)
- return '<span class="mode muted">Aus</span>'}
+ if(s=='AUFHEIZEN')return '<span class="mode">'+msym(m)+mtxt(m,'view.heating')+'</span>';
+ if(s=='BETRIEBSBEREIT')return '<span class="mode">'+msym(m)+(m.steam===false?'':name(m)+' · ')+I('haken')+T[m.steam===false?'view.ready_only':'view.ready']+'</span>';
+ if(s=='LUEFTEN_NACHHEIZEN')return '<span class="mode">'+I('luefter')+T['web.venting']+'</span>';
+ if(m.zeit)return '<span class="mode zs" role="button" data-k="status" data-n="6" aria-label="'+T['web.open_timer']+'">'+I('wecker')+'<span>'+esc(m.zeit)+'</span>'+(m.wasser&&m.tuer?'':m.zeitP==2?I('tropfen','',BL):I('flamme','',OR))+'</span>'+(m.kisi?'<span class="halb" role="button" data-k="status" data-n="8" aria-label="'+T['item.child_lock']+'">'+I('schloss')+'</span>':'');   // Zeitstart scharf: Wecker, Zielzeit, Programm (nur Startseite)
+ return '<span class="mode muted">'+T['view.off']+'</span>'}
 function track(p,farbe,dünn,rechts){return '<div class="track'+(dünn?' thin':'')+'"><i style="width:'+(+p||0)+'%;'+(rechts?'left:auto;right:0;':'')+'background:'+farbe+'"></i></div>'}   // rechts: Balken von rechts verankert, wird links kürzer (Prognose bis bereit)
-function btn(k,ic,txt,extra,dis,emp){return '<button class="btn grow'+(dis?' dis':'')+(emp?' empf':'')+'" data-k="'+k+'" style="'+(extra||'')+'">'+ic+txt+'</button>'}
+function btn(k,ic,txt,extra,dis,emp){return '<button class="btn grow'+(dis?' dis':'')+(emp?' empf':'')+'"'+(emp?' data-t="'+T['view.next']+'"':'')+' data-k="'+k+'" style="'+(extra||'')+'">'+ic+txt+'</button>'}
 function karte(o,sv){   // Karte: Zahl, rechts Symbol über Einheit, Ziel, Balken; Tipp öffnet die Einstellung (Ereignis soll). Dreistellig: kleinere Zahl. on=false: nur grauer Wert
  const fs=(o.num.length>2&&o.num.indexOf(':')<0)?48:68;
  const pb=Math.max(0,Math.round(fs*0.153-4.3));   // Einheit auf die Grundlinie der Zahl (Arial: Grundlinie 0,153 em über der Unterkante bei line-height 1; Einheit 19 px: 4,3 px)
@@ -129,56 +132,57 @@ function karte(o,sv){   // Karte: Zahl, rechts Symbol über Einheit, Ziel, Balke
 function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function home(m){const s=m.state,v=m.veraltet?' stale':'',h=bar(m,modeLabel(m),true);
  if(s=='AUS'){const cap=t=>'<span class="lbl" style="font-weight:400;font-size:19px">'+esc(t)+'</span>';
-  if(m.steam===false)return h+btn('heiss',I('flamme','xl',OR),'Start'+cap(m.heissInfo),'flex-direction:column;gap:6px;font-size:34px',0,0);   // ohne Verdampfer: eine große Taste
-  return h+btn('heiss',I('flamme','xl',OR),'Heiß'+cap(m.heissInfo),'flex-direction:column;gap:6px;font-size:34px',0,m.empf==1)+btn('feucht',I('tropfen','xl',BL),'Feucht'+cap(m.feuchtGesperrt?'Wasser leer':m.feuchtInfo),'flex-direction:column;gap:6px;font-size:34px',m.feuchtGesperrt,m.empf==2)}
- if(s=='WARTET_AUF_LUEFTUNG')return h+btn('heiss',I('flamme','l',OR),m.steam===false?'Start':'Heiß','flex:1;flex-direction:column;gap:4px;font-size:34px')+(m.steam===false?'':btn('feucht',I('tropfen','l',BL),'Feucht','flex:1;flex-direction:column;gap:4px;font-size:34px',m.feuchtGesperrt))+
-  '<div class="hint"><div class="t">'+I('luefter')+'Sauna ungelüftet</div><div style="display:flex;align-items:center;gap:6px;font-size:16px;margin:6px 0 10px 2px">'+I('timer','','width:18px;height:18px')+'Lüften startet in '+Math.ceil(m.restSek/60)+' min</div>'+
-  '<div style="display:flex;gap:10px"><button class="btn small" style="flex:1;height:52px" data-k="lueften">Jetzt lüften</button><button class="btn small" style="height:52px;background:transparent;border-color:rgba(0,0,0,.35);font-weight:400" data-k="skip">Überspringen</button></div></div>';
- const aus='<div class="grow"></div><button class="btn small ghost" data-k="aus" style="align-self:flex-end;width:120px">'+I('aus')+'Aus</button>';
+  if(m.steam===false)return h+btn('heiss',I('flamme','xl',OR),T['view.start_only']+cap(m.heissInfo),'flex-direction:column;gap:6px;font-size:34px',0,0);   // ohne Verdampfer: eine große Taste
+  return h+btn('heiss',I('flamme','xl',OR),T['view.hot']+cap(m.heissInfo),'flex-direction:column;gap:6px;font-size:34px',0,m.empf==1)+btn('feucht',I('tropfen','xl',BL),T['view.humid']+cap(m.feuchtGesperrt?T['view.water_empty']:m.feuchtInfo),'flex-direction:column;gap:6px;font-size:34px',m.feuchtGesperrt,m.empf==2)}
+ if(s=='WARTET_AUF_LUEFTUNG')return h+btn('heiss',I('flamme','l',OR),T[m.steam===false?'view.start_only':'view.hot'],'flex:1;flex-direction:column;gap:4px;font-size:34px')+(m.steam===false?'':btn('feucht',I('tropfen','l',BL),T['view.humid'],'flex:1;flex-direction:column;gap:4px;font-size:34px',m.feuchtGesperrt))+
+  '<div class="hint"><div class="t">'+I('luefter')+T['view.unaired']+'</div><div style="display:flex;align-items:center;gap:6px;font-size:16px;margin:6px 0 10px 2px">'+I('timer','','width:18px;height:18px')+F(T['view.vent_starts'],Math.ceil(m.restSek/60))+'</div>'+
+  '<div style="display:flex;gap:10px"><button class="btn small" style="flex:1;height:52px" data-k="lueften">'+T['view.vent_now']+'</button><button class="btn small" style="height:52px;background:transparent;border-color:rgba(0,0,0,.35);font-weight:400" data-k="skip">'+T['view.skip']+'</button></div></div>';
+ const aus='<div class="grow"></div><button class="btn small ghost" data-k="aus" style="align-self:flex-end;width:120px">'+I('aus')+T['view.stop']+'</button>';
  if(s=='AUFHEIZEN'||s=='BETRIEBSBEREIT'){   // gleiche Größe in allen Phasen
   const k=o=>karte(o,v);
-  if(m.steam===false)return h+k({num:m.istT,unit:'°C',ic:m.hO?'thermo-voll':'thermo',st:OR,ziel:m.ziele?'Ziel '+m.sollT+' °C':'',p:m.bT,f:'var(--orange)',n:0,on:true,mid:true})+   // ohne Verdampfer: Temperatur in voller Breite
-   k({num:m.rest,unit:'h',ic:'timer',st:'',ziel:m.etaAnzeige?'bereit ca. '+(m.bereitUm||hhmm(new Date(Date.now()+m.etaMin*60000)))+' Uhr':'von '+m.gesamt+' h',p:m.bZ,f:'var(--schwarz)',n:2,on:true,mid:true,r:!!m.etaAnzeige})+aus;
-  return h+'<div class="kwz">'+k({num:m.istT,unit:'°C',ic:m.hO?'thermo-voll':'thermo',st:OR,ziel:m.ziele?'Ziel '+m.sollT+' °C':'',p:m.bT,f:'var(--orange)',n:0,on:true})+
-   k({num:m.istH,unit:'%',ic:m.hV?'blasen-voll':'blasen',st:BL,ziel:m.wasser?'Wasser leer':m.ziele?'Ziel '+m.sollH+' %':'',p:m.bH,f:'var(--blau)',n:1,on:!!m.zeigeH})+'</div>'+
-   k({num:m.rest,unit:'h',ic:'timer',st:'',ziel:m.etaAnzeige?'bereit ca. '+(m.bereitUm||hhmm(new Date(Date.now()+m.etaMin*60000)))+' Uhr':'von '+m.gesamt+' h',p:m.bZ,f:'var(--schwarz)',n:2,on:true,mid:true,r:!!m.etaAnzeige})+aus}
- if(s=='LUEFTEN_NACHHEIZEN')return h+'<div class="center" style="margin-top:8px">'+I('luefter','','width:88px;height:88px;stroke-width:1.6')+'<div data-k="soll" data-n="2" role="button" style="cursor:pointer;width:100%"><div class="val" style="justify-content:center;margin-top:6px">'+I('timer','ml')+'<span class="huge'+v+'">'+esc(m.rest)+'</span></div><div class="lbl ziel-mittel" style="margin-top:4px">Stunden Restzeit · von '+esc(m.gesamt)+' h</div>'+track(m.bZ,'var(--schwarz)',1)+'</div></div>'+
-  '<div class="val" style="margin-top:12px">'+I('thermo','m')+'<span class="mid'+v+'">'+esc(m.istT)+'<span class="unit"> °C</span></span></div>'+aus.replace('data-k="aus"','data-k="abbrechen"').replace(I('aus')+'Aus','Abbrechen').replace('width:120px','width:140px');
+  if(m.steam===false)return h+k({num:m.istT,unit:'°C',ic:m.hO?'thermo-voll':'thermo',st:OR,ziel:m.ziele?F(T['view.target_temp'],m.sollT):'',p:m.bT,f:'var(--orange)',n:0,on:true,mid:true})+   // ohne Verdampfer: Temperatur in voller Breite
+   k({num:m.rest,unit:'h',ic:'timer',st:'',ziel:F(T[m.etaAnzeige?'view.ready_at':'view.of_hours'],m.etaAnzeige?m.bereitUm||hhmm(new Date(Date.now()+m.etaMin*60000)):m.gesamt),p:m.bZ,f:'var(--schwarz)',n:2,on:true,mid:true,r:!!m.etaAnzeige})+aus;
+  return h+'<div class="kwz">'+k({num:m.istT,unit:'°C',ic:m.hO?'thermo-voll':'thermo',st:OR,ziel:m.ziele?F(T['view.target_temp'],m.sollT):'',p:m.bT,f:'var(--orange)',n:0,on:true})+
+   k({num:m.istH,unit:'%',ic:m.hV?'blasen-voll':'blasen',st:BL,ziel:m.wasser?T['view.water_empty']:m.ziele?F(T['view.target_humidity'],m.sollH):'',p:m.bH,f:'var(--blau)',n:1,on:!!m.zeigeH})+'</div>'+
+   k({num:m.rest,unit:'h',ic:'timer',st:'',ziel:F(T[m.etaAnzeige?'view.ready_at':'view.of_hours'],m.etaAnzeige?m.bereitUm||hhmm(new Date(Date.now()+m.etaMin*60000)):m.gesamt),p:m.bZ,f:'var(--schwarz)',n:2,on:true,mid:true,r:!!m.etaAnzeige})+aus}
+ if(s=='LUEFTEN_NACHHEIZEN')return h+'<div class="center" style="margin-top:8px">'+I('luefter','','width:88px;height:88px;stroke-width:1.6')+'<div data-k="soll" data-n="2" role="button" style="cursor:pointer;width:100%"><div class="val" style="justify-content:center;margin-top:6px">'+I('timer','ml')+'<span class="huge'+v+'">'+esc(m.rest)+'</span></div><div class="lbl ziel-mittel" style="margin-top:4px">'+F(T['view.hours_left'],esc(m.gesamt))+'</div>'+track(m.bZ,'var(--schwarz)',1)+'</div></div>'+
+  '<div class="val" style="margin-top:12px">'+I('thermo','m')+'<span class="mid'+v+'">'+esc(m.istT)+'<span class="unit"> °C</span></span></div>'+aus.replace('data-k="aus"','data-k="abbrechen"').replace(I('aus')+T['view.stop'],T['view.cancel']).replace('width:120px','width:140px');
  return h}
-const AKT_ZEILE={'Jetzt lüften':1,'Lüften abbrechen':1,'Wasser aufgefüllt':1};   // Listenzeilen, die etwas an der Anlage auslösen (Wartezustand bis zur Antwort)
+const AKT_ZEILE={VENT_NOW:1,VENT_ABORT:1,WATER_FILLED:1};   // Listenzeilen, die etwas an der Anlage auslösen (Wartezustand bis zur Antwort)
 function liste(m){let x=bar(m,zurueck(m.title),false,ZURUECK)+'<div class="lst'+(m.items.length>5?' kompakt':'')+'">';   // scrollbar; ab 6 Zeilen gestaucht (System: 7)
- m.items.forEach((it,i)=>{const ic=ICON[it.l]||['',''];const sym=ic[0]?I(ic[0],m.screen=='PROGRAMM_WAHL'||m.screen=='SYSTEM_LISTE'||m.screen=='MENU'?'':'m',ic[1]):'';
-  if(it.t==3){const f=it.v=='Feucht';x+='<div style="display:flex;gap:10px;margin:12px 0"><button class="kachel'+(f?'':' on h')+'" data-k="item" data-n="10">'+I('flamme','m',OR)+'Heiß</button><button class="kachel'+(f?' on f':'')+'" data-k="item" data-n="11">'+I('tropfen','m',BL)+'Feucht</button></div>';return}   // Programmwahl als zwei Kacheln
-  if(it.t==4){const a=it.k==1;x+='<button class="btn" data-k="item" data-n="'+i+'" style="width:100%;height:'+(a?64:52)+'px;margin-top:14px;'+(a?'background:var(--gelb);border-color:var(--gelb);font-size:16px':'')+'">'+I(a?'achtung':'aus')+(a?'Wirklich neu starten? Nochmal tippen':esc(it.l))+'</button>'+(a?'':'<div class="lbl center" style="margin-top:6px">Zweimal tippen</div>');return}   // Taster (Neustart), scharf: gelb mit Rückfrage
+ m.items.forEach((it,i)=>{const ic=ICON[it.id]||['',''];const sym=ic[0]?I(ic[0],m.screen=='PROGRAMM_WAHL'||m.screen=='SYSTEM_LISTE'||m.screen=='MENU'?'':'m',ic[1]):'';
+  if(it.t==3){const f=it.s==2;x+='<div style="display:flex;gap:10px;margin:12px 0"><button class="kachel'+(f?'':' on h')+'" data-k="item" data-n="10">'+I('flamme','m',OR)+T['view.hot']+'</button><button class="kachel'+(f?' on f':'')+'" data-k="item" data-n="11">'+I('tropfen','m',BL)+T['view.humid']+'</button></div>';return}   // Programmwahl als zwei Kacheln
+  if(it.t==4){const a=it.k==1;x+='<button class="btn" data-k="item" data-n="'+i+'" style="width:100%;height:'+(a?64:52)+'px;margin-top:14px;'+(a?'background:var(--gelb);border-color:var(--gelb);font-size:16px':'')+'">'+I(a?'achtung':'aus')+(a?T['view.restart_confirm']:esc(it.l))+'</button>'+(a?'':'<div class="lbl center" style="margin-top:6px">'+T['view.tap_twice']+'</div>');return}   // Taster (Neustart), scharf: gelb mit Rückfrage
   if(it.t==2){x+='<div class="zeile'+(it.k==1?' warn':'')+'" style="cursor:default">'+sym+esc(it.l)+'<span class="w">'+esc(it.v)+'</span></div>';return}   // reine Anzeige: kein Pfeil, nicht antippbar
   const sw=it.t==1;   // Schalter (Ein/Aus) wie unter iOS
-  x+='<button class="zeile'+(it.e?'':' dis')+(it.k==1?' warn':'')+'" data-k="item" data-n="'+i+'"'+(AKT_ZEILE[it.l]?' data-a="1"':'')+(sw?' role="switch" aria-checked="'+(it.v=='Ein')+'"':'')+'>'+sym+esc(it.l)+'<span class="w">'+(sw?'<span class="sw'+(it.v=='Ein'?' on':'')+'"></span>':esc(it.v))+'</span>'+(sw?'':I('weiter','pf'))+'</button>'});
- x+='</div>';if(m.start)x+='<button class="btn" data-k="start" style="height:64px;font-size:22px">Starten</button>';return x}
+  x+='<button class="zeile'+(it.e?'':' dis')+(it.k==1?' warn':'')+'" data-k="item" data-n="'+i+'"'+(AKT_ZEILE[it.id]?' data-a="1"':'')+(sw?' role="switch" aria-checked="'+!!it.s+'"':'')+'>'+sym+esc(it.l)+'<span class="w">'+(sw?'<span class="sw'+(it.s?' on':'')+'"></span>':esc(it.v))+'</span>'+(sw?'':I('weiter','pf'))+'</button>'});
+ x+='</div>';if(m.start)x+='<button class="btn" data-k="start" style="height:64px;font-size:22px">'+T['view.start']+'</button>';return x}
 function dialog(m){const f=(+m.dlg.f||0)*4.901,fa={ORANGE:'var(--orange)',BLAU:'var(--blau)',SCHWARZ:'var(--schwarz)'}[m.dlg.c]||'var(--schwarz)';
  return bar(m,zurueck(m.dlg.l),false,ZURUECK)+'<div style="position:relative;width:240px;height:240px;margin:4px auto 0"><svg width="240" height="240" viewBox="0 0 240 240" style="position:absolute;inset:0;transform:rotate(135deg)">'+
   '<circle cx="120" cy="120" r="104" fill="none" stroke="#ececec" stroke-width="10" stroke-linecap="round" stroke-dasharray="490.1 653.5"/>'+
   '<circle cx="120" cy="120" r="104" fill="none" stroke="'+fa+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+f.toFixed(1)+' 653.5"/></svg>'+
   '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="xbig" style="font-size:'+(m.dlg.v.length>6?64:76)+'px">'+esc(m.dlg.v.split(' ')[0])+(m.dlg.v.indexOf(' ')>0?'<span class="unit">'+esc(m.dlg.v.slice(m.dlg.v.indexOf(' ')))+'</span>':'')+'</div></div></div>'+
-  '<div style="display:flex;justify-content:space-between;margin-top:6px"><button class="pm" data-k="minus" data-hold="1" aria-label="Minus">'+I('minus')+'</button><button class="pm" data-k="plus" data-hold="1" aria-label="Plus">'+I('plus')+'</button></div>'+
-  '<div class="grow"></div><button class="btn small" data-k="fertig">Fertig</button>'}
+  '<div style="display:flex;justify-content:space-between;margin-top:6px"><button class="pm" data-k="minus" data-hold="1" aria-label="'+T['web.minus']+'">'+I('minus')+'</button><button class="pm" data-k="plus" data-hold="1" aria-label="'+T['web.plus']+'">'+I('plus')+'</button></div>'+
+  '<div class="grow"></div><button class="btn small" data-k="fertig">'+T['view.done']+'</button>'}
 function info(m){const lv=['','color:#7a5c00','color:var(--rot)'];   // scrollbar; Stufe 1 Warnung, 2 Störung; nur die Zeile Wasser leer ist antippbar (e)
- return bar(m,zurueck('Info'),false,ZURUECK)+'<div class="lst kompakt">'+m.items.map((it,i)=>(it.e?'<button class="zeile'+(m.focus===i?' fokus':'')+'" data-k="item" data-n="'+i+'" data-a="1">':'<div class="zeile'+(m.focus===i?' fokus':'')+'" style="cursor:default">')+esc(it.l)+'<span class="w" style="'+(lv[it.k]||'')+(it.k?';font-weight:600':'')+'">'+esc(it.v)+'</span>'+(it.e?'</button>':'</div>')).join('')+'</div>'}
-function zeitdialog(m){const v=String(m.dlg.v),sp=(n,t)=>'<div style="width:128px;display:flex;flex-direction:column;align-items:center;gap:12px"><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2)+'" data-hold="1" aria-label="Plus">'+I('plus')+'</button><div class="xbig" style="font-size:76px">'+esc(t)+'</div><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2+1)+'" data-hold="1" aria-label="Minus">'+I('minus')+'</button></div>';   // Uhrzeit: Stunde und Minute, Plus über und Minus unter der Zahl
- return bar(m,zurueck(m.dlg.l),false,ZURUECK)+'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'+sp(0,v.slice(0,2))+'<span class="xbig" style="font-size:76px">:</span>'+sp(1,v.slice(3,5))+'</div><div class="grow"></div><button class="btn small" data-k="fertig">Fertig</button>'}
+ return bar(m,zurueck(T['title.info']),false,ZURUECK)+'<div class="lst kompakt">'+m.items.map((it,i)=>(it.e?'<button class="zeile'+(m.focus===i?' fokus':'')+'" data-k="item" data-n="'+i+'" data-a="1">':'<div class="zeile'+(m.focus===i?' fokus':'')+'" style="cursor:default">')+esc(it.l)+'<span class="w" style="'+(lv[it.k]||'')+(it.k?';font-weight:600':'')+'">'+esc(it.v)+'</span>'+(it.e?'</button>':'</div>')).join('')+'</div>'}
+function zeitdialog(m){const v=String(m.dlg.v),sp=(n,t)=>'<div style="width:128px;display:flex;flex-direction:column;align-items:center;gap:12px"><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2)+'" data-hold="1" aria-label="'+T['web.plus']+'">'+I('plus')+'</button><div class="xbig" style="font-size:76px">'+esc(t)+'</div><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2+1)+'" data-hold="1" aria-label="'+T['web.minus']+'">'+I('minus')+'</button></div>';   // Uhrzeit: Stunde und Minute, Plus über und Minus unter der Zahl
+ return bar(m,zurueck(m.dlg.l),false,ZURUECK)+'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'+sp(0,v.slice(0,2))+'<span class="xbig" style="font-size:76px">:</span>'+sp(1,v.slice(3,5))+'</div><div class="grow"></div><button class="btn small" data-k="fertig">'+T['view.done']+'</button>'}
 function pin(m){const z=m.sperre>0,b=(n,t,l)=>'<button'+(z?' disabled':' data-k="pin" data-n="'+n+'"')+(l?' aria-label="'+l+'"':'')+'>'+t+'</button>';
- let pad='';for(let i=1;i<10;i++)pad+=b(i,i);pad+='<span></span>'+b(0,0)+b(10,I('zurueck','m'),'Löschen');
- return '<div class="pin'+(z?' zu':'')+'"><button class="x" data-k="back" aria-label="Abbrechen">'+I('schliessen')+'</button><h1>'+esc(m.title)+'</h1><div class="sub'+(m.pinF?' err':'')+'">'+(z?'':esc(m.dlg.l))+'</div><div class="dots'+(m.pinF&&!z?' err':'')+'">'+[0,1,2,3].map(i=>'<i'+(i<m.pinN?' class="on"':'')+'></i>').join('')+'</div><div class="pad">'+pad+'</div>'+
-  (z?'<div class="gesperrt">Gesperrt<b>'+Math.floor(m.sperre/60)+':'+String(m.sperre%60).padStart(2,'0')+'</b></div>':'')+'</div>'}
+ let pad='';for(let i=1;i<10;i++)pad+=b(i,i);pad+='<span></span>'+b(0,0)+b(10,I('zurueck','m'),T['web.delete']);
+ return '<div class="pin'+(z?' zu':'')+'"><button class="x" data-k="back" aria-label="'+T['web.abort']+'">'+I('schliessen')+'</button><h1>'+esc(m.title)+'</h1><div class="sub'+(m.pinF?' err':'')+'">'+(z?'':esc(m.dlg.l))+'</div><div class="dots'+(m.pinF&&!z?' err':'')+'">'+[0,1,2,3].map(i=>'<i'+(i<m.pinN?' class="on"':'')+'></i>').join('')+'</div><div class="pad">'+pad+'</div>'+
+  (z?'<div class="gesperrt">'+T['view.locked']+'<b>'+Math.floor(m.sperre/60)+':'+String(m.sperre%60).padStart(2,'0')+'</b></div>':'')+'</div>'}
 function pinEcho(wurzel,n){const d=[...wurzel.querySelectorAll('.dots i')];let c=wurzel.querySelectorAll('.dots i.on').length;if(c==4)c=0;c=n==10?Math.max(0,c-1):c+1;
  d.forEach((x,i)=>x.classList.toggle('on',i<c));const s=wurzel.querySelector('.sub.err');if(s){s.classList.remove('err');s.textContent=''}return c==4}   // true: Code vollständig
 function pinNachfuehren(p,m){const h=p.querySelector('h1'),s=p.querySelector('.sub'),z=m.sperre>0;   // false: anderer Aufbau nötig. Die Tasten bleiben stehen, sonst verfallen Tipps
  if(z||p.classList.contains('zu')||h.textContent!=m.title)return false;
  s.textContent=m.dlg.l;s.classList.toggle('err',!!m.pinF);const d=p.querySelector('.dots');d.classList.toggle('err',!!m.pinF);[...d.children].forEach((x,i)=>x.classList.toggle('on',i<m.pinN));return true}
 function render(m){const body=m.screen=='PIN'?pin(m):m.screen=='HOME'?home(m):m.screen=='WERT_DIALOG'?dialog(m):m.screen=='ZEIT_DIALOG'?zeitdialog(m):m.screen=='INFO'?info(m):liste(m);
- return body+(m.msg?'<div class="toast">'+esc(m.msg)+'</div>':'')}
-function foot(m){let t=m.plant=='sim'?'Anlage: Simulation (DevMode)':m.plant=='bus-live'?'':'Anlage: Beobachtung. Befehle wirken nur auf die Steuerung, die Sauna wird nicht angesteuert.';
- if(!m.rw)t+=' Nur lesen.';if(m.dev)t+=' <a href="/analyse">Analyse</a>';return t.trim()}
+ return body+(m.msg?'<div class="toast'+(['',' warn',' err'][m.msgArt]||'')+'">'+esc(m.msg)+'</div>':'')}
+function foot(m){let t=m.plant=='sim'?T['web.plant_sim']:m.plant=='bus-live'?'':T['web.plant_watch'];
+ if(!m.rw)t+=' '+T['web.read_only'];if(m.dev)t+=' <a href="/analyse">'+T['web.analysis']+'</a>';return t.trim()}
 if(typeof document!=='undefined'&&document.getElementById){
+ document.documentElement.lang=T['web.lang'];document.title=T['web.title'];
  const app=document.getElementById('app'),fo=document.getElementById('foot');let kette=Promise.resolve(),pinOffen=0,tipps=0,last='',hold=null,ro=false,down=0,pend=null,gedrueckt=null;
  const AKTION={heiss:1,feucht:1,aus:1,lueften:1,skip:1,abbrechen:1,start:1};   // geht an die Anlage: Rahmen bleibt betont, bis die Steuerung reagiert hat (höchstens 1,5 s)
  const KEY=t=>t.replace(/"restSek":(\d+)/,(m,s)=>'"restSek":'+Math.ceil(s/60));   // Sekundenzähler nicht als Änderung werten: sonst baut jede Sekunde das DOM neu und Klicks gehen verloren
@@ -193,7 +197,7 @@ if(typeof document!=='undefined'&&document.getElementById){
   try{const r=await fetch('/ui',{cache:'no-store'});if(r.status==200){const t=await r.text();if(KEY(t)!=pend.key){pend=null;last=t;zeichne(JSON.parse(t));return}}}catch(e){}
   if(Date.now()-pend.seit<1500){setTimeout(warte,150);return}
   pend=null;app.querySelectorAll('.wartet').forEach(x=>x.classList.remove('wartet'));
-  app.insertAdjacentHTML('beforeend','<div class="toast">Keine Reaktion, bitte erneut tippen</div>');setTimeout(()=>{const x=app.querySelector('.toast');if(x&&x.textContent.startsWith('Keine Reaktion'))x.remove()},3000)}
+  app.insertAdjacentHTML('beforeend','<div class="toast warn">'+T['web.no_reaction']+'</div>');setTimeout(()=>{const x=app.querySelector('.toast');if(x&&x.textContent==T['web.no_reaction'])x.remove()},3000)}
  async function refresh(){try{const vor=tipps,r=await fetch('/ui',{cache:'no-store'});if(r.status==200){const t=await r.text();if(pinOffen||vor!=tipps)return;last=t;zeichne(JSON.parse(t))}}catch(e){}}
  async function pinTipp(n){if(ro)return;const fertig=pinEcho(app,+n),nr=++tipps;pinOffen++;   // Punkte sofort, Senden im Hintergrund
   kette=kette.then(()=>fetch('/ui/event',{method:'POST',body:'pin '+n}).catch(()=>{}));await kette;pinOffen--;last='';if(fertig&&nr==tipps)setTimeout(refresh,120)}

@@ -2,6 +2,16 @@
 
 Versionen nach [Semantic Versioning](https://semver.org). Englisch: [CHANGELOG.md](CHANGELOG.md)
 
+## Unveröffentlicht
+
+### Neue Funktionen 💫
+* Display und Web-Oberfläche auf Deutsch oder Englisch, Wahl beim Bauen (`lang` in `platformio.ini`); weitere Sprachen sind eine Textdatei in `firmware/lang/`
+
+### Sonstiges ☀️
+* Meldungen sehen auf Display und Web gleich aus und sind nach Art gefärbt: Info schwarz, Warnung gelb, Störung rot
+* Meldungen stehen über der unteren Taste und lassen Tipps durch
+* Ein falscher Code der Kindersicherung erscheint als gelbes Schild
+
 ## 0.7.0
 
 ### Neue Funktionen 💫
