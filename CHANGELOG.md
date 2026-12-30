@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org). German: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## 0.9.1
+
+### Bug Fixes 🐛
+* The door-open symbol shows in the status bar in every state, not only when off or ready
+
 ## 0.9.0
 
 ### Breaking Changes ⚠️

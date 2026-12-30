@@ -379,7 +379,7 @@ void test_info_zeigt_wasser_und_tuer() {
   TEST_ASSERT_EQUAL_STRING("Türsensor ohne Meldung", w.m().message);
 }
 
-void test_leiste_tuer_nur_in_aus_und_bereit() {
+void test_leiste_tuer_in_jedem_zustand() {
   Rig r;
   r.door.present = true; r.door.open = true; r.run(1);
   TEST_ASSERT_TRUE(r.m().status.tuer);                       // AUS, Tür offen
@@ -387,7 +387,14 @@ void test_leiste_tuer_nur_in_aus_und_bereit() {
   TEST_ASSERT_FALSE(r.m().status.tuer);                      // geschlossen: kein Symbol
   r.ev(UiEventType::HOME_HEISS); r.run(1);
   r.door.open = true; r.run(1);
-  TEST_ASSERT_FALSE(r.m().status.tuer);                      // im Betrieb ist Ein- und Ausgehen normal
+  TEST_ASSERT_TRUE(State::AUFHEIZEN == r.m().home.screen);
+  TEST_ASSERT_TRUE(r.m().status.tuer);
+  r.ctl.submit(Cmd::simple(CmdType::AUS, Source::TOUCH), r.now); r.run(1);
+  TEST_ASSERT_TRUE(State::WARTET_AUF_LUEFTUNG == r.m().home.screen);
+  TEST_ASSERT_TRUE(r.m().status.tuer);
+  r.ev(UiEventType::HOME_LUEFTEN); r.run(1);
+  TEST_ASSERT_TRUE(State::LUEFTEN_NACHHEIZEN == r.m().home.screen);
+  TEST_ASSERT_TRUE(r.m().status.tuer);
 }
 
 void test_leiste_mqtt_symbol_nur_wenn_aktiv() {
@@ -921,7 +928,7 @@ int main() {
   RUN_TEST(test_menue_zeilen_bleiben_an_ihrer_stelle);
   RUN_TEST(test_zahnrad_von_unterseiten_aber_nicht_im_dialog);
   RUN_TEST(test_programmwerte_im_menue_starten_nichts);
-  RUN_TEST(test_leiste_tuer_nur_in_aus_und_bereit);
+  RUN_TEST(test_leiste_tuer_in_jedem_zustand);
   RUN_TEST(test_leiste_mqtt_symbol_nur_wenn_aktiv);
   RUN_TEST(test_status_tipp_nur_auf_startseite);
   RUN_TEST(test_info_bleibt_nach_programmende_stehen);

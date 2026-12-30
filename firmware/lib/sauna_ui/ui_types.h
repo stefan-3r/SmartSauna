@@ -83,7 +83,7 @@ struct SystemInfo {                                // Angaben für die Info-Seit
 struct StatusBar {                                 // bus: Störung (rote Leiste), wasser/tuer: Warnung (gelb), wlan/mqtt: false = grau durchgestrichen (Hinweis)
   bool bus = false, wasser = false, wlan = true, mqtt = true;
   bool licht = false;                              // Saunalicht an (Lampe nur mit HAS_LIGHT)
-  bool tuer = false;                               // Tür offen, nur in AUS und BETRIEBSBEREIT sichtbar (sonst ist Ein- und Ausgehen normal)
+  bool tuer = false;                               // Tür offen
   bool mqttAktiv = false;                          // MQTT einkompiliert und eingeschaltet: nur dann gibt es ein Symbol
   uint8_t sync = 0;                                // Abgleich mit der Leistungseinheit: 0 im Soll (kein Licht), 1 setzt den Befehl noch um (Licht blinkt, 1 Hz), 2 setzt ihn nicht um (Dauerlicht rot)
 };

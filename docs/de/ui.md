@@ -100,7 +100,7 @@ Schmale Leiste oben, nur Symbole, keine Erklärtexte. Auf der Startseite ist jed
 | Symbol | Zustand | Darstellung |
 | --- | --- | --- |
 | Wasserbehälter, durchgestrichen | Verdampfer leer | gelbes Chip, sonst unsichtbar |
-| Tür, offen | Tür offen, nur in AUS und BETRIEBSBEREIT | gelbes Chip |
+| Tür, offen | Tür offen | gelbes Chip |
 | MQTT | verbunden / getrennt (nur wenn MQTT aktiv) | schwarz / hellgrau durchgestrichen |
 | WLAN | verbunden / getrennt | schwarz / hellgrau durchgestrichen |
 | Warndreieck links | Keine Verbindung zur Leistungseinheit | ganze Leiste rot, nur das Dreieck; Werte grau (veraltet) |
