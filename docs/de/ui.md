@@ -35,7 +35,7 @@ Schlafmodus und Fehleranzeige laufen parallel zum Automaten.
 
 - **Werte als Karten:** Temperatur und Feuchte nebeneinander, darunter die Restzeit in voller Breite, unten die Aus-Taste. Alle Zahlen in derselben Größe (68 px, dreistellig 48 px), rechts daneben Symbol über Einheit, darunter Ziel und Balken. Antippbare Karten haben einen hellen Rahmen. Ein Tipp auf einen Sollwert öffnet direkt dessen Dialog; Zurück und Fertig führen zur Startseite. Bei Heiß ist die Feuchte inaktiv (grauer Ist-Wert ohne Ziel und Balken).
 - **Heizprognose:** Ist das Heizmodell aktiv und gültig, zeigt die Restzeitkarte beim Aufheizen die Zeit bis „bereit“ und „bereit ca. hh:mm Uhr“; der Balken läuft von rechts.
-- **„Nächster“:** In AUS trägt das Programm, das nicht zuletzt bis „bereit“ gekommen ist, ein schräges gelbes Klebeband „Nächster“ (nicht in WARTET; abschaltbar mit `-DNEXT_PROGRAM_HINT=0`, ohne Verdampfer ist es immer aus).
+- **„Nächster“:** In AUS trägt das Programm, das nicht zuletzt bis „bereit“ gekommen ist, ein schräges gelbes Klebeband „Nächster“ (nicht in WARTET; abschaltbar mit `-DNEXT_PROGRAM_HINT=0`, ohne Verdampfer ist es immer aus). Ist der Zeitstart aus, wird dieses Programm dort auch vorgewählt, sobald ein Gang „bereit“ erreicht; eine eigene Wahl danach bleibt.
 - **Zeitstart scharf:** Auf der Startseite steht links in der Leiste statt „Aus“ ein gelber Chip mit Wecker, Zielzeit und Programmsymbol. Antippen öffnet die Zeitsteuerung.
 
 ## 5. Übergänge
@@ -54,7 +54,7 @@ Schlafmodus und Fehleranzeige laufen parallel zum Automaten.
 - Grenzen: Temperatur 40–110 °C (auch Nachheiztemperatur 40–60 °C), Feuchte 20–100 %, Dauer 1–240 min (`docs/de/sicherheit.md`).
 
 ## 7. Menü und Einstellungen
-Menü (Zahnrad): Programm, Zeitstart, Jetzt lüften (im Betrieb gesperrt, in LÜFTEN „Lüften abbrechen“), System, Info. Bei Wasserwarnung steht oben die gelbe Zeile „Wasser aufgefüllt“.
+Menü (Zahnrad): Programm, Zeitstart, Jetzt lüften (nur mit Lüfter; im Betrieb gesperrt, in LÜFTEN „Lüften abbrechen“), System, Info. Bei Wasserwarnung steht oben die gelbe Zeile „Wasser aufgefüllt“.
 
 1. **Programm** (nur aus AUS und WARTET): Heiß, Feucht, Frei starten. Änderungen an Heiß und Feucht werden gespeichert. „Frei starten“ hat zusätzlich eine große Taste „Starten“, Feuchte „aus“ heißt nur Ofen; die Werte gelten für diesen Lauf und werden als Startwerte gemerkt. Im Betrieb (Zahnrad) zeigt die Liste direkt die Zielwerte des laufenden Gangs; als Zeit gilt die **Restzeit**. Änderungen gelten nur für diesen Gang.
 2. **Wert ändern:** der Wert groß in der Mitte, darum ein Ring für die Lage im Bereich (Orange Temperatur, Blau Feuchte, Schwarz Zeit), Minus und Plus, unten „Fertig“; „←“ verwirft. Gedrückt halten wiederholt schneller. Zusätzlich **Kreisgeste**: Kreisen im Uhrzeigersinn erhöht, dagegen verringert (Fläche über dem Ring, ab 28 px Abstand zur Mitte, je `270° / Schrittzahl` ein Schritt); in der Web-Seite nur Plus/Minus. Helligkeitswerte wirken im Dialog sofort, Zurück ohne Fertig stellt den gespeicherten Wert wieder her. Keine Erklärtexte, keine Angabe von Schrittweite oder Bereich.
@@ -81,8 +81,13 @@ Senden und Analyse auf dem Bus gibt es nur in der Web-Entwickleransicht (`/analy
 - **Effekte** (`lib/sauna_lvgl/effects.*`, Overlay über der Ansicht, nicht antippbar, kein Eingriff in Bedienung oder Anlage): oranger Schein um die Temperaturkarte, solange der Ofen heizt; Blasen in der Feuchtekarte, solange der Verdampfer heizt; einmal Konfetti beim Wechsel von „Heizt auf“ zu „Bereit“. Sie laufen nur auf der Startseite in diesen Zuständen; der Takt (50 ms, beim Konfetti 33 ms) ist nur dann aktiv. Das Konfetti schießt aus zwei Kanonen unten nach oben und segelt langsam herab.
 - **Update-Bildschirm:** Sobald ein Over-the-Air-Update beginnt, zeigt das Display „Update läuft“ (nicht antippbar). Er verschwindet mit dem Neustart, nach einem gemeldeten Fehler oder spätestens nach 2 Minuten.
 
-## 9. Ofen ohne Verdampfer (`-DHAS_STEAMER=0`)
+## 9. Bauvarianten: ohne Verdampfer, Lüfter, Licht
+**Ohne Verdampfer** (`-DHAS_STEAMER=0`):
 Eine große Taste **Start** (Standardprogramm), keine Feuchtekarte: Temperatur in voller Breite (große Zahl), darunter die Restzeit. Statusleiste „Heizt auf“ / „Bereit“ ohne Programmname. Programmmenü „Standard“ und „Frei starten“ ohne Feuchte, Zeitstart ohne Programmzeile. Der Controller lehnt Feuchtewerte und das Programm Feucht ab. Bilder: `docs/img/ui-display-ohne-verdampfer.de.png`.
+
+**Ohne Lüfter** (`-DHAS_FAN=0`): Die Zustände WARTET_AUF_LÜFTUNG und LÜFTEN_NACHHEIZEN entfallen, nach dem Ausschalten (auch durch die Leerlauf-Abschaltung) steht die Steuerung sofort auf AUS. Kein Menüpunkt „Jetzt lüften“, keine Systemzeilen zum Lüften und Nachheizen. Den Nachlauf der LE beendet die Steuerung mit `8C`; damit entfällt auch dessen Trocknungsheizung.
+
+**Licht** (Standard, abschalten mit `-DHAS_LIGHT=0`): Lampe in der Statusleiste der Startseite, Tipp schaltet um, ohne Code. „System“ → „Lichtautomatik“: Das Licht geht beim Programmstart an und so viele Minuten nach Programmende aus (Vorgabe 10 min; Stufen „aus“, 0 bis 60 min; 0 = aus mit dem Programmende, „aus“ = keine Automatik); der Wert-Dialog erklärt den gewählten Wert. Außerhalb eines Programms von Hand eingeschaltetes Licht bleibt an. Schalten von Hand hat Vorrang und beendet die laufende Nachlaufzeit. Nach einem Neustart der Steuerung bleibt das Licht, wie es ist. Sind Warnsymbole, Schloss oder Abgleichslicht sichtbar und wird der Platz knapp, fehlen „WLAN ok“ und „MQTT ok“ in der Leiste.
 
 ## 10. Schlafmodus
 - In AUS geht das Display nach der eingestellten Zeit aus (Backlight), eine Berührung weckt es. Mit „Uhr bei aus“ zeigt es stattdessen gedimmt eine Analoguhr (weiß auf schwarz, Sekundenzeiger rot); ohne gültige Uhrzeit bleibt es aus. In WARTET und in allen laufenden Zuständen wird nur gedimmt.
@@ -98,19 +103,19 @@ Schmale Leiste oben, nur Symbole, keine Erklärtexte. Auf der Startseite ist jed
 | Tür, offen | Tür offen, nur in AUS und BETRIEBSBEREIT | gelbes Chip |
 | MQTT | verbunden / getrennt (nur wenn MQTT aktiv) | schwarz / hellgrau durchgestrichen |
 | WLAN | verbunden / getrennt | schwarz / hellgrau durchgestrichen |
-| Warndreieck links | Bus ohne Antwort | ganze Leiste rot, nur das Dreieck; Werte grau (veraltet) |
+| Warndreieck links | Keine Verbindung zur Leistungseinheit | ganze Leiste rot, nur das Dreieck; Werte grau (veraltet) |
 
 - **Abgleichslicht:** Controller und Leistungseinheit sind zwei Automaten, die LE setzt einen Befehl erst nach einigen Sekunden um. Die Ansicht folgt sofort dem Controller; solange die LE den Befehl nicht umgesetzt hat, blinkt ein kleines amberfarbenes Licht (1 Hz) links von den Symbolen, nach 45 s ohne Wirkung steht ein rotes Dauerlicht.
 - **Hinweis** (WLAN, MQTT): Sauna läuft lokal weiter. **Warnung** (Wasser leer, Tür offen): gelbes Symbol. **Störung** (Bus weg): rote Leiste, Tipp auf das Dreieck öffnet Info, auf Unterseiten bleibt Zurück erreichbar. Hinweise und Störungen verschwinden mit der Ursache, ebenso „Tür offen“; „Wasser leer“ bleibt bis zur Bestätigung.
 - **Wasser leer:** Feucht ist nicht wählbar, die Leistungseinheit schaltet die Verdampferheizung selbst ab, Heiß bleibt möglich. Die Warnung bleibt, bis das Auffüllen bestätigt wird (Tipp auf das Symbol, Info-Zeile „aufgefüllt?“, Menüzeile „Wasser aufgefüllt“ oder MQTT `cmd/water_refilled`); der Planer quittiert den Alarm an der LE und startet die Feuchte neu.
 - **Tür offen:** Der Türsensor wird nur beim Programmstart geprüft und sperrt nur den Fernstart (Web, MQTT). Am Display wird die Tür nur angezeigt. Ohne Sensor oder bei unbekanntem Zustand entfällt die Prüfung (Fernstart bei unbekanntem Zustand gesperrt, `docs/de/mqtt.md`).
 - **Busausfall:** Die Steuerung greift im Betrieb nicht ein und zeigt nur an; nach Wiederkehr läuft das Programm weiter. Die LE behält ihren Übertemperaturschutz, die eigene Steuerung ist nie die einzige Sicherheitseinrichtung.
-- Kurze Rückmeldungen auf nicht ausführbare Klicks erscheinen 5 s als Meldung (an Display und Web gleich über der unteren Taste, Tipps gehen hindurch; Farbe nach Art, siehe Tabelle unten; „Tür nicht geschlossen“, „Verdampfer nachfüllen“, „Wert nicht zulässig“, „Keine Verbindung zur Leistungseinheit“).
+- Kurze Rückmeldungen auf nicht ausführbare Klicks erscheinen 5 s als Meldung (an Display und Web gleich über der unteren Taste, Tipps gehen hindurch; Farbe nach Art, siehe Tabelle unten; „Tür offen“, „Verdampfer nachfüllen“, „Wert nicht zulässig“, „Keine Verbindung zur Leistungseinheit“).
 
 | Meldungsart | Farbe | Meldungen |
 | --- | --- | --- |
 | Info: erledigt | weiß auf Schwarz | Kindersicherung ein, Kindersicherung aus, Wasser bestätigt, Keine Wasserwarnung |
-| Warnung: nicht ausgeführt, behebbar | schwarz auf Gelb | Tür nicht geschlossen, Türsensor ohne Meldung, Verdampfer nachfüllen, Wert nicht zulässig, Keine Reaktion (nur Web); bei der Code-Eingabe „Falscher Code“ und „Codes ungleich“ |
+| Warnung: nicht ausgeführt, behebbar | schwarz auf Gelb | Tür offen, Türsensor ohne Meldung, Verdampfer nachfüllen, Wert nicht zulässig, Keine Reaktion (nur Web); bei der Code-Eingabe „Falscher Code“ und „Codes ungleich“ |
 | Störung: Anlage nicht erreichbar | weiß auf Rot | Keine Verbindung zur Leistungseinheit |
 
 ## 12. Kindersicherung

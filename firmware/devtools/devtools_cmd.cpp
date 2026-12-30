@@ -42,7 +42,7 @@ static void ctlCommand(const String& l) {
     ViewModel v = buildViewModel(s);
     Con.printf("# ctl state=%s prog=%s tist=%.1f hist=%.0f tsoll=%.0f hsoll=%.0f rest=%s ungel=%d fehler=%u plant=%s speed=%u nicht_gesendet=%lu\n",
                name(s.state), name(s.program), (double)s.tIst, (double)s.hIst, (double)s.tSoll, (double)s.hSoll, v.restzeit,
-               s.ungeluefet ? 1 : 0, s.fehler, ci.sim ? "sim" : "bus-beobachtung", ci.speed, (unsigned long)ci.suppressed);
+               s.ungeluefet ? 1 : 0, s.fehler, ci.sim ? "SIM" : "OBSERVATION", ci.speed, (unsigned long)ci.suppressed);
     return;
   }
   const Source src = Source::INTERN;   // DevTools-Befehle: kein Ergebnis an die UIs

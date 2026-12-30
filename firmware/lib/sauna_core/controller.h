@@ -33,6 +33,7 @@ class SaunaController {
   void switchOff(uint32_t now);                       // -> WARTET_AUF_LÜFTUNG, Merker setzen
   void startVent(uint32_t now);
   void setMerker(bool v);
+  void lichtSetzen(bool an, uint32_t now);          // Licht-Auftrag an die LE (einmalig, PlantCommand.lichtNr)
   bool humidWanted() const { return hSoll_ > 0; }
   bool reached(const PlantStatus& ps) const;
   void syncPlant(const PlantStatus& ps, uint32_t now);
@@ -86,12 +87,21 @@ class SaunaController {
   bool reachedPending_ = false;
   bool ungeluefet_ = false;
   uint8_t letzterGang_ = 2;               // zuletzt bis BETRIEBSBEREIT gekommener Gang: 1 Heiß, 2 Feucht (Vorgabe); NVS
+  void naechstesVorlegen();               // Zeitstart aus: Programm auf das "Nächster"-Programm stellen
   void merkeGang();                       // beim Erreichen von BETRIEBSBEREIT: Gang merken, bei Änderung speichern
   bool wasserLeer_ = false;               // Wasserwarnung aktiv (Merker, bleibt bis zur Bestätigung durch den Nutzer)
   bool wasserWarn_ = false;               // Merker: die LE hat "Wasser leer" gemeldet; nur WASSER_GEFUELLT hebt ihn auf
   bool wasserIgnore_ = false;             // nach der Bestätigung: das noch anstehende Alarmbit der LE ignorieren, bis es einmal weg ist (unser 50 00) oder die Frist abläuft
   uint32_t wasserIgnoreUntilMs_ = 0;
   uint8_t wasserQuit_ = 0;                // Bestätigungen "Wasser aufgefüllt" (PlantCommand.wasserQuit)
+  static constexpr uint32_t LICHT_WARTE_MS = 15000;  // so lange zeigt der Snapshot den gewünschten statt den gemeldeten Lichtzustand
+  static constexpr uint32_t LICHT_STATUS_MS = 8000;  // vorher kann der gemeldete Zustand noch von vor dem Befehl stammen (Statusabfrage alle 6 s)
+  bool lichtSoll_ = false;
+  uint8_t lichtNr_ = 0;
+  bool lichtOffen_ = false;               // Auftrag noch nicht von der LE bestätigt
+  uint32_t lichtBisMs_ = 0;
+  bool lichtTimer_ = false;               // Automatik: Licht nach Programmende ausschalten
+  uint32_t lichtAusMs_ = 0;
   bool adoptSeen_ = false;
   uint32_t adoptSeenMs_ = 0;
   bool leRan_ = false;                    // die LE hat in diesem Programm "Ofen ein" gemeldet

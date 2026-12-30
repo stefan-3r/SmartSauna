@@ -27,7 +27,7 @@ Zum Steuern des Ofens muss der Schreibmodus eingeschaltet sein (siehe unten). T�
 
 **Stand:** läuft täglich an der Sauna des Autors (ein Harvia Combi mit Griffin-Bedienteil). Alles andere ist ungetestet. Optionale Teile (Reed-Türkontakt, Ofen ohne Verdampfer) sind als ungetestet gekennzeichnet. Umgesetzt mit Hilfe von Claude Code, siehe [Entstehung](#entstehung).
 
-> ⚠️ **Sicherheit.** Die Leistungseinheit schaltet 400 V und enthält den Übertemperaturschutz. Du arbeitest nur am Kleinspannungs-Stecker des Bedienteils, nie in der Leistungseinheit. Dieses Projekt ist **keine** Sicherheitseinrichtung. Lies vor dem Bau [SAFETY.de.md](SAFETY.de.md). Das Steuern des Ofens (Schreibmodus) ist **standardmäßig aus** und muss bewusst eingeschaltet werden, siehe [firmware/write_mode.ini](firmware/write_mode.ini).
+> ⚠️ **Sicherheit.** Die Leistungseinheit schaltet 400 V und enthält den Übertemperaturschutz. Du arbeitest nur am Kleinspannungs-Stecker des Bedienteils, nie in der Leistungseinheit. Dieses Projekt ist **keine** Sicherheitseinrichtung. Lies vor dem Bau [SAFETY.de.md](SAFETY.de.md). Das Steuern des Ofens (Schreibmodus) ist **standardmäßig aus** und muss bewusst eingeschaltet werden, siehe `[write_mode]` in [firmware/platformio.ini](firmware/platformio.ini).
 
 ## Bilder
 ![Display-Oberfläche](docs/img/ui-display.de.png)
@@ -59,6 +59,8 @@ python3 -I firmware/scripts/fw.py build --env d1mini32_display       # bauen
 python3 -I firmware/scripts/fw.py usb --env d1mini32_display         # erster Flash per USB, danach OTA
 ```
 Optionen (Build-Flags unter `[sauna_options]` in [firmware/platformio.ini](firmware/platformio.ini), siehe [firmware/include/config.h](firmware/include/config.h)): Reed-Türkontakt (ungetestet), NTP-Server, WLAN/MQTT in `secrets.h`. Öfen ohne Verdampfer: `-DHAS_STEAMER=0` (ein Programm „Start“, keine Feuchte; in Host-Tests und Simulator geprüft, nicht an einem echten Ofen). Es gibt keine fertigen Binaries (WLAN- und OTA-Passwort sind einkompiliert); du baust selbst mit PlatformIO.
+
+Ohne Lüfter oder Licht: `-DHAS_FAN=0`, `-DHAS_LIGHT=0` (gleicher Prüfstand).
 
 ## Mitmachen, Support, Platinen
 Pull Requests sind willkommen, siehe [CONTRIBUTING.de.md](CONTRIBUTING.de.md). Es ist ein Freizeitprojekt: **kein Support, keine Antwortzeit.** Issues dürfen unbeantwortet bleiben.

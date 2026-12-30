@@ -18,6 +18,8 @@ Ungültige Ist-Werte werden nicht gesendet (der letzte Wert bleibt stehen; `safe
 **Lüftung offen:** `status/ventilation_pending` ist der im Flash gespeicherte Merker "ungelüftet" (gesetzt beim Ausschalten, gelöscht bei Überspringen, Abbrechen und Ablauf des Lüftens, übersteht Neustart). Er ist nicht dasselbe wie der Zustand `WAITING_FOR_VENTILATION`: er bleibt auch gesetzt, wenn in der Wartezeit ein neues Programm startet.
 **Sicherheit:** `safety/door_open` (`null` ohne Türsensor oder bei unbekanntem Zustand), `safety/water_empty` (Wasser leer, von der Leistungseinheit gemeldet; bleibt `true` bis zur Bestätigung mit `cmd/water_refilled` oder am Gerät, sperrt nur den Feuchtebetrieb), `safety/bus_ok`. Die Firmware prüft Tür, Bus und Wasser beim Start ohnehin und antwortet mit `DOOR_OPEN`, `DOOR_UNKNOWN`, `BUS_FAILED` oder `WATER_EMPTY`; ioBroker kann zusätzlich vor dem Befehl selbst prüfen (doppelte Sicherheit).
 
+`GET /state` des ESP ist genauso gegliedert: `sauna/status/state` steht dort unter `status.state`, mit denselben Werten (Zahlen und Wahrheitswerte als JSON-Typen). `debug` und die Diagnosefelder daneben gehören nicht zum Vertrag.
+
 <!-- OBJEKTE:START -->
 ### Zustand (Firmware → Broker, retained)
 
@@ -28,8 +30,8 @@ Ungültige Ist-Werte werden nicht gesendet (der letzte Wert bleibt stehen; `safe
 | `sauna/status/state` | string |  | Zustand | Betriebszustand der Steuerung Werte: `OFF` = Aus, `WAITING_FOR_VENTILATION` = Wartet auf Lüftung, `HEATING_UP` = Heizt auf, `READY` = Betriebsbereit, `VENTILATING_REHEATING` = Lüftet und heizt nach. |
 | `sauna/status/program` | string |  | Programm | Laufendes Programm Werte: `NONE` = Keines, `HOT` = Heiß, `HUMID` = Feucht, `CUSTOM` = Frei. |
 | `sauna/status/ventilation_pending` | boolean |  | Lüftung offen | true: Sauna wurde benutzt und noch nicht gelüftet (übersteht Neustart) |
-| `sauna/status/sync` | string |  | Abgleich mit Leistungseinheit | OK: die Leistungseinheit hat den letzten Befehl umgesetzt, PENDING: sie setzt ihn noch um (Ofen, Verdampfer, Lüften; Display und Web blinken), FAULT: sie setzt ihn nach 45 s nicht um. Nur im Schreibmodus (bus-live), sonst immer OK. Für Meldungen (READY, Ansage) auf OK warten Werte: `OK` = im Soll, `PENDING` = wird umgesetzt, `FAULT` = nicht umgesetzt. |
-| `sauna/status/plant` | string |  | Betriebsart | bus-live: Schreibmodus aktiv (ESP steuert die LE), bus-observation: nur Beobachtung am echten Bus, sim: Simulation |
+| `sauna/status/sync` | string |  | Abgleich mit Leistungseinheit | OK: die Leistungseinheit hat den letzten Befehl umgesetzt, PENDING: sie setzt ihn noch um (Ofen, Verdampfer, Lüften; Display und Web blinken), FAULT: sie setzt ihn nach 45 s nicht um. Nur im Schreibmodus (LIVE), sonst immer OK. Für Meldungen (READY, Ansage) auf OK warten Werte: `OK` = im Soll, `PENDING` = wird umgesetzt, `FAULT` = nicht umgesetzt. |
+| `sauna/status/plant` | string |  | Betriebsart | LIVE: Schreibmodus aktiv (ESP steuert die LE), OBSERVATION: nur Beobachtung am echten Bus, SIM: Simulation |
 | `sauna/climate/temperature_actual` | number | °C | Temperatur Ist | Gemessene Temperatur, bei ungültigem Wert keine Nachricht (alter Wert bleibt), höchstens alle 10 s |
 | `sauna/climate/humidity_actual` | number | % | Feuchte Ist | Gemessene Feuchte, bei ungültigem Wert keine Nachricht (alter Wert bleibt), höchstens alle 10 s |
 | `sauna/climate/temperature_target` | number | °C | Temperatur Soll | Zieltemperatur des laufenden Programms, 0 wenn aus |
@@ -45,10 +47,11 @@ Ungültige Ist-Werte werden nicht gesendet (der letzte Wert bleibt stehen; `safe
 | `sauna/schedule/program` | string |  | Zeitstart Programm | Programm des Zeitstarts Werte: `HOT` = Heiß, `HUMID` = Feucht. |
 | `sauna/schedule/start_at` | string |  | Zeitstart Startzeit | Errechnete Startzeit HH:MM (Zielzeit minus Heizprognose, höchstens einmal je Minute); -- wenn nicht scharf |
 | `sauna/schedule/auto_started` | boolean |  | Zeitstart hat gestartet | true: das laufende Programm hat der Zeitstart gestartet (fällt mit dem Programmende; für eine Benachrichtigung auf true reagieren) |
-| `sauna/schedule/result` | string |  | Zeitstart Ergebnis | Ergebnis des letzten Versuchs; EXPIRED_*: der Start ist ausgefallen und der Zeitstart schaltet sich aus (kein Nachholen) Werte: `NONE` = Kein Ergebnis, `STARTED` = Gestartet, `EXPIRED_STATE` = Verfallen: falscher Zustand, `EXPIRED_DOOR` = Verfallen: Tür offen, `EXPIRED_WATER` = Verfallen: Wasser leer, `EXPIRED_BUS` = Verfallen: Bus ausgefallen, `EXPIRED_VALUE` = Verfallen: Wert unzulässig. |
+| `sauna/schedule/result` | string |  | Zeitstart Ergebnis | Ergebnis des letzten Versuchs; EXPIRED_*: der Start ist ausgefallen und der Zeitstart schaltet sich aus (kein Nachholen) Werte: `NONE` = Kein Ergebnis, `STARTED` = Gestartet, `EXPIRED_STATE` = Verfallen: Sauna lief schon, `EXPIRED_DOOR` = Verfallen: Tür offen, `EXPIRED_WATER` = Verfallen: Wasser leer, `EXPIRED_BUS` = Verfallen: Bus ausgefallen, `EXPIRED_VALUE` = Verfallen: Wert unzulässig. |
 | `sauna/output/heater` | boolean |  | Ofen | Ofen-Schaltbit der Leistungseinheit (Befehl an; nicht das Heizbit, das beim Regeln auf Soll abfällt) |
 | `sauna/output/steamer` | boolean |  | Verdampfer | Verdampfer-Schaltbit der Leistungseinheit (nicht das Heizbit) |
 | `sauna/output/fan` | boolean |  | Lüfter | Lüfter an |
+| `sauna/output/light` | boolean |  | Licht | Saunalicht an (Ausgang der Leistungseinheit) |
 | `sauna/safety/door_open` | boolean |  | Tür offen | true: Tür offen, false: zu, null: kein Türsensor oder Zustand unbekannt (in.door zu lange nicht gekommen oder unknown). Fernstart (MQTT, Web) wird bei offen und unbekannt abgelehnt, das Display nicht |
 | `sauna/safety/water_empty` | boolean |  | Wasser leer | true: Wassertank leer, Feuchtebetrieb gesperrt |
 | `sauna/safety/idle_shutdown` | boolean |  | Leerlauf-Abschaltung | true: die Sauna hat sich selbst ausgeschaltet, weil im Fenster von Start + 10 min bis Bereit + 30 min niemand die Tür geöffnet hat (braucht Türsensor); false beim nächsten Start (für eine Benachrichtigung auf true reagieren) |
@@ -74,6 +77,7 @@ Ungültige Ist-Werte werden nicht gesendet (der letzte Wert bleibt stehen; `safe
 | `sauna/cmd/skip_ventilation` | boolean |  | Lüften überspringen | true: Wartezeit beenden ohne zu lüften Beispiel: `true` |
 | `sauna/cmd/cancel_ventilation` | boolean |  | Lüften abbrechen | true: laufende Lüftung abbrechen Beispiel: `true` |
 | `sauna/cmd/water_refilled` | boolean |  | Wasser aufgefüllt | true: Wasserbehälter ist wieder gefüllt (hebt die Wasserwarnung auf, die Feuchte läuft neu an; ohne Warnung WRONG_STATE) Beispiel: `true` |
+| `sauna/cmd/light` | boolean |  | Licht schalten | true: Saunalicht an, false: aus Beispiel: `true` |
 | `sauna/cmd/eta_model` | boolean |  | Vorhersage-Modell | true: Heizmodell für die Vorhersage einschalten, false: aus (bleibt nach Neustart erhalten) Beispiel: `true` |
 | `sauna/cmd/schedule_enabled` | boolean |  | Zeitstart scharf | true: Zeitstart scharf schalten (einmalig, startet bei bereits laufendem Zeitfenster sofort), false: aus Beispiel: `true` |
 | `sauna/cmd/schedule_time` | string |  | Zeitstart Zielzeit | Zielzeit "bereit um" als HH:MM (24 h) Beispiel: `06:30` |
@@ -122,6 +126,8 @@ Der Türsensor hängt nicht an der Firmware: ein externes System (z. B. eine Sma
   Gilt nur beim Start; Lüften und laufender Betrieb bleiben unberührt.
 - Der Eingang ist nur aktiv, wenn die Firmware mit `DOOR_SENSOR_MQTT=1` gebaut ist (`include/config.h`); sonst gilt "kein Sensor" und keine Türprüfung.
 - **Ofen ohne Verdampfer** (`-DHAS_STEAMER=0`): Befehle mit Feuchte (`START` mit `FEUCHT`/Feuchte > 0, `SET_HUMIDITY`, Zeitstart-Programm `HUMID`) antworten mit `VALUE_INVALID`; Feuchte-Topics bleiben, zeigen aber nur Messwerte.
+- **Ohne Lüfter** (`-DHAS_FAN=0`): `ventilate_now`, `skip_ventilation` und `cancel_ventilation` antworten mit `VALUE_INVALID`; `output/fan` wird nicht gesendet.
+- **Ohne Licht** (`-DHAS_LIGHT=0`): `light` antwortet mit `VALUE_INVALID`; `output/light` wird nicht gesendet.
 - **Reed-Türkontakt direkt am ESP (ungetestet):** `-DDOOR_SENSOR_PIN=<GPIO>` (J5: IN1 = 34, IO4, IO13), `DOOR_SENSOR_CLOSED_LEVEL` (Pegel bei geschlossener Tür, Standard 1 für IN1 mit Schließer-Reed gegen GND) und `DOOR_SENSOR_PULLUP=1` für IO4/IO13. Entprellung 100 ms; mit Reed wird `in/door` ignoriert. `safety/door_open` und die Sperren gelten wie beim MQTT-Eingang.
 
 ## Simulation (DevTools `plant sim`)
@@ -140,7 +146,7 @@ Ergebnisse: `OK`, `WRONG_STATE`, `DOOR_OPEN`, `DOOR_UNKNOWN`, `WATER_EMPTY`, `BU
 - **Retained Befehle werden nie ausgeführt** (ein alter Befehl würde sonst bei jeder Verbindung erneut starten). Manche Smart-Home-Adapter senden Schreibzugriffe immer mit RETAIN=1; dann kämen gespeicherte `cmd/*`-Werte beim Verbinden als frische Befehle an, die Firmware ignoriert sie deshalb.
 - Befehle laufen durch dieselbe Prüfung wie Display und Web: Tür nur beim Start und nur für Fernstart (offen oder unbekannt abgelehnt, Display ausgenommen), Wasser leer, Grenzen, Summe Temperatur + Feuchte ≤ 140, kein Start bei ausgefallenem Bus. Die UI-Regel
   "anderer Wert wird verringert" gilt **nicht** für MQTT: überschreitende Werte werden abgelehnt (`VALUE_INVALID`), der Absender sieht das in `result`.
-- Befehle wirken auf die Sauna nur im Schreibmodus (`status/plant` = `bus-live`). Er ist in der veröffentlichten Fassung aus (`firmware/write_mode.ini`, [SAFETY](../../SAFETY.de.md)). Ohne ihn (`bus-observation`) folgt die Sauna den Befehlen nicht; die Steuerung rechnet nur mit.
+- Befehle wirken auf die Sauna nur im Schreibmodus (`status/plant` = `LIVE`). Er ist in der veröffentlichten Fassung aus (`[write_mode]` in `firmware/platformio.ini`, [SAFETY](../../SAFETY.de.md)). Ohne ihn (`OBSERVATION`) folgt die Sauna den Befehlen nicht; die Steuerung rechnet nur mit.
 - Zugriff auf den Broker (Benutzer/Passwort, ACL auf `sauna/#`) liegt beim Betreiber; unverschlüsselt im LAN.
 
 

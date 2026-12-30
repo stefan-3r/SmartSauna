@@ -1,8 +1,6 @@
 // Erzeugt aus objekte.json (einzige Quelle) die Objekttabelle in docs/de/mqtt.md und das ioBroker-Skript.
-// Aufruf: node tools/iobroker/gen.mjs [--check] [--iob]
-//   --check: nichts schreiben, Exit 1 bei Abweichung (auch gegen die Kopie in einem Skript-Repo, falls vorhanden)
-//   --iob:   erzeugte Datei zusätzlich in ein eigenes ioBroker-Skript-Repo kopieren (Pfad: $IOBROKER_JS oder ../iobroker-js,
-//            Zieldatei common/Haushalt/Sauna_MQTT_Objekte.js)
+// Aufruf: node tools/iobroker/gen.mjs [--check]
+//   --check: nichts schreiben, Exit 1 bei Abweichung
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 const dir = dirname(fileURLToPath(import.meta.url));
 const root = join(dir, '..', '..');
 const check = process.argv.includes('--check');
-const iobKopieren = process.argv.includes('--iob');
 const src = JSON.parse(readFileSync(join(dir, 'objekte.json'), 'utf8'));
 const alle = [...src.zustand, ...src.befehle];
 
@@ -109,26 +106,11 @@ const iobPfad = join(dir, 'sauna-mqtt-objekte.js');
 const iobNeu = iobSkript();
 let iobAlt = ''; try { iobAlt = readFileSync(iobPfad, 'utf8'); } catch {}
 
-const iobRepo = process.env.IOBROKER_JS ?? join(root, '..', 'iobroker-js');
-const iobKopie = join(iobRepo, 'common', 'Haushalt', 'Sauna_MQTT_Objekte.js');
-const kopieDa = existsSync(iobKopie);
-const kopieAlt = kopieDa ? readFileSync(iobKopie, 'utf8') : '';
-
 if (check) {
   const ok = mdNeu === md && iobNeu === iobAlt;
-  const kopieOk = !kopieDa || kopieAlt === iobNeu;
   console.log(ok ? 'aktuell' : 'ABWEICHUNG: node tools/iobroker/gen.mjs ausführen');
-  if (!kopieDa) console.log('iobroker-js-Kopie nicht geprüft (Repo nicht gefunden, $IOBROKER_JS setzen)');
-  else if (!kopieOk) console.log('ABWEICHUNG iobroker-js-Kopie: node tools/iobroker/gen.mjs --iob ausführen und dort committen/deployen');
-  process.exit(ok && kopieOk ? 0 : 1);
+  process.exit(ok ? 0 : 1);
 }
 writeFileSync(mdPfad, mdNeu);
 writeFileSync(iobPfad, iobNeu);
 console.log('geschrieben: docs/de/mqtt.md (Tabelle), tools/iobroker/sauna-mqtt-objekte.js');
-if (iobKopieren) {
-  if (!kopieDa) { console.error('iobroker-js-Repo nicht gefunden: ' + iobKopie); process.exit(2); }
-  writeFileSync(iobKopie, iobNeu);
-  console.log('kopiert nach ' + iobKopie + ' (dort committen und deployen)');
-} else if (kopieDa && kopieAlt !== iobNeu) {
-  console.log('ERINNERUNG: Kopie im iobroker-js-Repo ist veraltet, mit --iob aktualisieren.');
-}

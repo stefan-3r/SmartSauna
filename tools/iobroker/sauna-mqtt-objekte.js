@@ -79,7 +79,7 @@ const OBJEKTE = {
   },
   "status.sync": {
     "name": "Abgleich mit Leistungseinheit",
-    "desc": "OK: die Leistungseinheit hat den letzten Befehl umgesetzt, PENDING: sie setzt ihn noch um (Ofen, Verdampfer, Lüften; Display und Web blinken), FAULT: sie setzt ihn nach 45 s nicht um. Nur im Schreibmodus (bus-live), sonst immer OK. Für Meldungen (READY, Ansage) auf OK warten",
+    "desc": "OK: die Leistungseinheit hat den letzten Befehl umgesetzt, PENDING: sie setzt ihn noch um (Ofen, Verdampfer, Lüften; Display und Web blinken), FAULT: sie setzt ihn nach 45 s nicht um. Nur im Schreibmodus (LIVE), sonst immer OK. Für Meldungen (READY, Ansage) auf OK warten",
     "type": "string",
     "role": "text",
     "read": true,
@@ -92,7 +92,7 @@ const OBJEKTE = {
   },
   "status.plant": {
     "name": "Betriebsart",
-    "desc": "bus-live: Schreibmodus aktiv (ESP steuert die LE), bus-observation: nur Beobachtung am echten Bus, sim: Simulation",
+    "desc": "LIVE: Schreibmodus aktiv (ESP steuert die LE), OBSERVATION: nur Beobachtung am echten Bus, SIM: Simulation",
     "type": "string",
     "role": "text",
     "read": true,
@@ -250,7 +250,7 @@ const OBJEKTE = {
     "states": {
       "NONE": "Kein Ergebnis",
       "STARTED": "Gestartet",
-      "EXPIRED_STATE": "Verfallen: falscher Zustand",
+      "EXPIRED_STATE": "Verfallen: Sauna lief schon",
       "EXPIRED_DOOR": "Verfallen: Tür offen",
       "EXPIRED_WATER": "Verfallen: Wasser leer",
       "EXPIRED_BUS": "Verfallen: Bus ausgefallen",
@@ -278,6 +278,15 @@ const OBJEKTE = {
   "output.fan": {
     "name": "Lüfter",
     "desc": "Lüfter an",
+    "type": "boolean",
+    "role": "indicator",
+    "read": true,
+    "write": false,
+    "influx": true
+  },
+  "output.light": {
+    "name": "Licht",
+    "desc": "Saunalicht an (Ausgang der Leistungseinheit)",
     "type": "boolean",
     "role": "indicator",
     "read": true,
@@ -453,6 +462,14 @@ const OBJEKTE = {
     "desc": "true: Wasserbehälter ist wieder gefüllt (hebt die Wasserwarnung auf, die Feuchte läuft neu an; ohne Warnung WRONG_STATE)",
     "type": "boolean",
     "role": "button",
+    "read": false,
+    "write": true
+  },
+  "cmd.light": {
+    "name": "Licht schalten",
+    "desc": "true: Saunalicht an, false: aus",
+    "type": "boolean",
+    "role": "switch",
     "read": false,
     "write": true
   },

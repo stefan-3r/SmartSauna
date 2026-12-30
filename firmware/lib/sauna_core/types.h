@@ -25,7 +25,8 @@ enum class CmdType : uint8_t {
   SET_MODELL,         // Vorhersage per Heizmodell an/aus (minuten 1/0), jederzeit; persistent
   ZEIT_AN,            // Zeitstart scharf/aus (minuten 1/0); scharf setzen startet bei bereits laufendem Zeitfenster sofort
   ZEIT_UHR,           // Zielzeit "bereit um" als Minuten seit Mitternacht (0..1439)
-  ZEIT_PROG           // Programm des Zeitstarts: HEISS oder FEUCHT
+  ZEIT_PROG,          // Programm des Zeitstarts: HEISS oder FEUCHT
+  LICHT               // Saunalicht an/aus (minuten 1/0), jederzeit
 };
 
 // Befehl (POD, Transport per Queue). Quelle ist für Anzeige/Log, nicht für die Prüfung: alle Quellen laufen durch dieselbe Prüfung.
@@ -47,6 +48,7 @@ struct Cmd {
   static Cmd zeitAn(bool an, Source s) { Cmd c = simple(CmdType::ZEIT_AN, s); c.minuten = an ? 1 : 0; return c; }
   static Cmd zeitUhr(uint32_t minVonMitternacht, Source s) { Cmd c = simple(CmdType::ZEIT_UHR, s); c.minuten = minVonMitternacht; return c; }
   static Cmd zeitProg(Program p, Source s) { Cmd c = simple(CmdType::ZEIT_PROG, s); c.program = p; return c; }
+  static Cmd licht(bool an, Source s) { Cmd c = simple(CmdType::LICHT, s); c.minuten = an ? 1 : 0; return c; }
   static Cmd modell(bool an, Source s) { Cmd c = simple(CmdType::SET_MODELL, s); c.minuten = an ? 1 : 0; return c; }
   static Cmd feuchte(float h, Source s) { Cmd c = simple(CmdType::SET_FEUCHTE, s); c.hSoll = h; return c; }
 };
@@ -75,6 +77,7 @@ struct PlantStatus {
   bool valid = false;            // Bus lebt, Werte frisch
   float tIst = NAN, hIst = NAN;
   bool ofen = false, verdampfer = false, luefter = false;
+  bool licht = false;
   bool heiztOfen = false, heiztVerdampfer = false;   // Heizbits (Antwort auf 64, Byte 2: 0x04/0x08): Heizung gerade an; Schaltbit an + Heizbit aus = Ziel erreicht oder Wasser leer
   bool wasserLeer = false;       // Alarm der LE: Wasserbehälter leer
   // Für die Übernahme eines laufenden Programms nach dem Neustart (SaunaController::adopt); NAN = unbekannt. Sollwerte (tSoll/hSoll) sind nur
@@ -92,6 +95,9 @@ struct PlantCommand {
   bool luefter = false;
   uint16_t dauerMin = 0;         // verbleibende Programmdauer (Minuten) ab dem Befehl; die Leistungseinheit beendet danach selbst (Totmannfunktion). Nicht Teil des Vergleichs
   uint8_t wasserQuit = 0;        // zählt "Wasser aufgefüllt": jede Erhöhung = einmal Verdampfer aus und wieder ein wie am Bedienteil (quittiert den Wasseralarm der LE)
+  // Licht ist kein Sollwert, sondern ein Einmal-Auftrag (nicht Teil des Vergleichs): er weckt keine ruhende Sitzung und lässt Ofen und Verdampfer unberührt
+  bool licht = false;
+  uint8_t lichtNr = 0;           // jede Änderung = "licht" einmal an die LE bringen
   bool operator==(const PlantCommand& o) const {
     return mode == o.mode && tSoll == o.tSoll && hSoll == o.hSoll && luefter == o.luefter && wasserQuit == o.wasserQuit;
   }
@@ -186,6 +192,8 @@ struct Config {
   // "Ziel erreicht": Toleranz und Mindestdauer
   float zielToleranz = 0.0f;
   uint32_t zielHaltenMs = 0;
+  // Neue Felder nur am Ende anhängen (gespeicherte Blobs bleiben lesbar, nvs_storage.h)
+  int32_t lichtNachMin = 10;    // Licht-Automatik: an beim Start, aus so viele Minuten nach Programmende (0 = mit dem Ende); -1 = Automatik aus
 };
 
 // Unveränderlicher Stand für alle Frontends.
@@ -213,6 +221,7 @@ struct SaunaSnapshot {
   bool tuerOffen = false;
   bool ofen = false, verdampfer = false, luefter = false;
   bool heiztOfen = false, heiztVerdampfer = false;   // Heizbits der LE (Anzeige: Symbol gefüllt)
+  bool licht = false;              // Saunalicht (LE; kurz nach einem Befehl der gewünschte Zustand)
   bool zeitAn = false;             // Zeitstart scharf
   uint8_t zeitProg = 1;            // 1 Heiß, 2 Feucht
   uint16_t zeitMin = 18 * 60;      // Zielzeit (Minuten seit Mitternacht)

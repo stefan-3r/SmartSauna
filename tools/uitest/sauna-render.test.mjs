@@ -45,7 +45,7 @@ test('AUS: Starttasten zeigen die Programmwerte, bei Wasser leer statt der Feuch
 
 test('Listen: scrollbarer Container, ab 6 Zeilen kompakt (System)', () => {
   const sys = render(SCENARIOS['System']);
-  assert.match(sys, /<div class="lst kompakt">/); assert.equal(count(sys, /data-k="item"/g), 8);   // 6 Zeilen + Kindersicherung + Neustart-Taster
+  assert.match(sys, /<div class="lst kompakt">/); assert.equal(count(sys, /data-k="item"/g), 9);   // 7 Zeilen + Kindersicherung + Neustart-Taster
   assert.match(render(SCENARIOS['Programm wählen']), /<div class="lst">/);   // 3 Zeilen: normale Höhe
   assert.match(html, /\.lst\{[^}]*overflow-y:auto/);                          // wirklich scrollbar
   assert.match(html, /\.lst\.kompakt \.zeile\{min-height:46px/);
@@ -66,7 +66,7 @@ test('Betrieb: Karten mit Ist- und Zielwerten, Restzeit, Aus ohne Bestätigung',
   const h = render(SCENARIOS['AUFHEIZEN Heiß']);   // Heiß: Feuchte inaktiv, grau, ohne Karte, Ziel und Tipp
   assert.match(h, /class="karte off"/); assert.ok(!/data-n="1"/.test(h)); assert.ok(!/Ziel \d+ %/.test(h));
   const b = render(SCENARIOS['BETRIEBSBEREIT Feucht']);
-  assert.match(b, /bereit/); assert.match(b, />2:12</); assert.match(b, /Ziel 55 °C/);
+  assert.match(b, /Bereit/); assert.match(b, />2:12</); assert.match(b, /Ziel 55 °C/);
   const d = render({ ...SCENARIOS['BETRIEBSBEREIT Feucht'], istT: '105', sollT: '105' });   // dreistellige Temperatur: nur dort kleinere Schrift
   assert.match(d, /font-size:48px">105/); assert.match(d, /font-size:68px">2:12/);
 });
@@ -79,7 +79,7 @@ test('Lüften: Countdown, Abbrechen statt Aus', () => {
 test('Störung: rote Leiste nur mit Warndreieck, kein Text, Werte als veraltet', () => {
   const h = render(SCENARIOS['Störung (Bus weg)']);
   assert.match(h, /class="bar red"/); assert.match(h, /kz stale/);
-  assert.ok(!/Keine Verbindung zur Leistungseinheit|Werte veraltet|>Störung</.test(h));
+  assert.ok(!/Keine Verbindung zur Leistungseinheit|Werte veraltet|>Störung</.test(h.replace(/aria-label="[^"]*"/g, '')));
   assert.match(h, /data-k="status" data-n="0"[^>]*><svg class="ico "><use href="#achtung"/);
 });
 
@@ -88,9 +88,17 @@ test('Leiste: jedes Symbol auf der Startseite führt mit Zeilenindex zur Info', 
   assert.match(h, /data-k="status" data-n="1"[^>]*><svg class="ico "><use href="#wasser-leer"/);
   assert.match(h, /data-k="status" data-n="2"[^>]*><svg class="ico "><use href="#tuer-offen"/);
   assert.match(h, /class="ib nok" data-k="status" data-n="3"[^>]*><svg class="ico "><use href="#wlan-x"/);
-  assert.match(h, /data-k="status" data-n="5"[^>]*><svg class="ico "><use href="#mqtt"/);   // MQTT ok: schwarz, immer da
+  assert.ok(!/href="#mqtt"/.test(h));                                                        // mit Warnsymbolen weicht "MQTT ok" der Lampe
+  assert.match(render({ ...SCENARIOS['AUS'], lampe: false, wasser: true }), /data-k="status" data-n="5"[^>]*><svg class="ico "><use href="#mqtt"/);
   const ok = render(SCENARIOS['AUS']);                                                       // auch bei ok antippbar
   assert.match(ok, /data-n="3"[^>]*><svg class="ico "><use href="#wlan"/); assert.ok(!/wasser-leer|tuer-offen/.test(ok));
+});
+
+test('Leiste: Lampe nur auf der Startseite und nur mit Licht', () => {
+  assert.match(render(SCENARIOS['AUS']), /data-k="licht" aria-pressed="false"[^>]*><svg class="ico "><use href="#lampe"/);
+  assert.match(render(SCENARIOS['AUS mit Licht an']), /aria-pressed="true"[^>]*><svg class="ico "><use href="#lampe-an"/);
+  assert.ok(!/data-k="licht"/.test(render(SCENARIOS['System'])));
+  assert.ok(!/data-k="licht"/.test(render({ ...SCENARIOS['AUS'], lampe: false })));
 });
 
 test('Leiste: WLAN und MQTT getrennt grau und durchgestrichen, MQTT nur wenn aktiv', () => {
@@ -170,7 +178,7 @@ test('Texte vom Gerät werden maskiert (kein HTML-Einschleusen)', () => {
 test('Fußzeile: Beobachtung, Nur lesen, Analyse-Link nur im DevMode', () => {
   assert.match(foot(BASE), /Beobachtung/); assert.match(foot(BASE), /href="\/analyse"/);
   assert.match(foot({ ...BASE, rw: false }), /Nur lesen/); assert.ok(!/analyse/.test(foot({ ...BASE, dev: false })));
-  assert.match(foot({ ...BASE, plant: 'sim' }), /Simulation/);
+  assert.match(foot({ ...BASE, plant: 'SIM' }), /Simulation/);
 });
 
 test('Info: nur die Zeile "Wasser leer" ist antippbar (Wasser aufgefüllt bestätigen)', () => {
@@ -252,7 +260,7 @@ test('ohne Verdampfer (steam:false): eine Starttaste "Start", keine Feuchte in S
 
 test('Kindersicherung: Ziffernfeld, Punkte, Sperre ohne Tasten, Schloss in der Leiste', () => {
   const h = render(SCENARIOS['Kindersicherung: Code eingeben']);
-  assert.equal(count(h, /data-k="pin"/g), 11); assert.equal(count(h, /<i class="on">/g), 2); assert.match(h, /data-k="back"/); assert.match(h, /Heiß starten/);
+  assert.equal(count(h, /data-k="pin"/g), 11); assert.equal(count(h, /<i class="on">/g), 2); assert.match(h, /data-k="back"/); assert.match(h, /Kindersicherung/);
   assert.match(render(SCENARIOS['Kindersicherung: falscher Code']), /class="sub err">Falscher Code/);
   const z = render(SCENARIOS['Kindersicherung: gesperrt']);
   assert.ok(!/data-k="pin"/.test(z)); assert.match(z, /Gesperrt<b>4:37</);

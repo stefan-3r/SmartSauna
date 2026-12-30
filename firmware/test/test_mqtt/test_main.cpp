@@ -124,7 +124,7 @@ void test_publisher_voll_dann_nur_aenderungen_und_drosselung() {
   SaunaSnapshot s;
   s.tIst = 25.84f; s.hIst = 41.0f;
   MqttMsg m[StatePublisher::FIELDS];
-  size_t n = p.update(s, "bus-observation", SYS, 1000, m, StatePublisher::FIELDS);
+  size_t n = p.update(s, "OBSERVATION", SYS, 1000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL(StatePublisher::FIELDS, n);   // erster Lauf: alles
   const MqttMsg* x = find(m, n, "sauna/climate/temperature_actual");
   TEST_ASSERT_NOT_NULL(x);
@@ -142,28 +142,28 @@ void test_publisher_voll_dann_nur_aenderungen_und_drosselung() {
   TEST_ASSERT_EQUAL_STRING("192.0.2.57", find(m, n, "sauna/system/ip_address")->payload);
   TEST_ASSERT_EQUAL_STRING("403c54d", find(m, n, "sauna/system/firmware_version")->payload);
   TEST_ASSERT_TRUE(find(m, n, "sauna/system/ip_address")->retain);
-  TEST_ASSERT_EQUAL(0, p.update(s, "bus-observation", SYS, 2000, m, StatePublisher::FIELDS));   // nichts geändert
+  TEST_ASSERT_EQUAL(0, p.update(s, "OBSERVATION", SYS, 2000, m, StatePublisher::FIELDS));   // nichts geändert
 
   s.tIst = 26.3f; s.state = State::AUFHEIZEN; s.program = Program::FREI; s.restSek = 10800;
-  n = p.update(s, "bus-observation", SYS, 3000, m, StatePublisher::FIELDS);
+  n = p.update(s, "OBSERVATION", SYS, 3000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("HEATING_UP", find(m, n, "sauna/status/state")->payload);   // Zustand sofort
   TEST_ASSERT_EQUAL_STRING("CUSTOM", find(m, n, "sauna/status/program")->payload);
   TEST_ASSERT_EQUAL_STRING("RUNTIME", find(m, n, "sauna/timer/kind")->payload);
   TEST_ASSERT_NULL(find(m, n, "sauna/climate/temperature_actual"));   // Ist-Wert gedrosselt (10 s)
   TEST_ASSERT_NULL(find(m, n, "sauna/timer/remaining_seconds"));
-  n = p.update(s, "bus-observation", SYS, 11001, m, StatePublisher::FIELDS);
+  n = p.update(s, "OBSERVATION", SYS, 11001, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("26.3", find(m, n, "sauna/climate/temperature_actual")->payload);
   TEST_ASSERT_EQUAL_STRING("3:00", find(m, n, "sauna/timer/remaining_time")->payload);
   TEST_ASSERT_EQUAL_STRING("10800", find(m, n, "sauna/timer/remaining_seconds")->payload);
 
   float hGueltig = s.hIst;
   s.hIst = NAN;   // ungültiger Wert -> nichts senden (kein "null": ioBroker-Datenpunkt bliebe sonst nicht number)
-  n = p.update(s, "bus-observation", SYS, 30000, m, StatePublisher::FIELDS);
+  n = p.update(s, "OBSERVATION", SYS, 30000, m, StatePublisher::FIELDS);
   TEST_ASSERT_NULL(find(m, n, "sauna/climate/humidity_actual"));
   s.hIst = hGueltig;
 
   p.reset();      // nach Wiederverbindung wieder alles
-  TEST_ASSERT_EQUAL(StatePublisher::FIELDS, p.update(s, "bus-observation", SYS, 31000, m, StatePublisher::FIELDS));
+  TEST_ASSERT_EQUAL(StatePublisher::FIELDS, p.update(s, "OBSERVATION", SYS, 31000, m, StatePublisher::FIELDS));
 }
 
 void test_publisher_sicherheit_und_wartezustand() {
@@ -205,11 +205,11 @@ void test_publisher_sync() {
   StatePublisher p("sauna");
   SaunaSnapshot s; s.sync = SyncState::AUSSTEHEND;
   MqttMsg m[StatePublisher::FIELDS];
-  size_t n = p.update(s, "bus-live", SYS, 1000, m, StatePublisher::FIELDS);
+  size_t n = p.update(s, "LIVE", SYS, 1000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("PENDING", find(m, n, "sauna/status/sync")->payload);
-  s.sync = SyncState::OK; n = p.update(s, "bus-live", SYS, 2000, m, StatePublisher::FIELDS);
+  s.sync = SyncState::OK; n = p.update(s, "LIVE", SYS, 2000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("OK", find(m, n, "sauna/status/sync")->payload);
-  s.sync = SyncState::GESTOERT; n = p.update(s, "bus-live", SYS, 3000, m, StatePublisher::FIELDS);
+  s.sync = SyncState::GESTOERT; n = p.update(s, "LIVE", SYS, 3000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("FAULT", find(m, n, "sauna/status/sync")->payload);
 }
 
@@ -217,22 +217,22 @@ void test_publisher_bereit_um_nur_mit_modell_und_uhrzeit() {
   StatePublisher p("sauna");
   SaunaSnapshot s; s.state = State::AUFHEIZEN; s.etaSek = 1380; s.etaModell = false;
   MqttMsg m[StatePublisher::FIELDS];
-  size_t n = p.update(s, "bus-observation", SYS, 1000, m, StatePublisher::FIELDS);
+  size_t n = p.update(s, "OBSERVATION", SYS, 1000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("--", find(m, n, "sauna/status/ready_at")->payload);   // ohne aktives Modell keine Prognose
   TEST_ASSERT_EQUAL_STRING("0", find(m, n, "sauna/timer/eta_minutes")->payload);
   TEST_ASSERT_EQUAL_STRING("false", find(m, n, "sauna/status/eta_model")->payload);
   s.etaModell = true; s.modellAktiv = true;
   MqttSysInfo uhr{"192.0.2.57", "403c54d", 17 * 3600 + 50 * 60};   // 17:50
-  n = p.update(s, "bus-observation", uhr, 100000, m, StatePublisher::FIELDS);
+  n = p.update(s, "OBSERVATION", uhr, 100000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("23", find(m, n, "sauna/timer/eta_minutes")->payload);
   TEST_ASSERT_EQUAL_STRING("18:13", find(m, n, "sauna/status/ready_at")->payload);
   TEST_ASSERT_EQUAL_STRING("true", find(m, n, "sauna/status/eta_model")->payload);
   s.state = State::BETRIEBSBEREIT;   // nur beim Aufheizen
-  n = p.update(s, "bus-observation", uhr, 200000, m, StatePublisher::FIELDS);
+  n = p.update(s, "OBSERVATION", uhr, 200000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("--", find(m, n, "sauna/status/ready_at")->payload);
   MqttSysInfo ohne{"192.0.2.57", "403c54d"};   // Uhrzeit unbekannt
   s.state = State::AUFHEIZEN;
-  n = p.update(s, "bus-observation", ohne, 300000, m, StatePublisher::FIELDS);
+  n = p.update(s, "OBSERVATION", ohne, 300000, m, StatePublisher::FIELDS);
   TEST_ASSERT_NULL(find(m, n, "sauna/status/ready_at"));   // bleibt "--": keine neue Nachricht
 }
 
@@ -250,14 +250,14 @@ void test_zeitstart_befehle_und_status() {
   StatePublisher p("sauna");
   SaunaSnapshot s; s.zeitAn = true; s.zeitMin = 6 * 60 + 35; s.zeitProg = 2; s.zeitStartMin = 5 * 60 + 40;
   MqttMsg m[StatePublisher::FIELDS];
-  size_t n = p.update(s, "bus-observation", SYS, 1000, m, StatePublisher::FIELDS);
+  size_t n = p.update(s, "OBSERVATION", SYS, 1000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("true", find(m, n, "sauna/schedule/enabled")->payload);
   TEST_ASSERT_EQUAL_STRING("06:35", find(m, n, "sauna/schedule/time")->payload);
   TEST_ASSERT_EQUAL_STRING("HUMID", find(m, n, "sauna/schedule/program")->payload);
   TEST_ASSERT_EQUAL_STRING("05:40", find(m, n, "sauna/schedule/start_at")->payload);
   TEST_ASSERT_EQUAL_STRING("false", find(m, n, "sauna/schedule/auto_started")->payload);
   s.zeitAuto = true; s.zeitErg = ZE_GESTARTET; s.zeitAn = false;
-  n = p.update(s, "bus-observation", SYS, 2000, m, StatePublisher::FIELDS);
+  n = p.update(s, "OBSERVATION", SYS, 2000, m, StatePublisher::FIELDS);
   TEST_ASSERT_EQUAL_STRING("true", find(m, n, "sauna/schedule/auto_started")->payload);
   TEST_ASSERT_EQUAL_STRING("STARTED", find(m, n, "sauna/schedule/result")->payload);
 }

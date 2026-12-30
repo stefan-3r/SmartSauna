@@ -3,14 +3,17 @@ export const BASE = {
   screen: 'HOME', state: 'AUS', modus: 'KEINS', istT: '26', istH: '44', sollT: '', sollH: '', rest: '', gesamt: '', restSek: 0,
   heissInfo: '90 °C · 3:00 h', feuchtInfo: '55 °C · 75 % · 3:00 h',
   zeigeH: false, ziele: false, bT: 0, bH: 0, bZ: 0, veraltet: false, ung: false, feuchtGesperrt: false,
-  bus: false, wasser: false, tuer: false, wlan: true, mqtt: true, mqttAn: true, focus: -1, empf: 0, title: '', start: false, items: [],
-  dlg: { l: '', v: '', f: 0, c: 'SCHWARZ' }, msg: '', light: 100, plant: 'bus-beobachtung', rw: true, dev: true,
+  lampe: true, licht: false, bus: false, wasser: false, tuer: false, wlan: true, mqtt: true, mqttAn: true, focus: -1, empf: 0, title: '', start: false, items: [],
+  dlg: { l: '', v: '', f: 0, c: 'SCHWARZ' }, msg: '', light: 100, plant: 'OBSERVATION', rw: true, dev: true,
 };
 const info = (rows) => rows.map(([l, v, k]) => ({ l, v, e: false, k }));
 const m = (o) => ({ ...BASE, ...o });
 const liste = (title, items, extra = {}) => m({ screen: 'WERT_LISTE', title, items: items.map(([l, v]) => ({ l, v, e: true })), ...extra });
 export const SCENARIOS = {
   'AUS': m({}),
+  'AUS mit Licht an': m({ licht: true }),
+  'Licht, Zeitstart, Kindersicherung, Abgleich': m({ licht: true, zeit: '18:00', zeitP: 2, kisi: true, sync: 1 }),
+  'Licht, AUFHEIZEN mit Kindersicherung und Abgleich': m({ licht: true, kisi: true, sync: 1, state: 'AUFHEIZEN', modus: 'TROPFEN', istT: '48', istH: '31', sollT: '55', sollH: '75', zeigeH: true, ziele: true, bT: 80, bH: 42, rest: '2:41', gesamt: '3:00', restSek: 9660, bZ: 90 }),
   'AUS nach Heiß (Feucht empfohlen)': m({ empf: 2 }),
   'AUS nach Feucht (Heiß empfohlen)': m({ empf: 1 }),
   'AUS mit Zeitstart': m({ zeit: '18:00', zeitP: 2 }),
@@ -24,7 +27,7 @@ export const SCENARIOS = {
   'LÜFTEN_NACHHEIZEN': m({ state: 'LUEFTEN_NACHHEIZEN', modus: 'LUEFTER', istT: '52', rest: '0:38', gesamt: '0:45', restSek: 2280, bZ: 85 }),
   'Störung (Bus weg)': m({ state: 'AUFHEIZEN', modus: 'FLAMME', istT: '--', istH: '--', sollT: '90', ziele: true, bus: true, veraltet: true, rest: '2:30', gesamt: '3:00', restSek: 9000, bZ: 83 }),
   'Wasser leer + Meldung': m({ wasser: true, feuchtGesperrt: true, msg: 'Verdampfer nachfüllen' }),
-  'Tür offen (Meldung)': m({ msg: 'Tür nicht geschlossen' }),
+  'Tür offen (Meldung)': m({ msg: 'Tür offen' }),
   'Tür offen (Symbol)': m({ tuer: true }),
   'Abgleich: AUFHEIZEN Heiß, LE setzt um (Licht blinkt)': m({ state: 'AUFHEIZEN', modus: 'FLAMME', istT: '72', istH: '9', sollT: '90', hO: true, ziele: true, bT: 78, rest: '2:41', gesamt: '3:00', restSek: 9660, bZ: 90, sync: 1 }),
   'Abgleich: AUFHEIZEN Feucht, LE setzt um': m({ state: 'AUFHEIZEN', modus: 'TROPFEN', istT: '48', istH: '31', sollT: '55', sollH: '75', zeigeH: true, hO: true, hV: true, ziele: true, bT: 80, bH: 42, rest: '2:41', gesamt: '3:00', restSek: 9660, bZ: 90, sync: 1 }),
@@ -48,11 +51,11 @@ export const SCENARIOS = {
   'Wert ändern: Laufzeit': m({ screen: 'WERT_DIALOG', dlg: { l: 'Laufzeit', v: '3:00', f: 25, c: 'SCHWARZ' } }),
   'Frei starten': liste('Frei starten', [['Temperatur', '75 °C'], ['Feuchte', 'aus'], ['Laufzeit', '2:00']], { start: true }),
   'Im Betrieb (Zahnrad)': liste('Aktueller Gang', [['Temperatur', '55 °C'], ['Feuchte', '75 %'], ['Restzeit', '2:12']], { state: 'BETRIEBSBEREIT', modus: 'TROPFEN' }),
-  'System': m({ screen: 'SYSTEM_LISTE', title: 'System', items: [['Lüften nach', '1:00'], ['Lüftdauer', '0:45'], ['Nachheizen', '40 °C'], ['Display aus', '120 s'], ['Hell normal', '100 %'], ['Hell gedimmt', '20 %']].map(([l, v]) => ({ l, v, e: true })).concat([{ l: 'Kindersicherung', v: 'Ein', e: true, t: 1 }, { l: 'Neustart', v: '', e: true, k: 0, t: 4 }]), kisi: true }),
-  'Kindersicherung: Code eingeben': m({ screen: 'PIN', title: 'Code eingeben', dlg: { l: 'Heiß starten', v: '', f: 0, c: 'SCHWARZ' }, pinN: 2, pinF: false, sperre: 0, kisi: true }),
+  'System': m({ screen: 'SYSTEM_LISTE', title: 'System', items: [['Lüften nach', '1:00'], ['Lüftdauer', '0:45'], ['Nachheizen', '40 °C'], ['Lichtautomatik', '10 min'], ['Display aus', '120 s'], ['Hell normal', '100 %'], ['Hell gedimmt', '20 %']].map(([l, v]) => ({ l, v, e: true, id: l == 'Lichtautomatik' ? 'LIGHT_AFTER' : undefined })).concat([{ l: 'Kindersicherung', v: 'Ein', e: true, t: 1 }, { l: 'Neustart', v: '', e: true, k: 0, t: 4 }]), kisi: true }),
+  'Kindersicherung: Code eingeben': m({ screen: 'PIN', title: 'Code eingeben', dlg: { l: 'Kindersicherung', v: '', f: 0, c: 'SCHWARZ' }, pinN: 2, pinF: false, sperre: 0, kisi: true }),
   'Kindersicherung: falscher Code': m({ screen: 'PIN', title: 'Code eingeben', dlg: { l: 'Falscher Code', v: '', f: 0, c: 'SCHWARZ' }, pinN: 0, pinF: true, sperre: 0, kisi: true }),
   'Kindersicherung: gesperrt': m({ screen: 'PIN', title: 'Code eingeben', dlg: { l: 'Falscher Code', v: '', f: 0, c: 'SCHWARZ' }, pinN: 0, pinF: true, sperre: 277, kisi: true }),
-  'System: Neustart scharf': m({ screen: 'SYSTEM_LISTE', title: 'System', items: [['Lüften nach', '1:00'], ['Hell gedimmt', '20 %']].map(([l, v]) => ({ l, v, e: true })).concat([{ l: 'Neustart', v: 'nochmal tippen', e: true, k: 1, t: 4 }]) }),
+  'System: Neustart scharf': m({ screen: 'SYSTEM_LISTE', title: 'System', items: [['Lüften nach', '1:00'], ['Hell gedimmt', '20 %']].map(([l, v]) => ({ l, v, e: true })).concat([{ l: 'Neustart', v: '', e: true, k: 1, t: 4 }]) }),
   'Info': m({ screen: 'INFO', title: 'Info', items: info([['Bus', 'ok', 0], ['Wasser', 'ok', 0], ['Tür', 'kein Sensor', 0], ['WLAN', 'verbunden', 0], ['IP-Adresse', '192.0.2.57', 0], ['MQTT', 'verbunden', 0], ['Firmware', '403c54d', 0]]) }),
   'Info mit Störung und Wasser leer': m({ screen: 'INFO', title: 'Info', bus: true, wasser: true, items: info([['Bus', 'keine Antwort', 2], ['Wasser', 'leer', 1], ['Tür', 'zu', 0], ['WLAN', 'verbunden', 0], ['IP-Adresse', '192.0.2.57', 0], ['MQTT', 'verbunden', 0], ['Firmware', '403c54d*', 0]]) }),
   'Zeitstart': m({ screen: 'ZEITSTART', title: 'Zeitstart', items: [['Aktiv', 'Ein', 1], ['Programm', 'Feucht', 3], ['Fertig um', '06:30', 0], ['Start ca.', '05:55', 2], ['Zuletzt', 'verf.: Tür', 2]].map(([l, v, t]) => ({ l, v, e: true, t })) }),

@@ -137,7 +137,8 @@ struct Sim {   // Treiber + LE-Modell, Takt 1 ms
       case code::VERDAMPFER: if (keinVerdampfer) break; sw = c.p[1] ? (uint8_t)(sw | 0x20) : (uint8_t)(sw & ~0x20); if (!c.p[1]) wasserAlarm = false; else if (tankLeer) wasserAlarm = true; break;
       case code::LUEFTER: sw = c.p[1] ? (uint8_t)(sw | 0x04) : (uint8_t)(sw & ~0x04); break;
       case code::DAUER: sw = (c.p[1] | c.p[2]) ? (uint8_t)(sw | 0x40) : (uint8_t)(sw & ~0x40); break;
-      case code::NACHLAUF_AUS: sw = 0; break;
+      case code::LICHT: sw = c.p[1] ? (uint8_t)(sw | 0x01) : (uint8_t)(sw & ~0x01); break;
+      case code::NACHLAUF_AUS: sw &= 0x01; break;
     }
   }
   void step() {
@@ -465,6 +466,14 @@ struct NeustartLauf {   // Sim (Treiber + LE) + echte GriffinPlant + Controller,
   }
 };
 
+void test_licht_anzeige_springt_beim_schnellen_umschalten_nicht() {
+  NeustartLauf n; n.start(); n.lauf(25);
+  TEST_ASSERT_TRUE(CmdResult::OK == n.c.submit(Cmd::licht(true, Source::WEB), n.s.ms)); n.lauf(2);
+  TEST_ASSERT_TRUE(CmdResult::OK == n.c.submit(Cmd::licht(false, Source::WEB), n.s.ms));
+  for (int i = 0; i < 40; i++) { n.lauf(1); TEST_ASSERT_FALSE(n.c.snapshot().licht); }
+  TEST_ASSERT_EQUAL_HEX8(0x00, n.s.sw);
+}
+
 void test_neustart_laufende_le_wird_uebernommen_nicht_abgeschaltet() {   // A3
   NeustartLauf n; n.s.sw = 0x50; n.s.rest = 20;       // LE läuft: Ofen + Dauer, 20 min Rest
   n.st.has = true; n.st.m.program = (uint8_t)Program::FREI; n.st.m.tSoll = 55; n.st.m.hSoll = 0; n.st.m.minuten = 30;
@@ -571,6 +580,45 @@ void test_wiederaufnahme_nach_verbindungsverlust_ruht() {
   TEST_ASSERT_EQUAL(o, s.count(code::OFEN));                          // schaltet die LE nicht von selbst wieder ein
   s.d.setDesired(heizen(70, 0, 20), s.ms); s.run(40);                 // erst ein geändertes Soll wirkt
   TEST_ASSERT_EQUAL_HEX8(0x50, s.sw);
+}
+
+void test_licht_weckt_ruhende_sitzung_nicht() {   // nach Verbindungsverlust: Licht schalten darf den Ofen nicht wieder einschalten
+  Sim s; s.rest = 20;
+  s.run(2); s.d.arm(s.us);
+  s.d.setDesired(heizen(60, 0, 20), s.ms); s.run(40);
+  s.answers = false; s.run(300);
+  s.sw = 0x00; s.answers = true;
+  int o = s.count(code::OFEN);
+  TEST_ASSERT_TRUE(ArmResult::OK == s.d.arm(s.us, true)); s.run(30);
+  PlantCommand c = heizen(60, 0, 14); c.licht = true; c.lichtNr = 1;   // Restzeit wie der Controller: 6 min sind um
+  s.d.setDesired(c, s.ms); s.run(40);
+  TEST_ASSERT_TRUE(s.d.idle());
+  TEST_ASSERT_EQUAL_HEX8(0x01, s.sw);
+  TEST_ASSERT_EQUAL(1, s.count(code::LICHT));
+  TEST_ASSERT_EQUAL(o, s.count(code::OFEN));
+}
+
+void test_licht_in_aus_und_nach_drei_versuchen_aufgeben() {
+  Sim s; s.run(2); s.d.arm(s.us); s.run(10);
+  PlantCommand c; c.licht = true; c.lichtNr = 1;
+  s.d.setDesired(c, s.ms); s.run(20);
+  TEST_ASSERT_EQUAL_HEX8(0x01, s.sw);
+  s.reacts = false; c.licht = false; c.lichtNr = 2;
+  s.d.setDesired(c, s.ms); s.run(120);
+  TEST_ASSERT_EQUAL(4, s.count(code::LICHT));   // 1 an + 3 Versuche aus
+  TEST_ASSERT_EQUAL(0, s.count(code::OFEN));
+}
+
+void test_licht_schnell_an_und_aus_wird_nicht_verschluckt() {   // Status der LE ist beim zweiten Tipp noch alt
+  for (int ms = 100; ms <= 7000; ms += 300) {
+    Sim s; s.run(2); s.d.arm(s.us); s.run(10);
+    PlantCommand c; c.licht = true; c.lichtNr = 1;
+    s.d.setDesired(c, s.ms);
+    for (int i = 0; i < ms; i++) s.step();
+    c.licht = false; c.lichtNr = 2;
+    s.d.setDesired(c, s.ms); s.run(40);
+    TEST_ASSERT_EQUAL_HEX8(0x00, s.sw);
+  }
 }
 
 void test_restzeit_aenderung_beendet_ruhen() {
@@ -882,6 +930,10 @@ int main() {
   RUN_TEST(test_le_neu_gestartet_controller_zieht_nach);
   RUN_TEST(test_wiederaufnahme_nach_verbindungsverlust_ruht);
   RUN_TEST(test_restzeit_aenderung_beendet_ruhen);
+  RUN_TEST(test_licht_weckt_ruhende_sitzung_nicht);
+  RUN_TEST(test_licht_in_aus_und_nach_drei_versuchen_aufgeben);
+  RUN_TEST(test_licht_schnell_an_und_aus_wird_nicht_verschluckt);
+  RUN_TEST(test_licht_anzeige_springt_beim_schnellen_umschalten_nicht);
   RUN_TEST(test_wasser_leer_warnung_bestaetigen_und_neu_starten);
   RUN_TEST(test_wasser_bestaetigt_aber_tank_leer_warnt_erneut);
   RUN_TEST(test_wasser_leer_echte_bytes_bis_snapshot);

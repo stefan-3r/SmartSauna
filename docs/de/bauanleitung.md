@@ -73,7 +73,7 @@ Dateien in `hardware/gehaeuse/`: `slicer/*.3mf` (druckfertige PrusaSlicer-Projek
 3. `python3 -I firmware/scripts/fw.py test` (Host-Tests brauchen einen C++-Compiler).
 4. `python3 -I firmware/scripts/fw.py build --env d1mini32_display` (Display + Web-UI). Ohne Display: Env `d1mini32`.
 5. Erster Flash per USB: `python3 -I firmware/scripts/fw.py usb --env d1mini32_display` (Bus abgezogen, JP1 offen). Danach über WLAN: `fw.py ota --host <ip-oder-name> --env …`.
-6. Die Standard-Firmware **empfängt nur** (Schreibmodus aus). Schreibmodus einschalten: `firmware/write_mode.ini`, dann [SAFETY.md](../../SAFETY.md) beachten.
+6. Die Standard-Firmware **empfängt nur** (Schreibmodus aus). Schreibmodus einschalten: `[write_mode]` in `firmware/platformio.ini`, dann [SAFETY.md](../../SAFETY.md) beachten.
 
 ## 7. Anschließen
 1. Hauptschalter des Ofens aus. Bedienteil abziehen, Platine per RJ10-Kabel an die Leistungseinheit stecken. 5-V-Netzteil an J3 (Polung!).
@@ -87,5 +87,7 @@ Dateien in `hardware/gehaeuse/`: `slicer/*.3mf` (druckfertige PrusaSlicer-Projek
 - **Sprache:** unter `[sauna_options]` `lang = en` statt `de` (Display und Web-Seite). Weitere Sprachen: [firmware/lang/README.de.md](../../firmware/lang/README.de.md).
 - **Band „Nächster“ aus:** Auf dem Startbildschirm trägt das zuletzt nicht gelaufene Programm (Heiß/Feucht) ein gelbes Band „Nächster“. Abschalten mit `-DNEXT_PROGRAM_HINT=0` unter `[sauna_options]`.
 - **Ofen ohne Verdampfer:** in `firmware/platformio.ini` unter `[sauna_options]` `flags = -DHAS_STEAMER=0` eintragen. Dann gibt es ein Programm „Start“, keine Feuchte-Anzeige und keine Feuchte-Befehle (am Gerät nicht erprobt).
+- **Ohne Lüfter:** `-DHAS_FAN=0`. Nach dem Ausschalten geht die Steuerung direkt auf „Aus“, ohne Lüften und Nachheizen (am Gerät nicht erprobt).
+- **Saunalicht:** Die Leistungseinheit hat einen Lichtausgang; die Steuerung schaltet ihn über eine Lampe in der Statusleiste und automatisch mit dem Programm. Ohne Licht: `-DHAS_LIGHT=0`. Mehrere Optionen stehen in einer Zeile: `flags = -DHAS_FAN=0 -DHAS_LIGHT=0`. Geprüft ist nur der Befehl am Bus, nicht mit angeschlossener Lampe.
 - Web-UI: `http://<gerätename>/`; MQTT: [mqtt.md](mqtt.md) (mit Hinweisen und Skript für ioBroker); Optionen (Reed-Türkontakt, NTP): `firmware/include/config.h`.
 - Hilfe zur Fehlersuche (Bus-Logs): `tools/wlanlog.py` (Log per WLAN mitschreiben, nur mit den DevTools-Envs, z. B. `d1mini32_display_dev`), Protokollbeschreibung in `docs/de/protokoll.md`.

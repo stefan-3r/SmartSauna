@@ -2,7 +2,7 @@
 # Host aus SAUNA_HOST (Umgebung oder firmware/.env.local), Zugangsdaten liest fw.py aus include/secrets.h.
 Import("env")
 
-# Nur dieses Env: d1mini32_tx/_adc/ota erben extra_scripts, sollen aber keinen OTA-Knopf bekommen
+# Nur dieses Env: d1mini32_tx/_adc erben extra_scripts, sollen aber keinen OTA-Knopf bekommen
 # (Sendetest nur bewusst per fw.py, siehe SAFETY.md).
 if env["PIOENV"] == "d1mini32_dev":
     env.AddCustomTarget(

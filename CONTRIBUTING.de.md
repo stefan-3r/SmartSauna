@@ -13,6 +13,11 @@ Bitte lies auch den [Verhaltenskodex](CODE_OF_CONDUCT.de.md).
 - Kleine PRs, ein Thema je PR, keine unbeteiligte Umformatierung. Code-Kommentare sind deutsch, Bezeichner wie im umgebenden Code.
 - Alles, was den Schreibweg betrifft (`firmware/lib/sauna_griffin`, `platform/esp32/griffin_tx.*`), braucht einen Test und eine Erklärung, was schiefgehen kann.
 
+## Übersetzungen
+Eine neue Sprache für Display und Web-Seite ist eine Datei, `firmware/lang/<code>.txt`; Code muss nicht geändert werden. Ablauf und Regeln (Längengrenzen, darstellbare Zeichen der Display-Schrift): [firmware/lang/README.de.md](firmware/lang/README.de.md). Bitte die Seiten ansehen und im PR sagen, wie du geprüft hast.
+
+Eine übersetzte Readme (`README.<code>.md` im Wurzelordner, oben in `README.md` verlinkt) ist willkommen, aber freiwillig. Maßgeblich bleibt `README.md`; eine weit veraltete Übersetzung kann entfernt werden. Sicherheitstexte (`SAFETY.md`) nur übersetzen, wenn du für den Wortlaut einstehen kannst; sonst auf die englische Fassung verlinken.
+
 ## Tests an der Hardware
 Der Maintainer hat eine Anlage (Harvia Combi mit Griffin). PRs werden in den Host-Tests und im Simulator geprüft; Änderungen, die den echten Ofen brauchen, testet der Maintainer, wenn die Zeit es zulässt, oder du testest selbst und beschreibst das Ergebnis im PR. Änderungen am Schreibmodus nie an einer Sauna testen, die nicht beaufsichtigt ist.
 

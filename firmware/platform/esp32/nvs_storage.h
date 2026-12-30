@@ -1,5 +1,7 @@
 #pragma once
 #include <Preferences.h>
+#include <stddef.h>
+#include <string.h>
 #include "eta.h"
 #include "types.h"
 #include "nvs_keys.h"
@@ -11,7 +13,16 @@ class NvsStorage : public sauna::IStorage {
   bool loadUngeluefet() override { return prefs_.getBool(nvs::UNGELUEFTET, false); }
   void saveUngeluefet(bool v) override { prefs_.putBool(nvs::UNGELUEFTET, v); }
   // Blobs mit Kennung (Version und Größe); passt die Struktur nicht mehr, gelten die Standardwerte.
-  bool loadConfig(sauna::Config& c) override { return loadBlob(nvs::CONFIG, MAGIC, c); }
+  bool loadConfig(sauna::Config& c) override {
+    if (loadBlob(nvs::CONFIG, MAGIC, c)) return true;
+    // Stand ohne die am Ende angehängten Felder (bis 0.8.0): gespeicherte Werte übernehmen, Neues bleibt Standard
+    constexpr size_t ALT = offsetof(sauna::Config, lichtNachMin);
+    struct { uint32_t magic, size; uint8_t val[ALT]; } b;
+    if (prefs_.getBytesLength(nvs::CONFIG) != sizeof b || prefs_.getBytes(nvs::CONFIG, &b, sizeof b) != sizeof b || b.magic != MAGIC || b.size != ALT) return false;
+    c = sauna::Config();
+    memcpy(static_cast<void*>(&c), b.val, ALT);
+    return true;
+  }
   void saveConfig(const sauna::Config& c) override { saveBlob(nvs::CONFIG, MAGIC, c); }
   bool loadEta(sauna::EtaModel& m) override { return loadBlob(nvs::ETA, ETA_MAGIC, m); }   // gelernte Aufheizzeiten (eta.h)
   void saveEta(const sauna::EtaModel& m) override { saveBlob(nvs::ETA, ETA_MAGIC, m); }

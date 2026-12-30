@@ -25,6 +25,7 @@ PlantStatus GriffinPlant::status() {
     s.ofen = statusOfen(x);
     s.verdampfer = statusVerdampfer(x);
     s.luefter = statusLuefter(x);
+    s.licht = statusLicht(x);
     s.nachlauf = statusNachlauf(x);
     if (fresh(v_.heizByte, switchStaleMs)) {   // Heizbits zählen nur bei gesetztem Schaltbit (wie values_json)
       uint8_t x1 = (uint8_t)v_.heizByte.v;

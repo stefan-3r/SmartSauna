@@ -1,10 +1,19 @@
 # Erzeugt lang_gen.h aus lang/<code>.txt. PlatformIO-pre-Skript oder Aufruf: python3 gen_lang.py --check | <code> <Ausgabeordner>
 import json, os, re, sys
 
-# Puffergrößen der UI-Strukturen (ui_types.h): höchste Länge in UTF-8-Bytes je Schlüsselgruppe
-LIMITS = {"title": 23, "item": 19, "name": 15, "val": 15, "msg": 39, "pin": 15, "view": 47, "web": 120}
-# einzelne Schlüssel, die in engere Puffer oder Flächen passen müssen
-KEY_LIMITS = {"view.next": 10}
+# Höchste Länge in UTF-8-Bytes: die Puffer der UI-Strukturen (ui_types.h), bei mehrfach genutzten Texten der kleinste
+DEFAULT_LIMIT = 47
+GROUP_LIMITS = {"page": 23, "setting": 15, "info": 15, "value": 15, "state": 15, "code": 15, "msg": 39, "web": 120, "a11y": 120}
+KEY_LIMITS = {
+    "button.next": 10,
+    "program.dry": 15, "program.steam": 15, "program.custom": 15, "program.standard": 19, "program.custom_start": 15, "program.label": 19,
+    "timer.label": 15, "timer.active": 19, "timer.ready_at": 19, "timer.start_at": 19, "timer.last": 19, "timer.clock": 19,
+    "timer.started": 15, "timer.missed_busy": 15, "timer.missed_door": 15, "timer.missed_water": 15, "timer.missed_bus": 15, "timer.missed_value": 15,
+    "vent.now": 15, "vent.stop": 19,
+    "info.bus": 19, "info.water": 19, "info.water_empty": 19, "info.door": 19, "info.wlan": 19, "info.ip": 19, "info.mqtt": 19, "info.firmware": 19,
+    "code.title_new": 23, "code.title_repeat": 23, "code.title_enter": 23,
+    "setting.restart_confirm": 47, "setting.tap_twice": 47, "setting.clock_when_off": 19, "setting.restart": 19, "page.water_refilled": 19,
+}
 FORBIDDEN = '<>"\\&'   # Texte landen in C-Literalen und in HTML
 REFERENCE = "en"
 
@@ -61,21 +70,19 @@ def load(firmware, code):
         if key not in ref:
             continue
         group = key.split(".")[0]
-        limit = KEY_LIMITS.get(key, LIMITS[group])
+        limit = KEY_LIMITS.get(key, GROUP_LIMITS.get(group, DEFAULT_LIMIT))
         size = len(text.encode("utf-8"))
         if size > limit:
             errors.append("%s: %d Bytes, erlaubt %d" % (key, size, limit))
         bad = sorted(set(text) & set(FORBIDDEN)) + sorted(c for c in set(text) if ord(c) < 32)
         if bad:
             errors.append("%s: nicht erlaubte Zeichen %r" % (key, "".join(bad)))
-        missing = sorted(set(text) - charset) if group != "web" else []
+        missing = sorted(set(text) - charset) if group not in ("web", "a11y") else []
         if missing:
             errors.append("%s: Zeichen fehlen in der Display-Schrift: %s" % (key, "".join(missing)))
         want = placeholders(ref[key])
-        if want and placeholders(text) != want:
-            errors.append("%s: Platzhalter müssen %s sein (gleiche Reihenfolge, %% als %%%%)" % (key, " ".join(want)))
-        elif not want and "view." in key and placeholders(text) != []:
-            errors.append("%s: hier ist kein Platzhalter erlaubt" % key)
+        if placeholders(text) != want:
+            errors.append("%s: Platzhalter müssen %s sein (gleiche Reihenfolge, %% als %%%%)" % (key, " ".join(want) or "keine"))
     if errors:
         raise LangError("lang/%s.txt:\n  " % code + "\n  ".join(errors))
     return {k: own.get(k, v) for k, v in ref.items()}, [k for k in ref if k not in own]

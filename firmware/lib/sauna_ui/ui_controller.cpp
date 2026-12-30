@@ -64,6 +64,7 @@ UiController::Spec UiController::spec(EditTarget t) const {
     case EditTarget::SLEEP_AFTER: return {30, 600, 30};
     case EditTarget::BRIGHT_NORMAL: return {10, 100, 10};
     case EditTarget::BRIGHT_DIM: return {5, 50, 5};
+    case EditTarget::LICHT_NACH: return {0, 60, 5};   // darunter noch "aus" (-1)
   }
   return {0, 0, 1};
 }
@@ -84,6 +85,7 @@ float UiController::get(EditCtx c, EditTarget t) const {
         case EditTarget::NACHHEIZ_T: return cfg_.luftTempC;
         case EditTarget::SLEEP_AFTER: return ui_.sleepAfterSec;
         case EditTarget::BRIGHT_NORMAL: return ui_.brightNormal;
+        case EditTarget::LICHT_NACH: return (float)cfg_.lichtNachMin;
         default: return ui_.brightDim;
       }
   }
@@ -93,15 +95,16 @@ float UiController::get(EditCtx c, EditTarget t) const {
 void UiController::fmtValue(EditTarget t, float v, char* b, size_t n) const {
   switch (t) {
     case EditTarget::TEMP: case EditTarget::NACHHEIZ_T: snprintf(b, n, "%d °C", (int)v); break;
-    case EditTarget::FEUCHTE: if (v <= 0) snprintf(b, n, "%s", TR_VAL_OFF); else snprintf(b, n, "%d %%", (int)v); break;
+    case EditTarget::FEUCHTE: if (v <= 0) snprintf(b, n, "%s", TR_VALUE_OFF); else snprintf(b, n, "%d %%", (int)v); break;
     case EditTarget::BRIGHT_NORMAL: case EditTarget::BRIGHT_DIM: snprintf(b, n, "%d %%", (int)v); break;
+    case EditTarget::LICHT_NACH: if (v < 0) snprintf(b, n, "%s", TR_VALUE_OFF); else snprintf(b, n, "%d min", (int)v); break;
     case EditTarget::SLEEP_AFTER: snprintf(b, n, "%d s", (int)v); break;
     default: snprintf(b, n, "%d:%02d", (int)v / 60, (int)v % 60); break;   // Zeiten als H:MM (Minuten)
   }
 }
 
 void UiController::setItem(int i, UiId id, const char* label, const char* value, bool enabled, uint8_t level, uint8_t kind, uint8_t sel) {
-  if (i >= 9) return;
+  if (i >= (int)(sizeof m_.items / sizeof m_.items[0])) return;
   m_.items[i].level = level;
   m_.items[i].kind = kind;
   m_.items[i].id = id;
@@ -149,20 +152,20 @@ void UiController::pinTaste(int taste) {
   if (!lock_ || lock_->sperreMs(now_)) return;
   if (taste == 10) { if (pinLen_) { pinLen_--; pinWert_ /= 10; } return; }
   if (taste < 0 || taste > 9) return;
-  if (pinFehler_) { pinFehler_ = false; pinSub_ = pinZweck_ == PinZweck::NEU ? TR_PIN_STEP1 : ""; }
+  if (pinFehler_) { pinFehler_ = false; pinSub_ = pinZweck_ == PinZweck::NEU ? TR_CODE_STEP1 : ""; }
   pinWert_ = (uint16_t)(pinWert_ * 10 + taste);
   if (++pinLen_ < 4) return;
   const uint16_t wert = pinWert_;
   pinWert_ = 0; pinLen_ = 0;
   auto meldung = [this](const char* t) { back(); melde(t, MsgArt::INFO, 4000); };
   switch (pinZweck_) {
-    case PinZweck::NEU: pinErster_ = wert; pinZweck_ = PinZweck::NEU_WDH; pinSub_ = TR_PIN_STEP2; break;
+    case PinZweck::NEU: pinErster_ = wert; pinZweck_ = PinZweck::NEU_WDH; pinSub_ = TR_CODE_STEP2; break;
     case PinZweck::NEU_WDH:
       if (wert == pinErster_) { lock_->setzen(wert); meldung(TR_MSG_LOCK_ON); }
-      else { pinZweck_ = PinZweck::NEU; pinSub_ = TR_PIN_MISMATCH; pinFehler_ = true; }
+      else { pinZweck_ = PinZweck::NEU; pinSub_ = TR_CODE_MISMATCH; pinFehler_ = true; }
       break;
     case PinZweck::AUSSCHALTEN: case PinZweck::BEFEHL:
-      if (!lock_->pruefen(wert, now_)) { pinSub_ = TR_PIN_WRONG; pinFehler_ = true; break; }
+      if (!lock_->pruefen(wert, now_)) { pinSub_ = TR_CODE_WRONG; pinFehler_ = true; break; }
       if (pinZweck_ == PinZweck::AUSSCHALTEN) { lock_->loeschen(); meldung(TR_MSG_LOCK_OFF); break; }
       back();
       if (pinHome_) { depth_ = 0; m_.screen = UiScreen::HOME; }
@@ -181,6 +184,7 @@ void UiController::rebuild() {
   m_.status.mqtt = mqttConnected_;
   m_.status.mqttAktiv = mqttEnabled_;
   m_.status.sync = m_.home.sync;
+  m_.status.licht = snap_.licht;
   m_.status.tuer = snap_.tuerSensor && snap_.tuerOffen && (snap_.state == State::AUS || snap_.state == State::BETRIEBSBEREIT);
   m_.empfohlen = (HAS_STEAMER && NEXT_PROGRAM_HINT && snap_.letzterGang && snap_.state == State::AUS) ? (snap_.letzterGang == 1 ? 2 : 1) : 0;
   if (m_.screen != UiScreen::INFO) m_.infoFokus = -1;
@@ -199,7 +203,7 @@ void UiController::rebuild() {
   switch (m_.screen) {
     case UiScreen::HOME: break;
     case UiScreen::PIN: {
-      copy(m_.title, sizeof m_.title, pinZweck_ == PinZweck::NEU ? TR_TITLE_PIN_NEW : pinZweck_ == PinZweck::NEU_WDH ? TR_TITLE_PIN_REPEAT : TR_TITLE_PIN_ENTER);
+      copy(m_.title, sizeof m_.title, pinZweck_ == PinZweck::NEU ? TR_CODE_TITLE_NEW : pinZweck_ == PinZweck::NEU_WDH ? TR_CODE_TITLE_REPEAT : TR_CODE_TITLE_ENTER);
       copy(m_.dlgLabel, sizeof m_.dlgLabel, pinSub_);
       m_.pinLen = pinLen_; m_.pinFehler = pinFehler_;
       m_.pinSperreSek = lock_ ? (uint16_t)((lock_->sperreMs(now_) + 999) / 1000) : 0;
@@ -207,67 +211,67 @@ void UiController::rebuild() {
     }
     case UiScreen::INFO: {   // nur Anzeige: Ursachen von Leiste und Störung im Klartext
       bool bus = (snap_.fehler & ERR_BUS) != 0, wasser = (snap_.fehler & ERR_WASSER) != 0;
-      copy(m_.title, sizeof m_.title, TR_TITLE_INFO);
-      setItem(0, UiId::NONE, TR_ITEM_BUS, bus ? TR_VAL_NO_REPLY : TR_VAL_OK, false, bus ? 2 : 0);
-      if (wasser) setItem(1, UiId::NONE, TR_ITEM_WATER_EMPTY, TR_VAL_REFILLED_Q, true, 1);   // antippen = nachgefüllt bestätigen (Planer quittiert den Alarm an der LE und startet die Feuchte neu)
-      else setItem(1, UiId::NONE, TR_ITEM_WATER, TR_VAL_OK, false);
-      setItem(2, UiId::NONE, TR_ITEM_DOOR, !snap_.tuerSensor ? TR_VAL_NO_SENSOR : !snap_.tuerBekannt ? TR_VAL_UNKNOWN : snap_.tuerOffen ? TR_VAL_OPEN : TR_VAL_CLOSED, false, snap_.tuerSensor && !snap_.tuerBekannt ? 1 : 0);
+      copy(m_.title, sizeof m_.title, TR_PAGE_INFO);
+      setItem(0, UiId::NONE, TR_INFO_BUS, bus ? TR_INFO_NO_REPLY : TR_INFO_OK, false, bus ? 2 : 0);
+      if (wasser) setItem(1, UiId::NONE, TR_INFO_WATER_EMPTY, TR_INFO_REFILLED_Q, true, 1);   // antippen = nachgefüllt bestätigen (Planer quittiert den Alarm an der LE und startet die Feuchte neu)
+      else setItem(1, UiId::NONE, TR_INFO_WATER, TR_INFO_OK, false);
+      setItem(2, UiId::NONE, TR_INFO_DOOR, !snap_.tuerSensor ? TR_INFO_NO_SENSOR : !snap_.tuerBekannt ? TR_INFO_UNKNOWN : snap_.tuerOffen ? TR_INFO_OPEN : TR_INFO_CLOSED, false, snap_.tuerSensor && !snap_.tuerBekannt ? 1 : 0);
       {
         char w[16];
         if (wlan_ && sys_.rssi < 0) snprintf(w, sizeof w, "%d dBm", (int)sys_.rssi);
-        else copy(w, sizeof w, wlan_ ? TR_VAL_CONNECTED : TR_VAL_DISCONNECTED);
-        setItem(3, UiId::NONE, TR_ITEM_WLAN, w, false, (wlan_ && sys_.rssi < 0 && sys_.rssi < -75) ? 1 : 0);
+        else copy(w, sizeof w, wlan_ ? TR_INFO_CONNECTED : TR_INFO_DISCONNECTED);
+        setItem(3, UiId::NONE, TR_INFO_WLAN, w, false, (wlan_ && sys_.rssi < 0 && sys_.rssi < -75) ? 1 : 0);
       }
-      setItem(4, UiId::NONE, TR_ITEM_IP, sys_.ip[0] ? sys_.ip : "-", false);
-      setItem(5, UiId::NONE, TR_ITEM_MQTT, !mqttEnabled_ ? TR_VAL_OFF : mqttConnected_ ? TR_VAL_CONNECTED : TR_VAL_DISCONNECTED, false);
-      setItem(6, UiId::NONE, TR_ITEM_FIRMWARE, sys_.firmware[0] ? sys_.firmware : "-", false);
+      setItem(4, UiId::NONE, TR_INFO_IP, sys_.ip[0] ? sys_.ip : "-", false);
+      setItem(5, UiId::NONE, TR_INFO_MQTT, !mqttEnabled_ ? TR_VALUE_OFF : mqttConnected_ ? TR_INFO_CONNECTED : TR_INFO_DISCONNECTED, false);
+      setItem(6, UiId::NONE, TR_INFO_FIRMWARE, sys_.firmware[0] ? sys_.firmware : "-", false);
       break;
     }
     case UiScreen::MENU: {   // Zahnrad: immer dieses Menü, die Zeilen bleiben an ihrer Stelle; nur "Programm" und "Lüften" passen sich dem Zustand an
-      copy(m_.title, sizeof m_.title, TR_TITLE_MENU);
+      copy(m_.title, sizeof m_.title, TR_PAGE_MENU);
       bool laeuft = running(snap_.state);
       int o = 0;
-      if (snap_.fehler & ERR_WASSER) setItem(o++, UiId::WATER_FILLED, TR_ITEM_WATER_FILLED, "", true, 1);   // gelbe Zeile ganz oben, nur bei Wasserwarnung
-      setItem(o++, UiId::PROGRAM, TR_ITEM_PROGRAM, laeuft ? (snap_.program == Program::HEISS ? TR_VAL_HOT : snap_.program == Program::FEUCHT ? TR_VAL_HUMID : TR_VAL_FREE) : "");
-      { char z[16]; copy(z, sizeof z, TR_VAL_OFF); if (snap_.zeitAn) snprintf(z, sizeof z, "%02d:%02d", snap_.zeitMin / 60, snap_.zeitMin % 60); setItem(o++, UiId::TIMER, TR_ITEM_TIMER, z); }
-      setItem(o++, snap_.state == State::LUEFTEN_NACHHEIZEN ? UiId::VENT_ABORT : UiId::VENT_NOW, snap_.state == State::LUEFTEN_NACHHEIZEN ? TR_ITEM_VENT_ABORT : TR_ITEM_VENT_NOW, "", !laeuft);
-      setItem(o++, UiId::SYSTEM, TR_ITEM_SYSTEM, "");
-      setItem(o++, UiId::INFO, TR_ITEM_INFO, "");
+      if (snap_.fehler & ERR_WASSER) setItem(o++, UiId::WATER_FILLED, TR_PAGE_WATER_REFILLED, "", true, 1);   // gelbe Zeile ganz oben, nur bei Wasserwarnung
+      setItem(o++, UiId::PROGRAM, TR_PROGRAM_LABEL, laeuft ? (snap_.program == Program::HEISS ? TR_PROGRAM_DRY : snap_.program == Program::FEUCHT ? TR_PROGRAM_STEAM : TR_PROGRAM_CUSTOM) : "");
+      { char z[16]; copy(z, sizeof z, TR_VALUE_OFF); if (snap_.zeitAn) snprintf(z, sizeof z, "%02d:%02d", snap_.zeitMin / 60, snap_.zeitMin % 60); setItem(o++, UiId::TIMER, TR_TIMER_LABEL, z); }
+      if (HAS_FAN) setItem(o++, snap_.state == State::LUEFTEN_NACHHEIZEN ? UiId::VENT_ABORT : UiId::VENT_NOW, snap_.state == State::LUEFTEN_NACHHEIZEN ? TR_VENT_STOP : TR_VENT_NOW, "", !laeuft);
+      setItem(o++, UiId::SYSTEM, TR_PAGE_SYSTEM, "");
+      setItem(o++, UiId::INFO, TR_PAGE_INFO, "");
       break;
     }
     case UiScreen::ZEITSTART: {   // Zielzeit "bereit um"; der Controller rechnet mit der Heizprognose zurück und startet selbst (einmalig)
-      copy(m_.title, sizeof m_.title, TR_TITLE_TIMER);
+      copy(m_.title, sizeof m_.title, TR_TIMER_LABEL);
       char z[8];
       int o = 0;
-      setItem(o++, UiId::NONE, TR_ITEM_ACTIVE, snap_.zeitAn ? TR_VAL_ON_SWITCH : TR_VAL_OFF_SWITCH, true, 0, 1, snap_.zeitAn);   // Schalter
+      setItem(o++, UiId::NONE, TR_TIMER_ACTIVE, snap_.zeitAn ? TR_STATE_ON : TR_STATE_OFF, true, 0, 1, snap_.zeitAn);   // Schalter
 #if HAS_STEAMER
-      setItem(o++, UiId::PROGRAM, TR_ITEM_PROGRAM, snap_.zeitProg == 2 ? TR_VAL_HUMID : TR_VAL_HOT, true, 0, 3, snap_.zeitProg == 2 ? 2 : 1);   // Kacheln
+      setItem(o++, UiId::PROGRAM, TR_PROGRAM_LABEL, snap_.zeitProg == 2 ? TR_PROGRAM_STEAM : TR_PROGRAM_DRY, true, 0, 3, snap_.zeitProg == 2 ? 2 : 1);   // Kacheln
 #endif
-      snprintf(z, sizeof z, "%02d:%02d", snap_.zeitMin / 60, snap_.zeitMin % 60); setItem(o++, UiId::READY_AT, TR_ITEM_READY_AT, z);
-      if (snap_.zeitAn && snap_.zeitStartMin != 0xFFFF) { snprintf(z, sizeof z, "%02d:%02d", snap_.zeitStartMin / 60, snap_.zeitStartMin % 60); setItem(o++, UiId::NONE, TR_ITEM_START_AT, z, true, 0, 2); }
-      else setItem(o++, UiId::NONE, TR_ITEM_START_AT, "--:--", true, 0, 2);
+      snprintf(z, sizeof z, "%02d:%02d", snap_.zeitMin / 60, snap_.zeitMin % 60); setItem(o++, UiId::READY_AT, TR_TIMER_READY_AT, z);
+      if (snap_.zeitAn && snap_.zeitStartMin != 0xFFFF) { snprintf(z, sizeof z, "%02d:%02d", snap_.zeitStartMin / 60, snap_.zeitStartMin % 60); setItem(o++, UiId::NONE, TR_TIMER_START_AT, z, true, 0, 2); }
+      else setItem(o++, UiId::NONE, TR_TIMER_START_AT, "--:--", true, 0, 2);
       if (snap_.zeitErg != ZE_KEIN) {
-        static const char* const T[] = {"", TR_VAL_STARTED, TR_VAL_EXP_STATE, TR_VAL_EXP_DOOR, TR_VAL_EXP_WATER, TR_VAL_EXP_BUS, TR_VAL_EXP_VALUE};
-        setItem(o++, UiId::NONE, TR_ITEM_LAST, T[snap_.zeitErg < 7 ? snap_.zeitErg : 6], true, snap_.zeitErg == ZE_GESTARTET ? 0 : 1, 2);
+        static const char* const T[] = {"", TR_TIMER_STARTED, TR_TIMER_MISSED_BUSY, TR_TIMER_MISSED_DOOR, TR_TIMER_MISSED_WATER, TR_TIMER_MISSED_BUS, TR_TIMER_MISSED_VALUE};
+        setItem(o++, UiId::NONE, TR_TIMER_LAST, T[snap_.zeitErg < 7 ? snap_.zeitErg : 6], true, snap_.zeitErg == ZE_GESTARTET ? 0 : 1, 2);
       }
-      if (snap_.uhrMin == 0xFFFF && snap_.zeitAn) setItem(o++, UiId::NONE, TR_ITEM_CLOCK, TR_VAL_UNKNOWN, true, 1, 2);
+      if (snap_.uhrMin == 0xFFFF && snap_.zeitAn) setItem(o++, UiId::NONE, TR_TIMER_CLOCK, TR_INFO_UNKNOWN, true, 1, 2);
       break;
     }
     case UiScreen::ZEIT_DIALOG: {
-      copy(m_.title, sizeof m_.title, TR_TITLE_READY_AT);
-      copy(m_.dlgLabel, sizeof m_.dlgLabel, TR_TITLE_READY_AT);
+      copy(m_.title, sizeof m_.title, TR_TIMER_READY_AT);
+      copy(m_.dlgLabel, sizeof m_.dlgLabel, TR_TIMER_READY_AT);
       snprintf(m_.dlgValue, sizeof m_.dlgValue, "%02d:%02d", zeitH_, zeitM_);
       break;
     }
     case UiScreen::PROGRAMM_WAHL: {   // Programmwerte einstellen (nicht starten: das geht auf der Startseite); nur "Frei starten" enthält Werte und Start
-      copy(m_.title, sizeof m_.title, TR_TITLE_PROGRAM);
+      copy(m_.title, sizeof m_.title, TR_PROGRAM_LABEL);
 #if HAS_STEAMER
-      snprintf(v, sizeof v, "%d °C", (int)cfg_.heiss.tSoll); setItem(0, UiId::HOT, TR_ITEM_HOT, v);
-      snprintf(v, sizeof v, "%d °C %d %%", (int)cfg_.feucht.tSoll, (int)cfg_.feucht.hSoll); setItem(1, UiId::HUMID, TR_ITEM_HUMID, v);
-      setItem(2, UiId::FREE, TR_ITEM_FREE_START, "");
+      snprintf(v, sizeof v, "%d °C", (int)cfg_.heiss.tSoll); setItem(0, UiId::HOT, TR_PROGRAM_DRY, v);
+      snprintf(v, sizeof v, "%d °C %d %%", (int)cfg_.feucht.tSoll, (int)cfg_.feucht.hSoll); setItem(1, UiId::HUMID, TR_PROGRAM_STEAM, v);
+      setItem(2, UiId::FREE, TR_PROGRAM_CUSTOM_START, "");
 #else
-      snprintf(v, sizeof v, "%d °C", (int)cfg_.heiss.tSoll); setItem(0, UiId::HOT, TR_ITEM_STANDARD, v);
-      setItem(1, UiId::FREE, TR_ITEM_FREE_START, "");
+      snprintf(v, sizeof v, "%d °C", (int)cfg_.heiss.tSoll); setItem(0, UiId::HOT, TR_PROGRAM_STANDARD, v);
+      setItem(1, UiId::FREE, TR_PROGRAM_CUSTOM_START, "");
 #endif
       break;
     }
@@ -277,21 +281,31 @@ void UiController::rebuild() {
         fmtValue(target_, dlg_, v, sizeof v);
         copy(m_.dlgValue, sizeof m_.dlgValue, v);
         float lo = (target_ == EditTarget::FEUCHTE && ctx_ == EditCtx::FREI) ? 0 : sp.min;
-        m_.dlgFill = sp.max > lo ? (uint8_t)((dlg_ - lo) * 100 / (sp.max - lo)) : 0;
+        float pos = dlg_;
+        if (target_ == EditTarget::LICHT_NACH) { lo = -sp.step; if (pos < 0) pos = lo; }   // "aus" ist eine Stufe unter 0
+        m_.dlgFill = sp.max > lo ? (uint8_t)((pos - lo) * 100 / (sp.max - lo)) : 0;
         { float n = sp.step > 0 ? (sp.max - lo) / sp.step + 0.5f : 0; m_.dlgSteps = n > 255 ? 255 : (uint8_t)n; }   // Schritte über den ganzen Ring (für die Kreisgeste)
         m_.dlgColor = (target_ == EditTarget::TEMP || target_ == EditTarget::NACHHEIZ_T) ? UiColor::ORANGE : target_ == EditTarget::FEUCHTE ? UiColor::BLAU : UiColor::SCHWARZ;
-        const char* names[] = {TR_NAME_TEMP, TR_NAME_HUMIDITY, TR_NAME_DURATION, TR_NAME_REMAINING, TR_NAME_VENT_AFTER, TR_NAME_VENT_DURATION, TR_NAME_AFTERHEAT, TR_NAME_SLEEP_AFTER, TR_NAME_BRIGHT_NORMAL, TR_NAME_BRIGHT_DIM};
+        const char* names[] = {TR_SETTING_TEMPERATURE, TR_SETTING_HUMIDITY, TR_SETTING_DURATION, TR_SETTING_REMAINING, TR_SETTING_VENT_AFTER, TR_SETTING_VENTING_TIME, TR_SETTING_DRYING_HEAT, TR_SETTING_DISPLAY_OFF, TR_SETTING_BRIGHTNESS, TR_SETTING_DIMMED, TR_SETTING_AUTO_LIGHT};
         copy(m_.dlgLabel, sizeof m_.dlgLabel, names[(int)target_]);
+        const bool licht = target_ == EditTarget::LICHT_NACH;
+        m_.dlgInfo[0][0] = m_.dlgInfo[1][0] = 0;
+        if (licht && dlg_ < 0) copy(m_.dlgInfo[0], sizeof m_.dlgInfo[0], TR_LIGHT_AUTO_OFF);
+        else if (licht) {
+          copy(m_.dlgInfo[0], sizeof m_.dlgInfo[0], TR_LIGHT_ON_AT_START);
+          if (dlg_ > 0) snprintf(m_.dlgInfo[1], sizeof m_.dlgInfo[1], TR_LIGHT_OFF_AFTER, (unsigned)dlg_);
+          else copy(m_.dlgInfo[1], sizeof m_.dlgInfo[1], TR_LIGHT_OFF_AT_END);
+        }
         break;
       }
       listCount_ = 0;
-      const char* ttl = ctx_ == EditCtx::HEISS ? (HAS_STEAMER ? TR_TITLE_HOT : TR_TITLE_STANDARD) : ctx_ == EditCtx::FEUCHT ? TR_TITLE_HUMID : ctx_ == EditCtx::FREI ? TR_TITLE_FREE_START : TR_TITLE_CURRENT_RUN;
+      const char* ttl = ctx_ == EditCtx::HEISS ? (HAS_STEAMER ? TR_PROGRAM_DRY : TR_PROGRAM_STANDARD) : ctx_ == EditCtx::FEUCHT ? TR_PROGRAM_STEAM : ctx_ == EditCtx::FREI ? TR_PROGRAM_CUSTOM_START : TR_PAGE_CURRENT_SESSION;
       copy(m_.title, sizeof m_.title, ttl);
       listTargets_[listCount_++] = EditTarget::TEMP;
       bool withH = HAS_STEAMER && (ctx_ == EditCtx::FEUCHT || ctx_ == EditCtx::FREI || (ctx_ == EditCtx::BETRIEB && snap_.hSoll > 0));
       if (withH) listTargets_[listCount_++] = EditTarget::FEUCHTE;
       listTargets_[listCount_++] = ctx_ == EditCtx::BETRIEB ? EditTarget::RESTZEIT : EditTarget::LAUFZEIT;
-      const char* names[] = {TR_NAME_TEMP, TR_NAME_HUMIDITY, TR_NAME_DURATION, TR_NAME_REMAINING};
+      const char* names[] = {TR_SETTING_TEMPERATURE, TR_SETTING_HUMIDITY, TR_SETTING_DURATION, TR_SETTING_REMAINING};
       static const UiId ids[] = {UiId::TEMP, UiId::HUMIDITY, UiId::DURATION, UiId::REMAINING};
       for (int i = 0; i < listCount_; i++) {
         fmtValue(listTargets_[i], get(ctx_, listTargets_[i]), v, sizeof v);
@@ -301,15 +315,22 @@ void UiController::rebuild() {
       break;
     }
     case UiScreen::SYSTEM_LISTE: {
-      copy(m_.title, sizeof m_.title, TR_TITLE_SYSTEM);
-      static const EditTarget sys[] = {EditTarget::WARTETIMER, EditTarget::LUEFTDAUER, EditTarget::NACHHEIZ_T, EditTarget::SLEEP_AFTER, EditTarget::BRIGHT_NORMAL, EditTarget::BRIGHT_DIM};
-      static const char* nm[] = {TR_NAME_VENT_AFTER, TR_NAME_VENT_DURATION, TR_NAME_AFTERHEAT, TR_NAME_SLEEP_AFTER, TR_NAME_BRIGHT_NORMAL, TR_NAME_BRIGHT_DIM};
-      static const UiId ids[] = {UiId::VENT_AFTER, UiId::VENT_DURATION, UiId::AFTERHEAT, UiId::SLEEP_AFTER, UiId::BRIGHT_NORMAL, UiId::BRIGHT_DIM};
-      for (int i = 0; i < 6; i++) { fmtValue(sys[i], get(EditCtx::SYSTEM, sys[i]), v, sizeof v); setItem(i < 4 ? i : i + 1, ids[i], nm[i], v); }
-      setItem(4, UiId::CLOCK_OFF, TR_ITEM_CLOCK_WHEN_OFF, ui_.uhr ? TR_VAL_ON_SWITCH : TR_VAL_OFF_SWITCH, true, 0, 1, ui_.uhr);   // Schalter
+      copy(m_.title, sizeof m_.title, TR_PAGE_SYSTEM);
+      int o = 0;
+      auto wert = [&](UiId id, const char* name, EditTarget t) { fmtValue(t, get(EditCtx::SYSTEM, t), v, sizeof v); setItem(o++, id, name, v); };
+      if (HAS_FAN) {
+        wert(UiId::VENT_AFTER, TR_SETTING_VENT_AFTER, EditTarget::WARTETIMER);
+        wert(UiId::VENT_DURATION, TR_SETTING_VENTING_TIME, EditTarget::LUEFTDAUER);
+        wert(UiId::AFTERHEAT, TR_SETTING_DRYING_HEAT, EditTarget::NACHHEIZ_T);
+      }
+      if (HAS_LIGHT) wert(UiId::LIGHT_AFTER, TR_SETTING_AUTO_LIGHT, EditTarget::LICHT_NACH);
+      wert(UiId::SLEEP_AFTER, TR_SETTING_DISPLAY_OFF, EditTarget::SLEEP_AFTER);
+      setItem(o++, UiId::CLOCK_OFF, TR_SETTING_CLOCK_WHEN_OFF, ui_.uhr ? TR_STATE_ON : TR_STATE_OFF, true, 0, 1, ui_.uhr);   // Schalter
+      wert(UiId::BRIGHT_NORMAL, TR_SETTING_BRIGHTNESS, EditTarget::BRIGHT_NORMAL);
+      wert(UiId::BRIGHT_DIM, TR_SETTING_DIMMED, EditTarget::BRIGHT_DIM);
       const bool scharf = restartUntil_ != 0 && (int32_t)(restartUntil_ - now_) > 0;
-      if (lock_) setItem(7, UiId::CHILD_LOCK, TR_ITEM_CHILD_LOCK, lock_->aktiv() ? TR_VAL_ON_SWITCH : TR_VAL_OFF_SWITCH, true, 0, 1, lock_->aktiv());   // Schalter
-      setItem(lock_ ? 8 : 7, UiId::RESTART, TR_ITEM_RESTART, scharf ? TR_VAL_TAP_AGAIN : "", true, scharf ? 1 : 0, 4);   // Taster   // zwei Tipps, damit nichts versehentlich neu startet
+      if (lock_) setItem(o++, UiId::CHILD_LOCK, TR_SETTING_CHILD_LOCK, lock_->aktiv() ? TR_STATE_ON : TR_STATE_OFF, true, 0, 1, lock_->aktiv());   // Schalter
+      setItem(o++, UiId::RESTART, TR_SETTING_RESTART, "", true, scharf ? 1 : 0, 4);   // Taster   // zwei Tipps, damit nichts versehentlich neu startet
       break;
     }
   }
@@ -370,6 +391,7 @@ void UiController::commit() {
         case EditTarget::WARTETIMER: cfg_.wartetimerMin = (uint32_t)v; { sink_.applyConfig(cfg_); cfgBlockUntil_ = now_ + 1000; } break;
         case EditTarget::LUEFTDAUER: cfg_.luftdauerMin = (uint32_t)v; { sink_.applyConfig(cfg_); cfgBlockUntil_ = now_ + 1000; } break;
         case EditTarget::NACHHEIZ_T: cfg_.luftTempC = v; { sink_.applyConfig(cfg_); cfgBlockUntil_ = now_ + 1000; } break;
+        case EditTarget::LICHT_NACH: cfg_.lichtNachMin = (int32_t)v; { sink_.applyConfig(cfg_); cfgBlockUntil_ = now_ + 1000; } break;
         case EditTarget::SLEEP_AFTER: ui_.sleepAfterSec = (uint16_t)v; break;
         case EditTarget::BRIGHT_NORMAL: ui_.brightNormal = (uint8_t)v; break;
         default: ui_.brightDim = (uint8_t)v; break;
@@ -397,31 +419,32 @@ void UiController::wasserBestaetigen() {   // ohne eigene Vorprüfung: ob es pas
 }
 
 void UiController::listItem(int idx) {
+  const UiId id = idx >= 0 && idx < m_.itemCount ? m_.items[idx].id : UiId::NONE;
   if (m_.screen == UiScreen::MENU) {
-    bool wasser = (snap_.fehler & ERR_WASSER) != 0;
-    if (wasser && idx == 0) { wasserBestaetigen(); return; }
     bool laeuft = running(snap_.state);
-    switch (idx - (wasser ? 1 : 0)) {
-      case 0:
+    switch (id) {
+      case UiId::WATER_FILLED: wasserBestaetigen(); break;
+      case UiId::PROGRAM:
         if (laeuft) { ctx_ = EditCtx::BETRIEB; go(UiScreen::WERT_LISTE); } else go(UiScreen::PROGRAMM_WAHL);
         break;
-      case 1: go(UiScreen::ZEITSTART); break;
-      case 2:   // Lüften: im Betrieb gesperrt (die Web-Zeile ist trotz "grau" antippbar)
-        if (snap_.state == State::LUEFTEN_NACHHEIZEN) { sink_.submit(Cmd::simple(CmdType::LUEFTEN_ABBRECHEN, src_)); depth_ = 0; m_.screen = UiScreen::HOME; }
-        else if (!laeuft && senden(Cmd::simple(CmdType::JETZT_LUEFTEN, src_), TR_PIN_VENT_NOW, true)) { depth_ = 0; m_.screen = UiScreen::HOME; }
+      case UiId::TIMER: go(UiScreen::ZEITSTART); break;
+      case UiId::VENT_ABORT: sink_.submit(Cmd::simple(CmdType::LUEFTEN_ABBRECHEN, src_)); depth_ = 0; m_.screen = UiScreen::HOME; break;
+      case UiId::VENT_NOW:   // im Betrieb gesperrt (die Web-Zeile ist trotz "grau" antippbar)
+        if (!laeuft && senden(Cmd::simple(CmdType::JETZT_LUEFTEN, src_), TR_VENT_NOW, true)) { depth_ = 0; m_.screen = UiScreen::HOME; }
         break;
-      case 3: ctx_ = EditCtx::SYSTEM; go(UiScreen::SYSTEM_LISTE); break;
-      case 4: ctx_ = EditCtx::SYSTEM; go(UiScreen::INFO); break;
+      case UiId::SYSTEM: ctx_ = EditCtx::SYSTEM; go(UiScreen::SYSTEM_LISTE); break;
+      case UiId::INFO: ctx_ = EditCtx::SYSTEM; go(UiScreen::INFO); break;
+      default: break;
     }
   } else if (m_.screen == UiScreen::ZEITSTART) {
     if (!HAS_STEAMER && idx >= 1 && idx < 10) idx++;   // ohne Programmzeile rutschen die Zeilen nach oben
     switch (idx) {
       case 0:   // scharf schalten braucht den Code, ausschalten nicht
-        if (snap_.zeitAn) sink_.submit(Cmd::zeitAn(false, src_)); else senden(Cmd::zeitAn(true, src_), TR_PIN_TIMER);
+        if (snap_.zeitAn) sink_.submit(Cmd::zeitAn(false, src_)); else senden(Cmd::zeitAn(true, src_), TR_TIMER_LABEL);
         break;
       case 10: case 11: {   // Kacheln Heiß, Feucht; Änderung an einem scharfen Zeitstart braucht den Code
         const Cmd c = Cmd::zeitProg(idx == 10 ? Program::HEISS : Program::FEUCHT, src_);
-        if (snap_.zeitAn && (idx == 11) != (snap_.zeitProg == 2)) senden(c, TR_PIN_TIMER); else sink_.submit(c);
+        if (snap_.zeitAn && (idx == 11) != (snap_.zeitProg == 2)) senden(c, TR_TIMER_LABEL); else sink_.submit(c);
         break;
       }
       case 2: zeitDialogOeffnen(); break;
@@ -438,13 +461,22 @@ void UiController::listItem(int idx) {
   } else if (m_.screen == UiScreen::WERT_LISTE) {
     if (idx >= 0 && idx < listCount_) openDialog(listTargets_[idx]);
   } else if (m_.screen == UiScreen::SYSTEM_LISTE) {
-    static const EditTarget sys[] = {EditTarget::WARTETIMER, EditTarget::LUEFTDAUER, EditTarget::NACHHEIZ_T, EditTarget::SLEEP_AFTER, EditTarget::BRIGHT_NORMAL, EditTarget::BRIGHT_DIM};
-    if (idx == 4) ui_.uhr = ui_.uhr ? 0 : 1;
-    else if (idx == 7 && lock_) pinOeffnen(lock_->aktiv() ? PinZweck::AUSSCHALTEN : PinZweck::NEU, lock_->aktiv() ? TR_PIN_DISABLE : TR_PIN_STEP1);
-    else if (idx >= 0 && idx < 7) { ctx_ = EditCtx::SYSTEM; openDialog(sys[idx < 4 ? idx : idx - 1]); }
-    else if (idx == (lock_ ? 8 : 7)) {
-      if (restartUntil_ != 0 && (int32_t)(restartUntil_ - now_) > 0) { restartUntil_ = 0; sink_.restartDevice(); }
-      else restartUntil_ = now_ + 4000;
+    auto dialog = [this](EditTarget t) { ctx_ = EditCtx::SYSTEM; openDialog(t); };
+    switch (id) {
+      case UiId::VENT_AFTER: dialog(EditTarget::WARTETIMER); break;
+      case UiId::VENT_DURATION: dialog(EditTarget::LUEFTDAUER); break;
+      case UiId::AFTERHEAT: dialog(EditTarget::NACHHEIZ_T); break;
+      case UiId::LIGHT_AFTER: dialog(EditTarget::LICHT_NACH); break;
+      case UiId::SLEEP_AFTER: dialog(EditTarget::SLEEP_AFTER); break;
+      case UiId::BRIGHT_NORMAL: dialog(EditTarget::BRIGHT_NORMAL); break;
+      case UiId::BRIGHT_DIM: dialog(EditTarget::BRIGHT_DIM); break;
+      case UiId::CLOCK_OFF: ui_.uhr = ui_.uhr ? 0 : 1; break;
+      case UiId::CHILD_LOCK: if (lock_) pinOeffnen(lock_->aktiv() ? PinZweck::AUSSCHALTEN : PinZweck::NEU, lock_->aktiv() ? TR_CODE_DISABLE_LOCK : TR_CODE_STEP1); break;
+      case UiId::RESTART:
+        if (restartUntil_ != 0 && (int32_t)(restartUntil_ - now_) > 0) { restartUntil_ = 0; sink_.restartDevice(); }
+        else restartUntil_ = now_ + 4000;
+        break;
+      default: break;
     }
   }
 }
@@ -453,14 +485,14 @@ void UiController::home(UiEventType t, int index, uint32_t now) {
   State st = snap_.state;
   bool idle = st == State::AUS || st == State::WARTET_AUF_LUEFTUNG;
   switch (t) {
-    case UiEventType::HOME_HEISS: if (idle) senden(Cmd::start(Program::HEISS, src_), HAS_STEAMER ? TR_PIN_START_HOT : TR_PIN_START); break;
+    case UiEventType::HOME_HEISS: if (idle) senden(Cmd::start(Program::HEISS, src_), TR_SETTING_CHILD_LOCK); break;
     case UiEventType::HOME_FEUCHT:
       if (!idle) break;
       if (m_.feuchtGesperrt) { melde(TR_MSG_REFILL_STEAMER, MsgArt::WARNUNG, 5000); break; }
-      senden(Cmd::start(Program::FEUCHT, src_), TR_PIN_START_HUMID);
+      senden(Cmd::start(Program::FEUCHT, src_), TR_SETTING_CHILD_LOCK);
       break;
     case UiEventType::HOME_AUS: if (running(st)) sink_.submit(Cmd::simple(CmdType::AUS, src_)); break;   // ohne Bestätigung
-    case UiEventType::HOME_LUEFTEN: if (st == State::WARTET_AUF_LUEFTUNG) senden(Cmd::simple(CmdType::JETZT_LUEFTEN, src_), TR_PIN_VENT_NOW); break;
+    case UiEventType::HOME_LUEFTEN: if (st == State::WARTET_AUF_LUEFTUNG) senden(Cmd::simple(CmdType::JETZT_LUEFTEN, src_), TR_VENT_NOW); break;
     case UiEventType::HOME_SKIP: if (st == State::WARTET_AUF_LUEFTUNG) sink_.submit(Cmd::simple(CmdType::UEBERSPRINGEN, src_)); break;
     case UiEventType::HOME_ABBRECHEN: if (st == State::LUEFTEN_NACHHEIZEN) sink_.submit(Cmd::simple(CmdType::LUEFTEN_ABBRECHEN, src_)); break;
     case UiEventType::SOLL: {   // Tipp auf Soll: direkt zum Dialog dieses Werts, Zurück und Fertig führen wieder hierher
@@ -507,14 +539,17 @@ void UiController::onEvent(const UiEvent& e, uint32_t now) {
       }
       break;
     case UiEventType::ITEM: listItem(e.index); break;
+    case UiEventType::LICHT: if (HAS_LIGHT) sink_.submit(Cmd::licht(!snap_.licht, src_)); break;   // ohne Code: Licht ist harmlos
     case UiEventType::PLUS: case UiEventType::MINUS:
       if (m_.screen == UiScreen::WERT_DIALOG) {
         Spec sp = spec(target_);
         float lo = sp.min;
-        bool allowOff = target_ == EditTarget::FEUCHTE && ctx_ == EditCtx::FREI;   // Feuchte "aus" = nur Ofen
+        const bool licht = target_ == EditTarget::LICHT_NACH;
+        const bool allowOff = licht || (target_ == EditTarget::FEUCHTE && ctx_ == EditCtx::FREI);   // Feuchte "aus" = nur Ofen
+        const float aus = licht ? -1 : 0;
         float d = e.type == UiEventType::PLUS ? sp.step : -sp.step;
         float v = dlg_ + d;
-        if (allowOff) { if (dlg_ <= 0 && d > 0) v = lo; else if (v < lo) v = 0; }
+        if (allowOff) { if (dlg_ <= aus && d > 0) v = lo; else if (v < lo) v = aus; }
         if (!allowOff && v < lo) v = lo;
         if (v > sp.max) v = sp.max;
         dlg_ = v;
@@ -528,13 +563,13 @@ void UiController::onEvent(const UiEvent& e, uint32_t now) {
       else if (m_.screen == UiScreen::ZEIT_DIALOG) {
         const uint32_t min = (uint32_t)zeitH_ * 60 + zeitM_;
         back();
-        if (snap_.zeitAn && min != snap_.zeitMin) senden(Cmd::zeitUhr(min, src_), TR_PIN_TIMER); else sink_.submit(Cmd::zeitUhr(min, src_));
+        if (snap_.zeitAn && min != snap_.zeitMin) senden(Cmd::zeitUhr(min, src_), TR_TIMER_LABEL); else sink_.submit(Cmd::zeitUhr(min, src_));
       }
       break;
     case UiEventType::START:
       if (m_.screen == UiScreen::WERT_LISTE && ctx_ == EditCtx::FREI) {
         if (free_.hSoll > 0 && m_.feuchtGesperrt) { melde(TR_MSG_REFILL_STEAMER, MsgArt::WARNUNG, 5000); break; }
-        if (senden(Cmd::startFrei(free_.tSoll, free_.hSoll, free_.minuten, src_), TR_PIN_FREE_START, true)) { depth_ = 0; m_.screen = UiScreen::HOME; }
+        if (senden(Cmd::startFrei(free_.tSoll, free_.hSoll, free_.minuten, src_), TR_PROGRAM_CUSTOM_START, true)) { depth_ = 0; m_.screen = UiScreen::HOME; }
       }
       break;
     default:

@@ -114,17 +114,17 @@ void test_state_felder_inkl_zeitstart() {
   s.etaSek = 0xFFFFFFFFu; s.ofen = true; s.tuerSensor = true; s.tuerBekannt = true; s.tuerOffen = false;
   s.zeitAn = true; s.zeitProg = 2; s.zeitMin = 1080; s.zeitStartMin = 0xFFFF; s.zeitAuto = false; s.zeitErg = 3;
   Out o; JsonWriter w(sink, &o, o.buf, sizeof o.buf);
-  w.begin(); stateFields(w, s, "bus-live", 1, 4); w.unum("heap_frei", 61000); w.end();
+  w.begin(); stateFields(w, s, "LIVE", 0xFFFFFFFFu, 1, 4); w.unum("heap_frei", 61000); w.end();
   TEST_ASSERT_TRUE_MESSAGE(Json::gueltig(o.s), o.s.c_str());
-  TEST_ASSERT_TRUE(hat(o, "\"seq\":7,\"state\":\"AUFHEIZEN\",\"program\":\"FEUCHT\",\"plant\":\"bus-live\",\"speed\":1,\"suppressed\":4"));
-  TEST_ASSERT_TRUE(hat(o, "\"tist\":41.2")); TEST_ASSERT_TRUE(hat(o, "\"hist\":null"));   // 41.25 auf eine Stelle, NaN als null
-  TEST_ASSERT_TRUE(hat(o, "\"eta_s\":null"));
-  TEST_ASSERT_TRUE(hat(o, "\"tuer\":\"zu\""));
-  TEST_ASSERT_TRUE(hat(o, "\"zeit_an\":true,\"zeit_prog\":2,\"zeit_min\":1080,\"zeit_start_min\":null,\"zeit_auto\":false,\"zeit_erg\":3"));
+  TEST_ASSERT_TRUE(hat(o, "\"seq\":7,\"status\":{\"state\":\"HEATING_UP\",\"program\":\"HUMID\""));
+  TEST_ASSERT_TRUE(hat(o, "\"plant\":\"LIVE\"")); TEST_ASSERT_TRUE(hat(o, "\"temperature_actual\":41.2")); TEST_ASSERT_TRUE(hat(o, "\"humidity_actual\":null"));
+  TEST_ASSERT_TRUE(hat(o, "\"door_open\":false"));
+  TEST_ASSERT_TRUE(hat(o, "\"schedule\":{\"enabled\":true,\"time\":\"18:00\",\"program\":\"HUMID\",\"start_at\":\"--\",\"auto_started\":false,\"result\":\"EXPIRED_DOOR\"}"));
+  TEST_ASSERT_TRUE(hat(o, "\"eta_s\":null},\"heap_frei\":61000}"));
   s.zeitStartMin = 1020;
   Out o2; JsonWriter w2(sink, &o2, o2.buf, sizeof o2.buf);
-  w2.begin(); stateFields(w2, s, "sim", 10, 0); w2.end();
-  TEST_ASSERT_TRUE(hat(o2, "\"zeit_start_min\":1020"));
+  w2.begin(); stateFields(w2, s, "SIM", 0xFFFFFFFFu, 10, 0); w2.end();
+  TEST_ASSERT_TRUE(hat(o2, "\"start_at\":\"17:00\""));
   TEST_ASSERT_TRUE(Json::gueltig(o2.s));
 }
 
@@ -138,7 +138,7 @@ void test_ui_felder_liste_dialog_und_sonderzeichen() {
   snprintf(m.dlgLabel, sizeof m.dlgLabel, "Temperatur"); snprintf(m.dlgValue, sizeof m.dlgValue, "65"); m.dlgFill = 40; m.dlgColor = UiColor::ORANGE;
   m.empfohlen = 1; m.backlight = 100; m.status.sync = 2;
   Out o; JsonWriter w(sink, &o, o.buf, sizeof o.buf);
-  w.begin(); uiFields(w, m, "bus-live", true, false); w.end();
+  w.begin(); uiFields(w, m, "LIVE", true, false); w.end();
   TEST_ASSERT_TRUE_MESSAGE(Json::gueltig(o.s), o.s.c_str());
   TEST_ASSERT_TRUE(hat(o, "\"screen\":\"WERT_DIALOG\""));
   TEST_ASSERT_TRUE(hat(o, "\"zeit\":\"18:00\",\"zeitP\":2"));
@@ -146,7 +146,7 @@ void test_ui_felder_liste_dialog_und_sonderzeichen() {
   TEST_ASSERT_TRUE(hat(o, "\"items\":[{\"l\":\"Temperatur\",\"v\":\"55 °C\",\"e\":true,\"k\":0,\"t\":1,\"id\":\"TEMP\",\"s\":1},{\"l\":\"Neustart\",\"v\":\"\",\"e\":false,\"k\":1,\"t\":0,\"id\":\"NONE\",\"s\":0}]"));
   TEST_ASSERT_TRUE(hat(o, "\"dlg\":{\"l\":\"Temperatur\",\"v\":\"65\",\"f\":40,\"c\":\"ORANGE\"}"));
   TEST_ASSERT_TRUE(hat(o, "\"sync\":2"));
-  TEST_ASSERT_TRUE(hat(o, "\"empf\":1")); TEST_ASSERT_TRUE(hat(o, "\"plant\":\"bus-live\",\"rw\":true,\"dev\":false"));
+  TEST_ASSERT_TRUE(hat(o, "\"empf\":1")); TEST_ASSERT_TRUE(hat(o, "\"plant\":\"LIVE\",\"rw\":true,\"dev\":false"));
 }
 
 void test_ui_leer_ohne_listen() {

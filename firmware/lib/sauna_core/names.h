@@ -34,6 +34,7 @@ inline const char* name(CmdType t) {
     case CmdType::SET_RESTZEIT: return "SET_RESTZEIT"; case CmdType::SET_ZIELE: return "SET_ZIELE";
     case CmdType::SET_TEMPERATUR: return "SET_TEMPERATUR"; case CmdType::SET_FEUCHTE: return "SET_FEUCHTE"; case CmdType::WASSER_GEFUELLT: return "WASSER_GEFUELLT"; case CmdType::SET_MODELL: return "SET_MODELL";
     case CmdType::ZEIT_AN: return "ZEIT_AN"; case CmdType::ZEIT_UHR: return "ZEIT_UHR"; case CmdType::ZEIT_PROG: return "ZEIT_PROG";
+    case CmdType::LICHT: return "LICHT";
   }
   return "?";
 }

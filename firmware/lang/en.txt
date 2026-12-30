@@ -1,166 +1,189 @@
 # Language: English (reference and fallback). UTF-8, one 'key = text' per line. See README.md in this folder.
+# Comments do not need to be translated.
+# %s = inserted text, %u = inserted number, %% = percent sign.
 
-# Page titles (display and web)
-title.menu = Menu
-title.info = Info
-title.system = System
-title.program = Program
-title.timer = Timer
-title.ready_at = Ready at
-title.pin_new = New code
-title.pin_repeat = Repeat code
-title.pin_enter = Enter code
-title.hot = Dry
-title.standard = Standard
-title.humid = Steam
-title.free_start = Custom start
-title.current_run = Current session
+# --- Programs (headings, list rows, buttons) ---
+program.dry = Dry
+program.steam = Steam
+# Replaces "Dry" on heaters without a steamer
+program.standard = Standard
+program.custom_start = Custom start
+# Short form, value at the right of the row "Program"
+program.custom = Custom
+program.label = Program
 
-# Row labels in lists
-item.water_filled = Water refilled
-item.program = Program
-item.timer = Timer
-item.vent_abort = Stop venting
-item.vent_now = Vent now
-item.system = System
-item.info = Info
-item.active = Active
-item.ready_at = Ready at
-item.start_at = Starts approx.
-item.last = Last time
-item.clock = Time
-item.hot = Dry
-item.standard = Standard
-item.humid = Steam
-item.free_start = Custom start
-item.bus = Bus
-item.water_empty = Water empty
-item.water = Water
-item.door = Door
-item.wlan = Wi-Fi
-item.ip = IP address
-item.mqtt = MQTT
-item.firmware = Firmware
-item.clock_when_off = Clock when off
-item.child_lock = Child lock
-item.restart = Restart
+# --- Menu and pages ---
+page.menu = Menu
+page.info = Info
+page.system = System
+# Heading when changing the running program
+page.current_session = Current session
+# Yellow menu row while there is a water warning
+page.water_refilled = Water refilled
 
-# Names of adjustable values (row label and dialog heading)
-name.temp = Temperature
-name.humidity = Humidity
-name.duration = On time
-name.remaining = Remaining time
-name.vent_after = Vent after
-name.vent_duration = Venting time
-name.afterheat = Drying heat
-name.sleep_after = Display off
-name.bright_normal = Brightness
-name.bright_dim = Dimmed
+# --- Buttons ---
+# Below the freely chosen values ("Custom start")
+button.start = Start
+# The only, large start button on heaters without a steamer
+button.start_big = Start
+# Switches the program off
+button.off = Off
+button.cancel = Cancel
+button.done = Done
+button.skip = Skip
+# Small tag on the recommended start button, very little room
+button.next = Next
 
-# Values on the right side of a row
-val.hot = Dry
-val.humid = Steam
-val.free = Custom
-val.off = off
-val.on_switch = On
-val.off_switch = Off
-val.no_reply = no reply
-val.ok = ok
-val.refilled_q = refilled?
-val.no_sensor = no sensor
-val.unknown = unknown
-val.open = open
-val.closed = closed
-val.connected = connected
-val.disconnected = offline
-val.tap_again = tap again
-val.started = started
-val.exp_state = missed: busy
-val.exp_door = missed: door
-val.exp_water = missed: water
-val.exp_bus = missed: bus
-val.exp_value = missed: value
+# --- On and off ---
+# State of a switch and of the sauna
+state.on = On
+state.off = Off
+# Value at the right of a row ("Timer: off")
+value.off = off
 
-# Short messages over the bottom button
+# --- Operation (alone or after the program name: "Dry · Heating") ---
+status.heating = Heating
+status.ready = Ready
+status.drying = Drying
+setting.drying_heat = Drying heat
+
+# --- Adjustable values (row and dialog heading) ---
+setting.temperature = Temperature
+setting.humidity = Humidity
+setting.duration = Duration
+setting.remaining = Remaining time
+setting.vent_after = Vent after
+setting.venting_time = Venting time
+setting.display_off = Display off
+setting.brightness = Brightness
+setting.dimmed = Dimmed
+setting.auto_light = Auto light
+setting.clock_when_off = Clock when off
+setting.child_lock = Child lock
+setting.restart = Restart
+# After the first tap on "Restart"
+setting.restart_confirm = Really restart? Tap again
+# Hint below the button "Restart"
+setting.tap_twice = Tap twice
+
+# --- Main screen ---
+# %s = temperature or humidity as a number
+main.target_temp = Target %s °C
+main.target_humidity = Target %s %%
+# %s = time of day, for example 18:30
+main.ready_at = ready approx. %s
+# If the time of day is unknown
+main.until_ready = until ready
+# %s = total duration, for example 3:00
+main.of_hours = of %s h
+# While venting, below the large remaining time; "main.of_hours" follows
+main.hours_left = Hours left
+main.locked = Locked
+# Explanation in the value dialog
+main.swipe_circle = Swipe in a circle
+
+# --- Venting ---
+vent.now = Vent now
+vent.stop = Stop venting
+vent.not_ventilated = Sauna not ventilated
+# %u = minutes
+vent.starts_in = Venting starts in %u min
+vent.and_drying = Venting and drying
+
+# --- Timer (menu "Timer") ---
+timer.label = Timer
+timer.active = Active
+timer.ready_at = Ready at
+# Calculated start time
+timer.start_at = Starts approx.
+# Row with the result of the last timer start
+timer.last = Last time
+timer.clock = Time
+# Results shown in that row; "missed" = not started, followed by the reason
+timer.started = started
+timer.missed_busy = missed: running
+timer.missed_door = missed: door
+timer.missed_water = missed: water
+timer.missed_bus = missed: bus
+timer.missed_value = missed: value
+
+# --- Light: explanation in the value dialog ---
+light.on_at_start = Start: light on
+# %u = minutes
+light.off_after = %u min after end: light off
+light.off_at_end = End: light off
+light.auto_off = Auto light off
+
+# --- Info page ---
+info.bus = Bus
+info.water = Water
+info.water_empty = Water empty
+info.door = Door
+info.wlan = Wi-Fi
+info.ip = IP address
+info.mqtt = MQTT
+info.firmware = Firmware
+# Values at the right of a row
+info.no_reply = no reply
+info.ok = ok
+info.refilled_q = refilled?
+info.no_sensor = no sensor
+info.unknown = unknown
+info.open = open
+info.closed = closed
+info.connected = connected
+info.disconnected = offline
+
+# --- Messages ---
 msg.no_water_warning = No water warning
-msg.door_open = Door is not closed
-msg.door_unknown = No signal from door sensor
+msg.water_confirmed = Water confirmed
 msg.refill_steamer = Refill the steamer
+msg.door_open = Door open
+msg.door_unknown = No signal from door sensor
 msg.no_power_unit = No connection to the power unit
 msg.value_invalid = Value not allowed
 msg.lock_on = Child lock on
 msg.lock_off = Child lock off
-msg.water_confirmed = Water confirmed
 
-# Subtitle of the code entry
-pin.step1 = 1 of 2
-pin.step2 = 2 of 2
-pin.mismatch = Codes differ
-pin.wrong = Wrong code
-pin.disable = Disable lock
-pin.start_hot = Start dry
-pin.start_humid = Start steam
-pin.start = Start
-pin.free_start = Custom start
-pin.vent_now = Vent now
-pin.timer = Timer
+# --- Code entry (child lock) ---
+code.title_new = New code
+code.title_repeat = Repeat code
+code.title_enter = Enter code
+# Subtitle below the heading
+code.step1 = 1 of 2
+code.step2 = 2 of 2
+code.mismatch = Codes differ
+code.wrong = Wrong code
+code.disable_lock = Disable lock
 
-# Main screens (display and web). %s and %u are placeholders, %% is a percent sign.
-view.hot = Dry
-view.humid = Steam
-view.heating = heating
-view.ready = ready
-view.heating_only = Heating
-view.ready_only = Ready
-view.afterheat = Drying
-view.off = Off
-view.ready_at = ready approx. %s
-view.until_ready = until ready
-view.of_hours = of %s h
-view.vent_starts = Venting starts in %u min
-view.target_temp = Target %s °C
-view.target_humidity = Target %s %%
-view.water_empty = Water empty
-view.unaired = Sauna not ventilated
-view.vent_now = Vent now
-view.skip = Skip
-view.stop = Off
-view.cancel = Cancel
-view.hours_left = Hours left · of %s h
-view.restart_confirm = Really restart? Tap again
-view.tap_twice = Tap twice
-view.start = Start
-view.start_only = Start
-view.swipe_circle = Swipe in a circle
-view.done = Done
-view.locked = Locked
-view.next = Next
-view.update_running = Updating
-view.update_ota = Over-the-air update
-view.update_reboot = Restarts automatically
+# --- Software update ---
+update.running = Updating
+update.ota = Over-the-air update
+update.reboot = Restarts automatically
 
-# Web page only
+# --- Web page only ---
+# Language code of the page
 web.lang = en
+# Title of the browser tab
 web.title = Sauna control
-web.venting = Venting and drying
-web.back = Back
-web.menu = Menu
-web.abort = Cancel
-web.delete = Delete
-web.plus = Plus
-web.minus = Minus
-web.open_timer = Open timer
-web.sync_pending = Power unit is applying the command
-web.sync_fault = Power unit does not apply the command
-web.water_empty = Water empty
-web.door_open = Door open
-web.mqtt_on = MQTT connected
-web.mqtt_off = MQTT disconnected
-web.wlan_on = Wi-Fi connected
-web.wlan_off = Wi-Fi disconnected
-web.bus_fault = Fault: no reply on the bus
 web.no_reaction = No response, please tap again
-web.plant_sim = System: simulation (DevMode)
-web.plant_watch = System: monitoring only. Commands affect the controller, the sauna is not driven.
+# Footer
+web.system_sim = System: simulation (DevMode)
+web.system_monitor = System: monitoring only. Commands affect the controller, the sauna is not driven.
 web.read_only = Read only.
 web.analysis = Analysis
+
+# --- Screen readers only (web): names of icons and buttons, not visible ---
+a11y.back = Back
+a11y.delete = Delete
+a11y.plus = Plus
+a11y.minus = Minus
+a11y.open_timer = Open timer
+a11y.light_on = Turn light on
+a11y.light_off = Turn light off
+a11y.sync_pending = Power unit is applying the command
+a11y.sync_fault = Power unit does not apply the command
+a11y.mqtt_on = MQTT connected
+a11y.mqtt_off = MQTT disconnected
+a11y.wlan_on = Wi-Fi connected
+a11y.wlan_off = Wi-Fi disconnected

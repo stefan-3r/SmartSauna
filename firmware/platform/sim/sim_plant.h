@@ -16,6 +16,7 @@ class SimPlant : public IPlant {
   float nachlaufMin = NAN;
   SyncState sync = SyncState::OK;   // Tests: Abgleich mit der LE vorgeben (die Simulation setzt Befehle sofort um)
   PlantCommand cmd;
+  bool licht = false;
   int commandCount = 0;
 
   PlantStatus status() override {
@@ -23,13 +24,17 @@ class SimPlant : public IPlant {
     s.valid = busUp;
     s.tIst = t; s.hIst = h;
     s.ofen = ofen_; s.verdampfer = verd_; s.luefter = cmd.luefter;
+    s.licht = licht;
     s.heiztOfen = ofen_; s.heiztVerdampfer = verd_;   // Sim: an = heizt
     s.wasserLeer = waterEmpty;
     s.nachlauf = nachlauf; s.nachlaufMin = nachlaufMin;
     s.sync = sync;
     return s;
   }
-  void command(const PlantCommand& c) override { cmd = c; commandCount++; }
+  void command(const PlantCommand& c) override {
+    if (c.lichtNr != cmd.lichtNr) licht = c.licht;
+    cmd = c; commandCount++;
+  }
 
   void advance(uint32_t dtMs) {
     float dt = dtMs / 1000.0f;

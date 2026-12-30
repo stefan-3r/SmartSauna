@@ -198,7 +198,7 @@ void mqttLoop() {
   netIp(ip, sizeof ip);
   MqttSysInfo sys{ip, BUILD_REV, netTagSek(), chip.value(), chip.overheat(), resetReasonText(),
                   (uint32_t)esp_get_minimum_free_heap_size(), diag::uiBlockMinBytes(), diag::stackFreeMin()};
-  size_t n = publisher.update(sn, plantModeText(ci.sim, true), sys, millis(), msgs, sizeof msgs / sizeof msgs[0]);
+  size_t n = publisher.update(sn, plantModeText(ci.sim), sys, millis(), msgs, sizeof msgs / sizeof msgs[0]);
   for (size_t i = 0; i < n; i++) publish(msgs[i]);
   ControlResultMsg r;
   while (control->popResult(r)) { MqttMsg m; buildResult(MQTT_PREFIX, r.type, r.result, m); publish(m); }

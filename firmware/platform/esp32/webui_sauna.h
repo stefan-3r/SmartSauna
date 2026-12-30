@@ -21,6 +21,7 @@ body{margin:0;background:#e9e9e9;font-family:"Helvetica Neue",Arial,sans-serif;c
 .bar .right{margin-left:auto;display:flex;gap:12px;align-items:center;color:var(--grau)}
 .bar.red .right{color:var(--weiss)}
 .sync{width:12px;height:12px;border-radius:50%;background:#f5a000;flex:none;margin-right:-4px}.sync.s1{animation:blink 1s steps(1,end) infinite}.sync.s2{background:#d32f2f}.bar.red .sync{box-shadow:0 0 0 2px var(--weiss)}@keyframes blink{50%{opacity:.3}}   /* Abgleich mit der Leistungseinheit: blinkt = setzt den Befehl um, rot = setzt ihn nicht um */
+.bar .ib.an{color:#c77700}.bar.red .ib.an{color:var(--weiss)}
 .zs{background:#fff3c4;border-radius:12px;padding:3px 10px 3px 8px;gap:6px;font-size:16px}.bar .zs .ico{width:22px;height:22px}.zs{cursor:pointer}.zs.druck{background:#e8cf70!important}
 .halb{cursor:pointer;display:inline-block;width:17px;height:28px;overflow:hidden;flex:none;margin-left:-10px;color:var(--grau)}.halb .ico{margin-left:-11px}
 .nok{color:var(--grau);opacity:.3}.bar.red .nok{color:var(--weiss);opacity:.55}
@@ -43,7 +44,7 @@ body{margin:0;background:#e9e9e9;font-family:"Helvetica Neue",Arial,sans-serif;c
 .lbl{font-size:14px;color:var(--grau)}.ziel-gross{color:var(--grau);text-align:right;font-size:24px;line-height:1.1}.ziel-gross small{display:block;font-size:13px}.ziel-mittel{font-size:18px}
 .feucht-info{font-size:36px;font-weight:300;line-height:1}.wort{width:44px;font-size:13px;color:var(--grau);text-align:center;flex:none}
 .val{display:flex;align-items:center;gap:10px}.val .ziel{margin-left:auto;text-align:right}
-.hint{background:var(--gelb);border-radius:12px;padding:12px 14px}.hint .t{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.hint{background:#fff3c4;border-radius:12px;padding:12px 14px}.hint .t{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
 .zeile{display:flex;align-items:center;gap:12px;min-height:56px;border:0;border-bottom:1px solid var(--linie);background:none;color:inherit;font:inherit;font-size:20px;width:100%;text-align:left;cursor:pointer;padding:0}
 .zeile.warn{background:var(--gelb);border-radius:10px;padding:0 8px;width:calc(100% - 0px)}.zeile.dis{opacity:.4}.zeile .w{margin-left:auto;font-size:18px;color:var(--grau);text-align:right}.zeile .ico.pf{width:18px;height:18px;color:var(--grau)}
 .sw{width:51px;height:31px;border-radius:16px;background:#e9e9ea;position:relative;flex:none;transition:background .2s;display:inline-block}.sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:left .2s}.sw.on{background:#34c759}.sw.on::after{left:22px}
@@ -81,6 +82,8 @@ button.sb{cursor:pointer;background:none;border:0;font-family:inherit;padding:6p
 <symbol id="tuer-offen" viewBox="0 0 24 24"><path d="M5 17V1.5h11V17M1 17h4M13.5 17H23M5 1.5l8.5 5v15.5L5 17"/><circle cx="10.5" cy="12.5" r=".9"/></symbol>
 <symbol id="wasser-leer" viewBox="0 0 24 24"><path d="M5.5 4h13l-1.7 16H7.2z"/><path d="M7.6 16.2q1.1-1.4 2.2 0t2.2 0 2.2 0 2.2 0"/><path d="M3 21L21 3"/></symbol>
 <symbol id="schloss" viewBox="0 0 24 24"><path d="M5 10.5h14V21H5zM8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></symbol>
+<symbol id="lampe" viewBox="0 0 24 24"><path d="M5 13a7 7 0 0 1 14 0zM12 3v3M9.5 16.5h5"/></symbol>
+<symbol id="lampe-an" viewBox="0 0 24 24"><path fill="currentColor" d="M5 13a7 7 0 0 1 14 0z"/><path d="M12 3v3M12 16v4.5M7 15.5l-2.5 3.5M17 15.5l2.5 3.5"/></symbol>
 <symbol id="schliessen" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 <symbol id="uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2.2"/></symbol>
 <symbol id="wecker" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M4.2 5.2l3-2.2M19.8 5.2l-3-2.2M6.5 20.2L5 22M17.5 20.2L19 22"/></symbol>
@@ -97,30 +100,33 @@ button.sb{cursor:pointer;background:none;border:0;font-family:inherit;padding:6p
 const F=(t,a)=>t.replace(/%[su%]/g,x=>x=='%%'?'%':a);
 const I=(n,c,st)=>'<svg class="ico '+(c||'')+'"'+(st?' style="'+st+'"':'')+'><use href="#'+n+'"/></svg>';
 const OR='color:var(--orange)',BL='color:var(--blau)';
-const ICON={HOT:['flamme',OR],HUMID:['tropfen',BL],FREE:['regler',''],VENT_NOW:['luefter',''],VENT_ABORT:['luefter',''],PROGRAM:['regler',''],TIMER:['wecker',''],READY_AT:['wecker',''],SYSTEM:['zahnrad',''],WATER_FILLED:['blasen',''],TEMP:['thermo',''],HUMIDITY:['blasen',''],DURATION:['timer',''],REMAINING:['timer',''],VENT_AFTER:['luefter',''],VENT_DURATION:['luefter',''],AFTERHEAT:['thermo',''],SLEEP_AFTER:['licht-aus',''],CLOCK_OFF:['uhr',''],BRIGHT_NORMAL:['licht',''],BRIGHT_DIM:['licht-gedimmt',''],RESTART:['aus',''],CHILD_LOCK:['schloss',''],INFO:['wlan','']};
+const ICON={HOT:['flamme',OR],HUMID:['tropfen',BL],FREE:['regler',''],VENT_NOW:['luefter',''],VENT_ABORT:['luefter',''],PROGRAM:['regler',''],TIMER:['wecker',''],READY_AT:['wecker',''],SYSTEM:['zahnrad',''],WATER_FILLED:['blasen',''],TEMP:['thermo',''],HUMIDITY:['blasen',''],DURATION:['timer',''],REMAINING:['timer',''],VENT_AFTER:['luefter',''],VENT_DURATION:['luefter',''],AFTERHEAT:['thermo',''],SLEEP_AFTER:['licht-aus',''],CLOCK_OFF:['uhr',''],BRIGHT_NORMAL:['licht',''],BRIGHT_DIM:['licht-gedimmt',''],RESTART:['aus',''],CHILD_LOCK:['schloss',''],LIGHT_AFTER:['lampe',''],INFO:['wlan','']};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function sb(gear,ic,n,lab,cls,ico){const c=I(ic,ico||'');return gear?'<button class="ib '+(cls||'')+'" data-k="status" data-n="'+n+'" aria-label="'+lab+'">'+c+'</button>':'<span class="'+(cls||'')+'">'+c+'</span>'}   // Leistensymbol: auf der Startseite Tipp -> Info-Zeile n
-function rechts(m,gear){let r='';if(m.sync)r+='<span class="sync s'+m.sync+'" role="img" aria-label="'+(m.sync==2?T['web.sync_fault']:T['web.sync_pending'])+'"'+(m.sync==1?' style="animation-delay:-'+(Date.now()%1000)+'ms"':'')+'></span>';   // Blinkphase an der Uhr ausrichten: jeder Neuaufbau der Seite startet die Animation sonst von vorn
- if(m.kisi&&!(gear&&m.state=='AUS'&&m.zeit))r+=sb(gear,'schloss',8,T['item.child_lock']);   // mit Zeitstart-Chip steht es halb dahinter (modeLabel)
- if(m.wasser)r+=sb(gear,'wasser-leer',1,T['web.water_empty'],'chip');if(m.tuer)r+=sb(gear,'tuer-offen',2,T['web.door_open'],'chip');
- if(m.mqttAn)r+=m.mqtt?sb(gear,'mqtt',5,T['web.mqtt_on']):sb(gear,'mqtt-x',5,T['web.mqtt_off'],'nok');
- r+=m.wlan?sb(gear,'wlan',3,T['web.wlan_on']):sb(gear,'wlan-x',3,T['web.wlan_off'],'nok');if(gear||(m.screen!='MENU'&&m.screen!='WERT_DIALOG'&&m.screen!='ZEIT_DIALOG'))r+='<button class="ib" data-k="gear" aria-label="'+T['web.menu']+'">'+I('zahnrad')+'</button>';return r}
-function bar(m,links,gear,back){if(m.bus){const st=sb(gear,'achtung',0,T['web.bus_fault']);   // rote Leiste nur mit Warndreieck; auf Unterseiten bleibt Zurück erreichbar
+function rechts(m,gear){let r='';if(m.sync)r+='<span class="sync s'+m.sync+'" role="img" aria-label="'+(m.sync==2?T['a11y.sync_fault']:T['a11y.sync_pending'])+'"'+(m.sync==1?' style="animation-delay:-'+(Date.now()%1000)+'ms"':'')+'></span>';   // Blinkphase an der Uhr ausrichten: jeder Neuaufbau der Seite startet die Animation sonst von vorn
+ if(m.kisi&&!(gear&&m.state=='AUS'&&m.zeit))r+=sb(gear,'schloss',8,T['setting.child_lock']);   // mit Zeitstart-Chip steht es halb dahinter (modeLabel)
+ const eng=gear&&m.lampe&&(m.wasser||m.tuer||((m.kisi||m.sync)&&(m.state!='AUS'||m.zeit)));   // dann ist kein Platz für WLAN/MQTT "alles gut"
+ if(m.wasser)r+=sb(gear,'wasser-leer',1,T['info.water_empty'],'chip');if(m.tuer)r+=sb(gear,'tuer-offen',2,T['msg.door_open'],'chip');
+ if(m.mqttAn&&!(eng&&m.mqtt))r+=m.mqtt?sb(gear,'mqtt',5,T['a11y.mqtt_on']):sb(gear,'mqtt-x',5,T['a11y.mqtt_off'],'nok');
+ if(!(eng&&m.wlan))r+=m.wlan?sb(gear,'wlan',3,T['a11y.wlan_on']):sb(gear,'wlan-x',3,T['a11y.wlan_off'],'nok');
+ if(gear&&m.lampe)r+='<button class="ib'+(m.licht?' an':'')+'" data-k="licht" aria-pressed="'+!!m.licht+'" aria-label="'+T[m.licht?'a11y.light_off':'a11y.light_on']+'">'+I(m.licht?'lampe-an':'lampe')+'</button>';
+ if(gear||(m.screen!='MENU'&&m.screen!='WERT_DIALOG'&&m.screen!='ZEIT_DIALOG'))r+='<button class="ib" data-k="gear" aria-label="'+T['page.menu']+'">'+I('zahnrad')+'</button>';return r}
+function bar(m,links,gear,back){if(m.bus){const st=sb(gear,'achtung',0,T['msg.no_power_unit']);   // rote Leiste nur mit Warndreieck; auf Unterseiten bleibt Zurück erreichbar
   return '<div class="bar red">'+(gear?'':(back||''))+st+'<span class="right">'+rechts(m,gear)+'</span></div>'}
  return '<div class="bar">'+links+'<span class="right">'+rechts(m,gear)+'</span></div>'}
-const ZURUECK='<button class="ib" data-k="back" aria-label="'+T['web.back']+'">'+I('zurueck')+'</button>';
+const ZURUECK='<button class="ib" data-k="back" aria-label="'+T['a11y.back']+'">'+I('zurueck')+'</button>';
 function zurueck(t,sym){return '<span class="mode">'+ZURUECK+(sym||'')+esc(t)+'</span>'}
-function name(m){return m.modus=='TROPFEN'?T['view.humid']:T['view.hot']}
-function mtxt(m,k){return m.steam===false?T[k+'_only']:name(m)+' · '+T[k]}   // ohne Verdampfer kein Programmname
+function name(m){return m.modus=='TROPFEN'?T['program.steam']:T['program.dry']}
+function mtxt(m,k){return m.steam===false?T[k]:name(m)+' · '+T[k]}   // ohne Verdampfer kein Programmname
 function msym(m){return m.modus=='TROPFEN'?I('tropfen','',BL):I('flamme','',OR)}
 function modeLabel(m){const s=m.state;
- if(s=='AUFHEIZEN')return '<span class="mode">'+msym(m)+mtxt(m,'view.heating')+'</span>';
- if(s=='BETRIEBSBEREIT')return '<span class="mode">'+msym(m)+(m.steam===false?'':name(m)+' · ')+I('haken')+T[m.steam===false?'view.ready_only':'view.ready']+'</span>';
- if(s=='LUEFTEN_NACHHEIZEN')return '<span class="mode">'+I('luefter')+T['web.venting']+'</span>';
- if(m.zeit)return '<span class="mode zs" role="button" data-k="status" data-n="6" aria-label="'+T['web.open_timer']+'">'+I('wecker')+'<span>'+esc(m.zeit)+'</span>'+(m.wasser&&m.tuer?'':m.zeitP==2?I('tropfen','',BL):I('flamme','',OR))+'</span>'+(m.kisi?'<span class="halb" role="button" data-k="status" data-n="8" aria-label="'+T['item.child_lock']+'">'+I('schloss')+'</span>':'');   // Zeitstart scharf: Wecker, Zielzeit, Programm (nur Startseite)
- return '<span class="mode muted">'+T['view.off']+'</span>'}
+ if(s=='AUFHEIZEN')return '<span class="mode">'+msym(m)+mtxt(m,'status.heating')+'</span>';
+ if(s=='BETRIEBSBEREIT')return '<span class="mode">'+msym(m)+(m.steam===false?'':name(m)+' · ')+I('haken')+T['status.ready']+'</span>';
+ if(s=='LUEFTEN_NACHHEIZEN')return '<span class="mode">'+I('luefter')+T['vent.and_drying']+'</span>';
+ if(m.zeit)return '<span class="mode zs" role="button" data-k="status" data-n="6" aria-label="'+T['a11y.open_timer']+'">'+I('wecker')+'<span>'+esc(m.zeit)+'</span>'+(m.wasser&&m.tuer?'':m.zeitP==2?I('tropfen','',BL):I('flamme','',OR))+'</span>'+(m.kisi?'<span class="halb" role="button" data-k="status" data-n="8" aria-label="'+T['setting.child_lock']+'">'+I('schloss')+'</span>':'');   // Zeitstart scharf: Wecker, Zielzeit, Programm (nur Startseite)
+ return '<span class="mode muted">'+T['state.off']+'</span>'}
 function track(p,farbe,dünn,rechts){return '<div class="track'+(dünn?' thin':'')+'"><i style="width:'+(+p||0)+'%;'+(rechts?'left:auto;right:0;':'')+'background:'+farbe+'"></i></div>'}   // rechts: Balken von rechts verankert, wird links kürzer (Prognose bis bereit)
-function btn(k,ic,txt,extra,dis,emp){return '<button class="btn grow'+(dis?' dis':'')+(emp?' empf':'')+'"'+(emp?' data-t="'+T['view.next']+'"':'')+' data-k="'+k+'" style="'+(extra||'')+'">'+ic+txt+'</button>'}
+function btn(k,ic,txt,extra,dis,emp){return '<button class="btn grow'+(dis?' dis':'')+(emp?' empf':'')+'"'+(emp?' data-t="'+T['button.next']+'"':'')+' data-k="'+k+'" style="'+(extra||'')+'">'+ic+txt+'</button>'}
 function karte(o,sv){   // Karte: Zahl, rechts Symbol über Einheit, Ziel, Balken; Tipp öffnet die Einstellung (Ereignis soll). Dreistellig: kleinere Zahl. on=false: nur grauer Wert
  const fs=(o.num.length>2&&o.num.indexOf(':')<0)?48:68;
  const pb=Math.max(0,Math.round(fs*0.153-4.3));   // Einheit auf die Grundlinie der Zahl (Arial: Grundlinie 0,153 em über der Unterkante bei line-height 1; Einheit 19 px: 4,3 px)
@@ -132,46 +138,47 @@ function karte(o,sv){   // Karte: Zahl, rechts Symbol über Einheit, Ziel, Balke
 function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function home(m){const s=m.state,v=m.veraltet?' stale':'',h=bar(m,modeLabel(m),true);
  if(s=='AUS'){const cap=t=>'<span class="lbl" style="font-weight:400;font-size:19px">'+esc(t)+'</span>';
-  if(m.steam===false)return h+btn('heiss',I('flamme','xl',OR),T['view.start_only']+cap(m.heissInfo),'flex-direction:column;gap:6px;font-size:34px',0,0);   // ohne Verdampfer: eine große Taste
-  return h+btn('heiss',I('flamme','xl',OR),T['view.hot']+cap(m.heissInfo),'flex-direction:column;gap:6px;font-size:34px',0,m.empf==1)+btn('feucht',I('tropfen','xl',BL),T['view.humid']+cap(m.feuchtGesperrt?T['view.water_empty']:m.feuchtInfo),'flex-direction:column;gap:6px;font-size:34px',m.feuchtGesperrt,m.empf==2)}
- if(s=='WARTET_AUF_LUEFTUNG')return h+btn('heiss',I('flamme','l',OR),T[m.steam===false?'view.start_only':'view.hot'],'flex:1;flex-direction:column;gap:4px;font-size:34px')+(m.steam===false?'':btn('feucht',I('tropfen','l',BL),T['view.humid'],'flex:1;flex-direction:column;gap:4px;font-size:34px',m.feuchtGesperrt))+
-  '<div class="hint"><div class="t">'+I('luefter')+T['view.unaired']+'</div><div style="display:flex;align-items:center;gap:6px;font-size:16px;margin:6px 0 10px 2px">'+I('timer','','width:18px;height:18px')+F(T['view.vent_starts'],Math.ceil(m.restSek/60))+'</div>'+
-  '<div style="display:flex;gap:10px"><button class="btn small" style="flex:1;height:52px" data-k="lueften">'+T['view.vent_now']+'</button><button class="btn small" style="height:52px;background:transparent;border-color:rgba(0,0,0,.35);font-weight:400" data-k="skip">'+T['view.skip']+'</button></div></div>';
- const aus='<div class="grow"></div><button class="btn small ghost" data-k="aus" style="align-self:flex-end;width:120px">'+I('aus')+T['view.stop']+'</button>';
+  if(m.steam===false)return h+btn('heiss',I('flamme','xl',OR),T['button.start_big']+cap(m.heissInfo),'flex-direction:column;gap:6px;font-size:34px',0,0);   // ohne Verdampfer: eine große Taste
+  return h+btn('heiss',I('flamme','xl',OR),T['program.dry']+cap(m.heissInfo),'flex-direction:column;gap:6px;font-size:34px',0,m.empf==1)+btn('feucht',I('tropfen','xl',BL),T['program.steam']+cap(m.feuchtGesperrt?T['info.water_empty']:m.feuchtInfo),'flex-direction:column;gap:6px;font-size:34px',m.feuchtGesperrt,m.empf==2)}
+ if(s=='WARTET_AUF_LUEFTUNG')return h+btn('heiss',I('flamme','l',OR),T[m.steam===false?'button.start_big':'program.dry'],'flex:1;flex-direction:column;gap:4px;font-size:34px')+(m.steam===false?'':btn('feucht',I('tropfen','l',BL),T['program.steam'],'flex:1;flex-direction:column;gap:4px;font-size:34px',m.feuchtGesperrt))+
+  '<div class="hint"><div class="t">'+I('luefter')+T['vent.not_ventilated']+'</div><div style="display:flex;align-items:center;gap:6px;font-size:16px;margin:6px 0 10px 2px">'+I('timer','','width:18px;height:18px')+F(T['vent.starts_in'],Math.ceil(m.restSek/60))+'</div>'+
+  '<div style="display:flex;gap:10px"><button class="btn small" style="flex:1;height:52px" data-k="lueften">'+T['vent.now']+'</button><button class="btn small" style="height:52px;background:transparent;border-color:rgba(0,0,0,.35);font-weight:400" data-k="skip">'+T['button.skip']+'</button></div></div>';
+ const aus='<div class="grow"></div><button class="btn small ghost" data-k="aus" style="align-self:flex-end;width:120px">'+I('aus')+T['button.off']+'</button>';
  if(s=='AUFHEIZEN'||s=='BETRIEBSBEREIT'){   // gleiche Größe in allen Phasen
   const k=o=>karte(o,v);
-  if(m.steam===false)return h+k({num:m.istT,unit:'°C',ic:m.hO?'thermo-voll':'thermo',st:OR,ziel:m.ziele?F(T['view.target_temp'],m.sollT):'',p:m.bT,f:'var(--orange)',n:0,on:true,mid:true})+   // ohne Verdampfer: Temperatur in voller Breite
-   k({num:m.rest,unit:'h',ic:'timer',st:'',ziel:F(T[m.etaAnzeige?'view.ready_at':'view.of_hours'],m.etaAnzeige?m.bereitUm||hhmm(new Date(Date.now()+m.etaMin*60000)):m.gesamt),p:m.bZ,f:'var(--schwarz)',n:2,on:true,mid:true,r:!!m.etaAnzeige})+aus;
-  return h+'<div class="kwz">'+k({num:m.istT,unit:'°C',ic:m.hO?'thermo-voll':'thermo',st:OR,ziel:m.ziele?F(T['view.target_temp'],m.sollT):'',p:m.bT,f:'var(--orange)',n:0,on:true})+
-   k({num:m.istH,unit:'%',ic:m.hV?'blasen-voll':'blasen',st:BL,ziel:m.wasser?T['view.water_empty']:m.ziele?F(T['view.target_humidity'],m.sollH):'',p:m.bH,f:'var(--blau)',n:1,on:!!m.zeigeH})+'</div>'+
-   k({num:m.rest,unit:'h',ic:'timer',st:'',ziel:F(T[m.etaAnzeige?'view.ready_at':'view.of_hours'],m.etaAnzeige?m.bereitUm||hhmm(new Date(Date.now()+m.etaMin*60000)):m.gesamt),p:m.bZ,f:'var(--schwarz)',n:2,on:true,mid:true,r:!!m.etaAnzeige})+aus}
- if(s=='LUEFTEN_NACHHEIZEN')return h+'<div class="center" style="margin-top:8px">'+I('luefter','','width:88px;height:88px;stroke-width:1.6')+'<div data-k="soll" data-n="2" role="button" style="cursor:pointer;width:100%"><div class="val" style="justify-content:center;margin-top:6px">'+I('timer','ml')+'<span class="huge'+v+'">'+esc(m.rest)+'</span></div><div class="lbl ziel-mittel" style="margin-top:4px">'+F(T['view.hours_left'],esc(m.gesamt))+'</div>'+track(m.bZ,'var(--schwarz)',1)+'</div></div>'+
-  '<div class="val" style="margin-top:12px">'+I('thermo','m')+'<span class="mid'+v+'">'+esc(m.istT)+'<span class="unit"> °C</span></span></div>'+aus.replace('data-k="aus"','data-k="abbrechen"').replace(I('aus')+T['view.stop'],T['view.cancel']).replace('width:120px','width:140px');
+  if(m.steam===false)return h+k({num:m.istT,unit:'°C',ic:m.hO?'thermo-voll':'thermo',st:OR,ziel:m.ziele?F(T['main.target_temp'],m.sollT):'',p:m.bT,f:'var(--orange)',n:0,on:true,mid:true})+   // ohne Verdampfer: Temperatur in voller Breite
+   k({num:m.rest,unit:'h',ic:'timer',st:'',ziel:F(T[m.etaAnzeige?'main.ready_at':'main.of_hours'],m.etaAnzeige?m.bereitUm||hhmm(new Date(Date.now()+m.etaMin*60000)):m.gesamt),p:m.bZ,f:'var(--schwarz)',n:2,on:true,mid:true,r:!!m.etaAnzeige})+aus;
+  return h+'<div class="kwz">'+k({num:m.istT,unit:'°C',ic:m.hO?'thermo-voll':'thermo',st:OR,ziel:m.ziele?F(T['main.target_temp'],m.sollT):'',p:m.bT,f:'var(--orange)',n:0,on:true})+
+   k({num:m.istH,unit:'%',ic:m.hV?'blasen-voll':'blasen',st:BL,ziel:m.wasser?T['info.water_empty']:m.ziele?F(T['main.target_humidity'],m.sollH):'',p:m.bH,f:'var(--blau)',n:1,on:!!m.zeigeH})+'</div>'+
+   k({num:m.rest,unit:'h',ic:'timer',st:'',ziel:F(T[m.etaAnzeige?'main.ready_at':'main.of_hours'],m.etaAnzeige?m.bereitUm||hhmm(new Date(Date.now()+m.etaMin*60000)):m.gesamt),p:m.bZ,f:'var(--schwarz)',n:2,on:true,mid:true,r:!!m.etaAnzeige})+aus}
+ if(s=='LUEFTEN_NACHHEIZEN')return h+'<div class="center" style="margin-top:8px">'+I('luefter','','width:88px;height:88px;stroke-width:1.6')+'<div data-k="soll" data-n="2" role="button" style="cursor:pointer;width:100%"><div class="val" style="justify-content:center;margin-top:6px">'+I('timer','ml')+'<span class="huge'+v+'">'+esc(m.rest)+'</span></div><div class="lbl ziel-mittel" style="margin-top:4px">'+T['main.hours_left']+' · '+F(T['main.of_hours'],esc(m.gesamt))+'</div>'+track(m.bZ,'var(--schwarz)',1)+'</div></div>'+
+  '<div class="val" style="margin-top:12px">'+I('thermo','m')+'<span class="mid'+v+'">'+esc(m.istT)+'<span class="unit"> °C</span></span></div>'+aus.replace('data-k="aus"','data-k="abbrechen"').replace(I('aus')+T['button.off'],T['button.cancel']).replace('width:120px','width:140px');
  return h}
 const AKT_ZEILE={VENT_NOW:1,VENT_ABORT:1,WATER_FILLED:1};   // Listenzeilen, die etwas an der Anlage auslösen (Wartezustand bis zur Antwort)
 function liste(m){let x=bar(m,zurueck(m.title),false,ZURUECK)+'<div class="lst'+(m.items.length>5?' kompakt':'')+'">';   // scrollbar; ab 6 Zeilen gestaucht (System: 7)
  m.items.forEach((it,i)=>{const ic=ICON[it.id]||['',''];const sym=ic[0]?I(ic[0],m.screen=='PROGRAMM_WAHL'||m.screen=='SYSTEM_LISTE'||m.screen=='MENU'?'':'m',ic[1]):'';
-  if(it.t==3){const f=it.s==2;x+='<div style="display:flex;gap:10px;margin:12px 0"><button class="kachel'+(f?'':' on h')+'" data-k="item" data-n="10">'+I('flamme','m',OR)+T['view.hot']+'</button><button class="kachel'+(f?' on f':'')+'" data-k="item" data-n="11">'+I('tropfen','m',BL)+T['view.humid']+'</button></div>';return}   // Programmwahl als zwei Kacheln
-  if(it.t==4){const a=it.k==1;x+='<button class="btn" data-k="item" data-n="'+i+'" style="width:100%;height:'+(a?64:52)+'px;margin-top:14px;'+(a?'background:var(--gelb);border-color:var(--gelb);font-size:16px':'')+'">'+I(a?'achtung':'aus')+(a?T['view.restart_confirm']:esc(it.l))+'</button>'+(a?'':'<div class="lbl center" style="margin-top:6px">'+T['view.tap_twice']+'</div>');return}   // Taster (Neustart), scharf: gelb mit Rückfrage
+  if(it.t==3){const f=it.s==2;x+='<div style="display:flex;gap:10px;margin:12px 0"><button class="kachel'+(f?'':' on h')+'" data-k="item" data-n="10">'+I('flamme','m',OR)+T['program.dry']+'</button><button class="kachel'+(f?' on f':'')+'" data-k="item" data-n="11">'+I('tropfen','m',BL)+T['program.steam']+'</button></div>';return}   // Programmwahl als zwei Kacheln
+  if(it.t==4){const a=it.k==1;x+='<button class="btn" data-k="item" data-n="'+i+'" style="width:100%;height:'+(a?64:52)+'px;margin-top:14px;'+(a?'background:var(--gelb);border-color:var(--gelb);font-size:16px':'')+'">'+I(a?'achtung':'aus')+(a?T['setting.restart_confirm']:esc(it.l))+'</button>'+(a?'':'<div class="lbl center" style="margin-top:6px">'+T['setting.tap_twice']+'</div>');return}   // Taster (Neustart), scharf: gelb mit Rückfrage
   if(it.t==2){x+='<div class="zeile'+(it.k==1?' warn':'')+'" style="cursor:default">'+sym+esc(it.l)+'<span class="w">'+esc(it.v)+'</span></div>';return}   // reine Anzeige: kein Pfeil, nicht antippbar
   const sw=it.t==1;   // Schalter (Ein/Aus) wie unter iOS
   x+='<button class="zeile'+(it.e?'':' dis')+(it.k==1?' warn':'')+'" data-k="item" data-n="'+i+'"'+(AKT_ZEILE[it.id]?' data-a="1"':'')+(sw?' role="switch" aria-checked="'+!!it.s+'"':'')+'>'+sym+esc(it.l)+'<span class="w">'+(sw?'<span class="sw'+(it.s?' on':'')+'"></span>':esc(it.v))+'</span>'+(sw?'':I('weiter','pf'))+'</button>'});
- x+='</div>';if(m.start)x+='<button class="btn" data-k="start" style="height:64px;font-size:22px">'+T['view.start']+'</button>';return x}
+ x+='</div>';if(m.start)x+='<button class="btn" data-k="start" style="height:64px;font-size:22px">'+T['button.start']+'</button>';return x}
 function dialog(m){const f=(+m.dlg.f||0)*4.901,fa={ORANGE:'var(--orange)',BLAU:'var(--blau)',SCHWARZ:'var(--schwarz)'}[m.dlg.c]||'var(--schwarz)';
  return bar(m,zurueck(m.dlg.l),false,ZURUECK)+'<div style="position:relative;width:240px;height:240px;margin:4px auto 0"><svg width="240" height="240" viewBox="0 0 240 240" style="position:absolute;inset:0;transform:rotate(135deg)">'+
   '<circle cx="120" cy="120" r="104" fill="none" stroke="#ececec" stroke-width="10" stroke-linecap="round" stroke-dasharray="490.1 653.5"/>'+
   '<circle cx="120" cy="120" r="104" fill="none" stroke="'+fa+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+f.toFixed(1)+' 653.5"/></svg>'+
   '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="xbig" style="font-size:'+(m.dlg.v.length>6?64:76)+'px">'+esc(m.dlg.v.split(' ')[0])+(m.dlg.v.indexOf(' ')>0?'<span class="unit">'+esc(m.dlg.v.slice(m.dlg.v.indexOf(' ')))+'</span>':'')+'</div></div></div>'+
-  '<div style="display:flex;justify-content:space-between;margin-top:6px"><button class="pm" data-k="minus" data-hold="1" aria-label="'+T['web.minus']+'">'+I('minus')+'</button><button class="pm" data-k="plus" data-hold="1" aria-label="'+T['web.plus']+'">'+I('plus')+'</button></div>'+
-  '<div class="grow"></div><button class="btn small" data-k="fertig">'+T['view.done']+'</button>'}
+  '<div style="display:flex;justify-content:space-between;margin-top:6px"><button class="pm" data-k="minus" data-hold="1" aria-label="'+T['a11y.minus']+'">'+I('minus')+'</button><button class="pm" data-k="plus" data-hold="1" aria-label="'+T['a11y.plus']+'">'+I('plus')+'</button></div>'+
+  (m.dlg.i?'<div class="lbl" style="text-align:center">'+esc(m.dlg.i)+'<br>'+esc(m.dlg.i2)+'</div>':'')+
+  '<div class="grow"></div><button class="btn small" data-k="fertig">'+T['button.done']+'</button>'}
 function info(m){const lv=['','color:#7a5c00','color:var(--rot)'];   // scrollbar; Stufe 1 Warnung, 2 Störung; nur die Zeile Wasser leer ist antippbar (e)
- return bar(m,zurueck(T['title.info']),false,ZURUECK)+'<div class="lst kompakt">'+m.items.map((it,i)=>(it.e?'<button class="zeile'+(m.focus===i?' fokus':'')+'" data-k="item" data-n="'+i+'" data-a="1">':'<div class="zeile'+(m.focus===i?' fokus':'')+'" style="cursor:default">')+esc(it.l)+'<span class="w" style="'+(lv[it.k]||'')+(it.k?';font-weight:600':'')+'">'+esc(it.v)+'</span>'+(it.e?'</button>':'</div>')).join('')+'</div>'}
-function zeitdialog(m){const v=String(m.dlg.v),sp=(n,t)=>'<div style="width:128px;display:flex;flex-direction:column;align-items:center;gap:12px"><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2)+'" data-hold="1" aria-label="'+T['web.plus']+'">'+I('plus')+'</button><div class="xbig" style="font-size:76px">'+esc(t)+'</div><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2+1)+'" data-hold="1" aria-label="'+T['web.minus']+'">'+I('minus')+'</button></div>';   // Uhrzeit: Stunde und Minute, Plus über und Minus unter der Zahl
- return bar(m,zurueck(m.dlg.l),false,ZURUECK)+'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'+sp(0,v.slice(0,2))+'<span class="xbig" style="font-size:76px">:</span>'+sp(1,v.slice(3,5))+'</div><div class="grow"></div><button class="btn small" data-k="fertig">'+T['view.done']+'</button>'}
+ return bar(m,zurueck(T['page.info']),false,ZURUECK)+'<div class="lst kompakt">'+m.items.map((it,i)=>(it.e?'<button class="zeile'+(m.focus===i?' fokus':'')+'" data-k="item" data-n="'+i+'" data-a="1">':'<div class="zeile'+(m.focus===i?' fokus':'')+'" style="cursor:default">')+esc(it.l)+'<span class="w" style="'+(lv[it.k]||'')+(it.k?';font-weight:600':'')+'">'+esc(it.v)+'</span>'+(it.e?'</button>':'</div>')).join('')+'</div>'}
+function zeitdialog(m){const v=String(m.dlg.v),sp=(n,t)=>'<div style="width:128px;display:flex;flex-direction:column;align-items:center;gap:12px"><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2)+'" data-hold="1" aria-label="'+T['a11y.plus']+'">'+I('plus')+'</button><div class="xbig" style="font-size:76px">'+esc(t)+'</div><button class="pm" style="width:128px;height:96px" data-k="zeit" data-n="'+(n*2+1)+'" data-hold="1" aria-label="'+T['a11y.minus']+'">'+I('minus')+'</button></div>';   // Uhrzeit: Stunde und Minute, Plus über und Minus unter der Zahl
+ return bar(m,zurueck(m.dlg.l),false,ZURUECK)+'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'+sp(0,v.slice(0,2))+'<span class="xbig" style="font-size:76px">:</span>'+sp(1,v.slice(3,5))+'</div><div class="grow"></div><button class="btn small" data-k="fertig">'+T['button.done']+'</button>'}
 function pin(m){const z=m.sperre>0,b=(n,t,l)=>'<button'+(z?' disabled':' data-k="pin" data-n="'+n+'"')+(l?' aria-label="'+l+'"':'')+'>'+t+'</button>';
- let pad='';for(let i=1;i<10;i++)pad+=b(i,i);pad+='<span></span>'+b(0,0)+b(10,I('zurueck','m'),T['web.delete']);
- return '<div class="pin'+(z?' zu':'')+'"><button class="x" data-k="back" aria-label="'+T['web.abort']+'">'+I('schliessen')+'</button><h1>'+esc(m.title)+'</h1><div class="sub'+(m.pinF?' err':'')+'">'+(z?'':esc(m.dlg.l))+'</div><div class="dots'+(m.pinF&&!z?' err':'')+'">'+[0,1,2,3].map(i=>'<i'+(i<m.pinN?' class="on"':'')+'></i>').join('')+'</div><div class="pad">'+pad+'</div>'+
-  (z?'<div class="gesperrt">'+T['view.locked']+'<b>'+Math.floor(m.sperre/60)+':'+String(m.sperre%60).padStart(2,'0')+'</b></div>':'')+'</div>'}
+ let pad='';for(let i=1;i<10;i++)pad+=b(i,i);pad+='<span></span>'+b(0,0)+b(10,I('zurueck','m'),T['a11y.delete']);
+ return '<div class="pin'+(z?' zu':'')+'"><button class="x" data-k="back" aria-label="'+T['button.cancel']+'">'+I('schliessen')+'</button><h1>'+esc(m.title)+'</h1><div class="sub'+(m.pinF?' err':'')+'">'+(z?'':esc(m.dlg.l))+'</div><div class="dots'+(m.pinF&&!z?' err':'')+'">'+[0,1,2,3].map(i=>'<i'+(i<m.pinN?' class="on"':'')+'></i>').join('')+'</div><div class="pad">'+pad+'</div>'+
+  (z?'<div class="gesperrt">'+T['main.locked']+'<b>'+Math.floor(m.sperre/60)+':'+String(m.sperre%60).padStart(2,'0')+'</b></div>':'')+'</div>'}
 function pinEcho(wurzel,n){const d=[...wurzel.querySelectorAll('.dots i')];let c=wurzel.querySelectorAll('.dots i.on').length;if(c==4)c=0;c=n==10?Math.max(0,c-1):c+1;
  d.forEach((x,i)=>x.classList.toggle('on',i<c));const s=wurzel.querySelector('.sub.err');if(s){s.classList.remove('err');s.textContent=''}return c==4}   // true: Code vollständig
 function pinNachfuehren(p,m){const h=p.querySelector('h1'),s=p.querySelector('.sub'),z=m.sperre>0;   // false: anderer Aufbau nötig. Die Tasten bleiben stehen, sonst verfallen Tipps
@@ -179,7 +186,7 @@ function pinNachfuehren(p,m){const h=p.querySelector('h1'),s=p.querySelector('.s
  s.textContent=m.dlg.l;s.classList.toggle('err',!!m.pinF);const d=p.querySelector('.dots');d.classList.toggle('err',!!m.pinF);[...d.children].forEach((x,i)=>x.classList.toggle('on',i<m.pinN));return true}
 function render(m){const body=m.screen=='PIN'?pin(m):m.screen=='HOME'?home(m):m.screen=='WERT_DIALOG'?dialog(m):m.screen=='ZEIT_DIALOG'?zeitdialog(m):m.screen=='INFO'?info(m):liste(m);
  return body+(m.msg?'<div class="toast'+(['',' warn',' err'][m.msgArt]||'')+'">'+esc(m.msg)+'</div>':'')}
-function foot(m){let t=m.plant=='sim'?T['web.plant_sim']:m.plant=='bus-live'?'':T['web.plant_watch'];
+function foot(m){let t=m.plant=='SIM'?T['web.system_sim']:m.plant=='LIVE'?'':T['web.system_monitor'];
  if(!m.rw)t+=' '+T['web.read_only'];if(m.dev)t+=' <a href="/analyse">'+T['web.analysis']+'</a>';return t.trim()}
 if(typeof document!=='undefined'&&document.getElementById){
  document.documentElement.lang=T['web.lang'];document.title=T['web.title'];
