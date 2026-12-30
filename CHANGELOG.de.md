@@ -2,6 +2,11 @@
 
 Versionen nach [Semantic Versioning](https://semver.org). Englisch: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.9.1
+
+### Fehlerbehebungen 🐛
+* Das Symbol „Tür offen“ erscheint in der Statusleiste in jedem Zustand, nicht nur bei „Aus“ und „bereit“
+
 ## 0.9.0
 
 ### Inkompatible Änderungen ⚠️

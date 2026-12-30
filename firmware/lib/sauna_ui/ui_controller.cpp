@@ -185,7 +185,7 @@ void UiController::rebuild() {
   m_.status.mqttAktiv = mqttEnabled_;
   m_.status.sync = m_.home.sync;
   m_.status.licht = snap_.licht;
-  m_.status.tuer = snap_.tuerSensor && snap_.tuerOffen && (snap_.state == State::AUS || snap_.state == State::BETRIEBSBEREIT);
+  m_.status.tuer = snap_.tuerSensor && snap_.tuerOffen;
   m_.empfohlen = (HAS_STEAMER && NEXT_PROGRAM_HINT && snap_.letzterGang && snap_.state == State::AUS) ? (snap_.letzterGang == 1 ? 2 : 1) : 0;
   if (m_.screen != UiScreen::INFO) m_.infoFokus = -1;
   {
