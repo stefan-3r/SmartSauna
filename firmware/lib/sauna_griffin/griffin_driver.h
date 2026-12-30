@@ -51,6 +51,7 @@ class GriffinDriver : public ILinkSink {
       int el = (int)((uint32_t)(nowMs - wantAtMs_) / 60000u), erwartet = (int)want_.dauerMin - el;
       if (abs((int)c.dauerMin - erwartet) > 1) changed = true;
     }
+    if (c.lichtNr != (haveWant_ ? want_.lichtNr : 0)) { lichtOffen_ = true; lichtVersuche_ = 0; }
     want_ = c; wantAtMs_ = nowMs; haveWant_ = true;
     if (changed) idle_ = false;
   }
@@ -65,6 +66,7 @@ class GriffinDriver : public ILinkSink {
 
  private:
   LeState leState(uint32_t nowMs) const;
+  bool lichtSchritt(uint32_t nowMs, PlanOut& out);   // Einmal-Auftrag Licht, auch bei ruhender Sitzung
   DriverConfig cfg_;
   GriffinLink link_;
   GriffinPlanner plan_;
@@ -73,6 +75,9 @@ class GriffinDriver : public ILinkSink {
   PlantCommand want_;
   uint32_t wantAtMs_ = 0;
   bool haveWant_ = false, idle_ = false;
+  bool lichtOffen_ = false;
+  int lichtVersuche_ = 0;
+  uint32_t lichtMs_ = 0;
   int64_t firstUs_ = -1, lastForeignUs_ = -1;
 };
 

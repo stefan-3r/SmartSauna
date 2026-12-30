@@ -106,12 +106,12 @@ firmware/
 
 | Env | Zweck |
 |---|---|
-| `d1mini32` | Betrieb: Bedien-UI (Web), ohne DevTools; Schreibmodus nur mit `firmware/write_mode.ini` |
+| `d1mini32` | Betrieb: Bedien-UI (Web), ohne DevTools; Schreibmodus nur mit `[write_mode]` in `firmware/platformio.ini` |
 | `d1mini32_display` | wie `d1mini32` plus Display (LVGL, ST7796S, GT911) |
 | `d1mini32_dev_ui` | Analyse + Bedien-UI ohne Display |
 | `d1mini32_dev`, `d1mini32_adc` | Analyse (DevTools, `/analyse`, `/log`, `/cmd`), **sendet nie**; `_adc` mit ADC-Pegelmessung |
 | `d1mini32_display_dev` | Display + UI + DevTools (Analyse-Konsole, Log, `/cmd`) |
-| `native`, `ota` | Host-Tests (`fw.py test`), ArduinoOTA-Vorlage (`fw.py ota` nutzt HTTP-OTA) |
+| `native` | Host-Tests (`fw.py test`) |
 
 Schalter in `include/config.h`: `FEATURE_DEVTOOLS`, `FEATURE_UI`, `FEATURE_DISPLAY`, `FEATURE_LIVE`, `FEATURE_LIVE_AUTOSTART`, `FEATURE_ADC`. Für reine Analyse `d1mini32_dev`, im Normalbetrieb `d1mini32` bzw. `d1mini32_display` (`--env` wählt). LVGL-Build: `scripts/lvgl_skip_asm.py` überspringt die ARM-Assembler-Dateien von LVGL.
 

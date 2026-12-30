@@ -1,166 +1,189 @@
-# Language: Deutsch. UTF-8, one 'key = text' per line. See README.md in this folder.
+# Sprache: Deutsch. UTF-8, je Zeile 'key = Text'. Siehe README.de.md in diesem Ordner.
+# Kommentare müssen nicht übersetzt werden.
+# %s = eingesetzter Text, %u = eingesetzte Zahl, %% = Prozentzeichen.
 
-# Page titles (display and web)
-title.menu = Menü
-title.info = Info
-title.system = System
-title.program = Programm
-title.timer = Zeitstart
-title.ready_at = Fertig um
-title.pin_new = Neuer Code
-title.pin_repeat = Code wiederholen
-title.pin_enter = Code eingeben
-title.hot = Heiß
-title.standard = Standard
-title.humid = Feucht
-title.free_start = Frei starten
-title.current_run = Aktueller Gang
+# --- Programme (Überschriften, Listenzeilen, Tasten) ---
+program.dry = Heiß
+program.steam = Feucht
+# Ersetzt "Heiß" bei Öfen ohne Verdampfer
+program.standard = Standard
+program.custom_start = Frei starten
+# Kurzform als Wert rechts in der Zeile "Programm"
+program.custom = Frei
+program.label = Programm
 
-# Row labels in lists
-item.water_filled = Wasser aufgefüllt
-item.program = Programm
-item.timer = Zeitstart
-item.vent_abort = Lüften abbrechen
-item.vent_now = Jetzt lüften
-item.system = System
-item.info = Info
-item.active = Aktiv
-item.ready_at = Fertig um
-item.start_at = Start ca.
-item.last = Zuletzt
-item.clock = Uhrzeit
-item.hot = Heiß
-item.standard = Standard
-item.humid = Feucht
-item.free_start = Frei starten
-item.bus = Bus
-item.water_empty = Wasser leer
-item.water = Wasser
-item.door = Tür
-item.wlan = WLAN
-item.ip = IP-Adresse
-item.mqtt = MQTT
-item.firmware = Firmware
-item.clock_when_off = Uhr bei aus
-item.child_lock = Kindersicherung
-item.restart = Neustart
+# --- Menü und Seiten ---
+page.menu = Menü
+page.info = Info
+page.system = System
+# Überschrift beim Ändern des laufenden Programms
+page.current_session = Aktueller Gang
+# Gelbe Menüzeile bei Wasserwarnung
+page.water_refilled = Wasser aufgefüllt
 
-# Names of adjustable values (row label and dialog heading)
-name.temp = Temperatur
-name.humidity = Feuchte
-name.duration = Laufzeit
-name.remaining = Restzeit
-name.vent_after = Lüften nach
-name.vent_duration = Lüftdauer
-name.afterheat = Nachheizen
-name.sleep_after = Display aus
-name.bright_normal = Hell normal
-name.bright_dim = Hell gedimmt
+# --- Tasten ---
+# Unter den frei gewählten Werten ("Frei starten")
+button.start = Starten
+# Einzige große Starttaste bei Öfen ohne Verdampfer
+button.start_big = Start
+# Programm ausschalten
+button.off = Aus
+button.cancel = Abbrechen
+button.done = Fertig
+button.skip = Überspringen
+# Kleine Marke an der empfohlenen Starttaste, sehr wenig Platz
+button.next = Nächster
 
-# Values on the right side of a row
-val.hot = Heiß
-val.humid = Feucht
-val.free = Frei
-val.off = aus
-val.on_switch = Ein
-val.off_switch = Aus
-val.no_reply = keine Antwort
-val.ok = ok
-val.refilled_q = aufgefüllt?
-val.no_sensor = kein Sensor
-val.unknown = unbekannt
-val.open = offen
-val.closed = zu
-val.connected = verbunden
-val.disconnected = getrennt
-val.tap_again = nochmal tippen
-val.started = gestartet
-val.exp_state = verf.: Zustand
-val.exp_door = verf.: Tür
-val.exp_water = verf.: Wasser
-val.exp_bus = verf.: Bus
-val.exp_value = verf.: Wert
+# --- Ein und Aus ---
+# Zustand eines Schalters und der Sauna
+state.on = Ein
+state.off = Aus
+# Wert rechts in einer Zeile ("Zeitstart: aus")
+value.off = aus
 
-# Short messages over the bottom button
+# --- Betrieb (allein oder hinter dem Programmnamen: "Heiß · Heizt auf") ---
+status.heating = Heizt auf
+status.ready = Bereit
+status.drying = Nachheizen
+setting.drying_heat = Nachheizen
+
+# --- Einstellwerte (Zeile und Dialogüberschrift) ---
+setting.temperature = Temperatur
+setting.humidity = Feuchte
+setting.duration = Laufzeit
+setting.remaining = Restzeit
+setting.vent_after = Lüften nach
+setting.venting_time = Lüftdauer
+setting.display_off = Display aus
+setting.brightness = Hell normal
+setting.dimmed = Hell gedimmt
+setting.auto_light = Lichtautomatik
+setting.clock_when_off = Uhr bei aus
+setting.child_lock = Kindersicherung
+setting.restart = Neustart
+# Nach dem ersten Tippen auf "Neustart"
+setting.restart_confirm = Wirklich neu starten? Nochmal tippen
+# Hinweis unter der Taste "Neustart"
+setting.tap_twice = Zweimal tippen
+
+# --- Hauptanzeige ---
+# %s = Temperatur bzw. Feuchte als Zahl
+main.target_temp = Ziel %s °C
+main.target_humidity = Ziel %s %%
+# %s = Uhrzeit, z. B. 18:30
+main.ready_at = bereit ca. %s Uhr
+# Falls die Uhrzeit unbekannt ist
+main.until_ready = bis bereit
+# %s = gesamte Laufzeit, z. B. 3:00
+main.of_hours = von %s h
+# Beim Lüften, davor steht die große Restzeit; dahinter folgt "main.of_hours"
+main.hours_left = Stunden Restzeit
+main.locked = Gesperrt
+# Erklärung im Einstell-Dialog
+main.swipe_circle = Im Kreis wischen
+
+# --- Lüften ---
+vent.now = Jetzt lüften
+vent.stop = Lüften abbrechen
+vent.not_ventilated = Sauna ungelüftet
+# %u = Minuten
+vent.starts_in = Lüften startet in %u min
+vent.and_drying = Lüften und Nachheizen
+
+# --- Zeitstart (Menü "Zeitstart") ---
+timer.label = Zeitstart
+timer.active = Aktiv
+timer.ready_at = Fertig um
+# Berechneter Startzeitpunkt
+timer.start_at = Start ca.
+# Zeile mit dem Ergebnis des letzten Zeitstarts
+timer.last = Zuletzt
+timer.clock = Uhrzeit
+# Ergebnisse in dieser Zeile; "verf." = verfallen (nicht gestartet), danach der Grund
+timer.started = gestartet
+timer.missed_busy = verf.: läuft
+timer.missed_door = verf.: Tür
+timer.missed_water = verf.: Wasser
+timer.missed_bus = verf.: Bus
+timer.missed_value = verf.: Wert
+
+# --- Licht: Erklärung im Einstell-Dialog ---
+light.on_at_start = Start: Licht an
+# %u = Minuten
+light.off_after = %u min nach Ende: Licht aus
+light.off_at_end = Ende: Licht aus
+light.auto_off = Lichtautomatik aus
+
+# --- Info-Seite ---
+info.bus = Bus
+info.water = Wasser
+info.water_empty = Wasser leer
+info.door = Tür
+info.wlan = WLAN
+info.ip = IP-Adresse
+info.mqtt = MQTT
+info.firmware = Firmware
+# Werte rechts in der Zeile
+info.no_reply = keine Antwort
+info.ok = ok
+info.refilled_q = aufgefüllt?
+info.no_sensor = kein Sensor
+info.unknown = unbekannt
+info.open = offen
+info.closed = zu
+info.connected = verbunden
+info.disconnected = getrennt
+
+# --- Meldungen ---
 msg.no_water_warning = Keine Wasserwarnung
-msg.door_open = Tür nicht geschlossen
-msg.door_unknown = Türsensor ohne Meldung
+msg.water_confirmed = Wasser bestätigt
 msg.refill_steamer = Verdampfer nachfüllen
+msg.door_open = Tür offen
+msg.door_unknown = Türsensor ohne Meldung
 msg.no_power_unit = Keine Verbindung zur Leistungseinheit
 msg.value_invalid = Wert nicht zulässig
 msg.lock_on = Kindersicherung ein
 msg.lock_off = Kindersicherung aus
-msg.water_confirmed = Wasser bestätigt
 
-# Subtitle of the code entry
-pin.step1 = 1 von 2
-pin.step2 = 2 von 2
-pin.mismatch = Codes ungleich
-pin.wrong = Falscher Code
-pin.disable = Sicherung aus
-pin.start_hot = Heiß starten
-pin.start_humid = Feucht starten
-pin.start = Starten
-pin.free_start = Frei starten
-pin.vent_now = Jetzt lüften
-pin.timer = Zeitstart
+# --- Code-Eingabe (Kindersicherung) ---
+code.title_new = Neuer Code
+code.title_repeat = Code wiederholen
+code.title_enter = Code eingeben
+# Untertitel unter der Überschrift
+code.step1 = 1 von 2
+code.step2 = 2 von 2
+code.mismatch = Codes ungleich
+code.wrong = Falscher Code
+code.disable_lock = Sicherung aus
 
-# Main screens (display and web). %s and %u are placeholders, %% is a percent sign.
-view.hot = Heiß
-view.humid = Feucht
-view.heating = heizt auf
-view.ready = bereit
-view.heating_only = Heizt auf
-view.ready_only = Bereit
-view.afterheat = Nachheizen
-view.off = Aus
-view.ready_at = bereit ca. %s Uhr
-view.until_ready = bis bereit
-view.of_hours = von %s h
-view.vent_starts = Lüften startet in %u min
-view.target_temp = Ziel %s °C
-view.target_humidity = Ziel %s %%
-view.water_empty = Wasser leer
-view.unaired = Sauna ungelüftet
-view.vent_now = Jetzt lüften
-view.skip = Überspringen
-view.stop = Aus
-view.cancel = Abbrechen
-view.hours_left = Stunden Restzeit · von %s h
-view.restart_confirm = Wirklich neu starten? Nochmal tippen
-view.tap_twice = Zweimal tippen
-view.start = Starten
-view.start_only = Start
-view.swipe_circle = Im Kreis wischen
-view.done = Fertig
-view.locked = Gesperrt
-view.next = Nächster
-view.update_running = Update läuft
-view.update_ota = Over-the-Air-Update
-view.update_reboot = Neustart folgt automatisch
+# --- Software-Update ---
+update.running = Update läuft
+update.ota = Over-the-Air-Update
+update.reboot = Neustart folgt automatisch
 
-# Web page only
+# --- Nur Web-Seite ---
+# Sprachcode der Seite
 web.lang = de
+# Titel im Browser-Tab
 web.title = Saunasteuerung
-web.venting = Lüften und Nachheizen
-web.back = Zurück
-web.menu = Menü
-web.abort = Abbrechen
-web.delete = Löschen
-web.plus = Plus
-web.minus = Minus
-web.open_timer = Zeitstart öffnen
-web.sync_pending = Leistungseinheit setzt den Befehl um
-web.sync_fault = Leistungseinheit setzt den Befehl nicht um
-web.water_empty = Wasser leer
-web.door_open = Tür offen
-web.mqtt_on = MQTT verbunden
-web.mqtt_off = MQTT getrennt
-web.wlan_on = WLAN verbunden
-web.wlan_off = WLAN getrennt
-web.bus_fault = Störung: Bus ohne Antwort
 web.no_reaction = Keine Reaktion, bitte erneut tippen
-web.plant_sim = Anlage: Simulation (DevMode)
-web.plant_watch = Anlage: Beobachtung. Befehle wirken nur auf die Steuerung, die Sauna wird nicht angesteuert.
+# Fußzeile
+web.system_sim = Anlage: Simulation (DevMode)
+web.system_monitor = Anlage: Beobachtung. Befehle wirken nur auf die Steuerung, die Sauna wird nicht angesteuert.
 web.read_only = Nur lesen.
 web.analysis = Analyse
+
+# --- Nur Screenreader (Web): Namen von Symbolen und Tasten, nicht sichtbar ---
+a11y.back = Zurück
+a11y.delete = Löschen
+a11y.plus = Plus
+a11y.minus = Minus
+a11y.open_timer = Zeitstart öffnen
+a11y.light_on = Licht einschalten
+a11y.light_off = Licht ausschalten
+a11y.sync_pending = Leistungseinheit setzt den Befehl um
+a11y.sync_fault = Leistungseinheit setzt den Befehl nicht um
+a11y.mqtt_on = MQTT verbunden
+a11y.mqtt_off = MQTT getrennt
+a11y.wlan_on = WLAN verbunden
+a11y.wlan_off = WLAN getrennt

@@ -81,7 +81,7 @@ void test_json_meldet_ohne_verdampfer() {
   Rig r;
   static char buf[8192];
   JsonWriter w(nullptr, nullptr, buf, sizeof buf, true);
-  w.begin(); uiFields(w, r.m(), "bus-live", true, false); w.end();
+  w.begin(); uiFields(w, r.m(), "LIVE", true, false); w.end();
   buf[w.size()] = 0;
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"steam\":false"));
 }

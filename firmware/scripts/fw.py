@@ -247,7 +247,7 @@ def main():
     if a.cmd == "build":
         return max(run_pio([], e) for e in ([a.env] if a.env else ALL_ENVS))
     if a.cmd == "test":
-        return subprocess.call(find_pio() + ["test", "-e", "native", "-e", "native_tx", "-e", "native_nosteam", "-e", "native_nohint"], cwd=FIRMWARE_DIR, env=host_cc_env(a.install_zig))
+        return subprocess.call(find_pio() + ["test", "-e", "native", "-e", "native_tx", "-e", "native_nosteam", "-e", "native_nohint", "-e", "native_nooptions"], cwd=FIRMWARE_DIR, env=host_cc_env(a.install_zig))
     if a.cmd == "hostcc":
         host_cc_env(a.install_zig)
         print("Host-Compiler bereit.")

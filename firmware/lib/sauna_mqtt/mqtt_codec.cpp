@@ -4,32 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include "names.h"
+#include "api_names.h"
 #include "viewmodel.h"
 
 namespace sauna {
 
 // Englische Namen für alles, was über MQTT geht (Zustand, Programm, Ergebnis). Intern/Log/Web-UI bleiben bei names.h (deutsch).
-static const char* mState(State v) {
-  switch (v) {
-    case State::AUS: return "OFF";
-    case State::WARTET_AUF_LUEFTUNG: return "WAITING_FOR_VENTILATION";
-    case State::AUFHEIZEN: return "HEATING_UP";
-    case State::BETRIEBSBEREIT: return "READY";
-    case State::LUEFTEN_NACHHEIZEN: return "VENTILATING_REHEATING";
-  }
-  return "?";
-}
-static const char* mProgram(Program v) {
-  switch (v) { case Program::HEISS: return "HOT"; case Program::FEUCHT: return "HUMID"; case Program::FREI: return "CUSTOM"; default: return "NONE"; }
-}
-static const char* mTimerKind(State v) {
-  switch (v) {
-    case State::AUFHEIZEN: case State::BETRIEBSBEREIT: return "RUNTIME";
-    case State::WARTET_AUF_LUEFTUNG: return "WAIT_TIMER";
-    case State::LUEFTEN_NACHHEIZEN: return "VENTILATION";
-    default: return "NONE";
-  }
-}
 static const char* mCmd(CmdType v) {
   switch (v) {
     case CmdType::START: return "START"; case CmdType::AUS: return "STOP"; case CmdType::JETZT_LUEFTEN: return "VENTILATE_NOW";
@@ -37,6 +17,7 @@ static const char* mCmd(CmdType v) {
     case CmdType::SET_RESTZEIT: return "SET_REMAINING_MINUTES"; case CmdType::SET_ZIELE: return "SET_TARGETS";
     case CmdType::SET_TEMPERATUR: return "SET_TEMPERATURE"; case CmdType::SET_FEUCHTE: return "SET_HUMIDITY"; case CmdType::WASSER_GEFUELLT: return "WATER_REFILLED"; case CmdType::SET_MODELL: return "SET_ETA_MODEL";
     case CmdType::ZEIT_AN: return "SET_SCHEDULE_ENABLED"; case CmdType::ZEIT_UHR: return "SET_SCHEDULE_TIME"; case CmdType::ZEIT_PROG: return "SET_SCHEDULE_PROGRAM";
+    case CmdType::LICHT: return "SET_LIGHT";
   }
   return "?";
 }
@@ -157,6 +138,11 @@ ParseResult parseCommand(const char* prefix, const char* topic, const char* payl
     if (ieq(v, "false")) { out = Cmd::modell(false, M); return ParseResult::OK; }
     return ParseResult::UNGUELTIG;
   }
+  if (!strcmp(name, "light")) {   // Saunalicht: true/false
+    if (ieq(v, "true")) { out = Cmd::licht(true, M); return ParseResult::OK; }
+    if (ieq(v, "false")) { out = Cmd::licht(false, M); return ParseResult::OK; }
+    return ParseResult::UNGUELTIG;
+  }
   if (!strcmp(name, "schedule_enabled")) {   // Zeitstart scharf: true/false
     if (ieq(v, "true")) { out = Cmd::zeitAn(true, M); return ParseResult::OK; }
     if (ieq(v, "false")) { out = Cmd::zeitAn(false, M); return ParseResult::OK; }
@@ -243,20 +229,21 @@ size_t StatePublisher::update(const SaunaSnapshot& s, const char* plant, const M
   char b[24];
   const uint32_t SLOW = 10000;   // Ist-Werte und Restzeit höchstens alle 10 s
   auto tf = [](bool v) { return v ? "true" : "false"; };
-  emit(0, "status/state", mState(s.state), 0, now, out, cap, n);
-  emit(1, "status/program", mProgram(s.program), 0, now, out, cap, n);
+  emit(0, "status/state", apiName(s.state), 0, now, out, cap, n);
+  emit(1, "status/program", apiName(s.program), 0, now, out, cap, n);
   emit(2, "status/ventilation_pending", tf(s.ungeluefet), 0, now, out, cap, n);
   emit(3, "status/plant", plant, 0, now, out, cap, n);
   if (fnum(b, sizeof b, s.tIst, "%.1f")) emit(4, "climate/temperature_actual", b, SLOW, now, out, cap, n);
   if (fnum(b, sizeof b, s.hIst, "%.0f")) emit(5, "climate/humidity_actual", b, SLOW, now, out, cap, n);
   snprintf(b, sizeof b, "%.0f", (double)s.tSoll); emit(6, "climate/temperature_target", b, 0, now, out, cap, n);
   snprintf(b, sizeof b, "%.0f", (double)s.hSoll); emit(7, "climate/humidity_target", b, 0, now, out, cap, n);
-  emit(8, "timer/kind", mTimerKind(s.state), 0, now, out, cap, n);
+  emit(8, "timer/kind", apiTimerKind(s.state), 0, now, out, cap, n);
   snprintf(b, sizeof b, "%lu", (unsigned long)s.restSek); emit(9, "timer/remaining_seconds", b, SLOW, now, out, cap, n);
   { char t[8]; formatHM(t, sizeof t, s.restSek); emit(10, "timer/remaining_time", s.state == State::AUS ? "--" : t, SLOW, now, out, cap, n); }
   emit(11, "output/heater", tf(s.ofen), 0, now, out, cap, n);
   emit(12, "output/steamer", tf(s.verdampfer), 0, now, out, cap, n);
-  emit(13, "output/fan", tf(s.luefter), 0, now, out, cap, n);
+  if (HAS_FAN) emit(13, "output/fan", tf(s.luefter), 0, now, out, cap, n);
+  if (HAS_LIGHT) emit(36, "output/light", tf(s.licht), 0, now, out, cap, n);
   emit(14, "safety/door_open", s.tuerBekannt ? tf(s.tuerOffen) : "null", 0, now, out, cap, n);   // null: kein Türsensor oder unbekannt
   emit(15, "safety/water_empty", tf((s.fehler & ERR_WASSER) != 0), 0, now, out, cap, n);
   emit(16, "safety/bus_ok", tf((s.fehler & ERR_BUS) == 0), 0, now, out, cap, n);
@@ -274,12 +261,11 @@ size_t StatePublisher::update(const SaunaSnapshot& s, const char* plant, const M
   }
   emit(24, "schedule/enabled", tf(s.zeitAn), 0, now, out, cap, n);
   { char hm[8]; snprintf(hm, sizeof hm, "%02u:%02u", (unsigned)(s.zeitMin / 60), (unsigned)(s.zeitMin % 60)); emit(25, "schedule/time", hm, 0, now, out, cap, n); }
-  emit(26, "schedule/program", s.zeitProg == 2 ? "HUMID" : "HOT", 0, now, out, cap, n);
+  emit(26, "schedule/program", apiZeitProg(s.zeitProg), 0, now, out, cap, n);
   { char hm[8] = "--"; if (s.zeitAn && s.zeitStartMin != 0xFFFF) snprintf(hm, sizeof hm, "%02u:%02u", (unsigned)(s.zeitStartMin / 60), (unsigned)(s.zeitStartMin % 60)); emit(27, "schedule/start_at", hm, 60000, now, out, cap, n); }
   emit(28, "schedule/auto_started", tf(s.zeitAuto), 0, now, out, cap, n);   // true: das laufende Programm hat der Zeitstart gestartet (fällt mit dem Programmende)
-  { static const char* const E[] = {"NONE", "STARTED", "EXPIRED_STATE", "EXPIRED_DOOR", "EXPIRED_WATER", "EXPIRED_BUS", "EXPIRED_VALUE"};
-    emit(29, "schedule/result", E[s.zeitErg < 7 ? s.zeitErg : 6], 0, now, out, cap, n); }
-  { static const char* const Y[] = {"OK", "PENDING", "FAULT"}; emit(35, "status/sync", Y[(int)s.sync < 3 ? (int)s.sync : 2], 0, now, out, cap, n); }   // OK: LE im Soll, PENDING: setzt den Befehl noch um, FAULT: setzt ihn nicht um
+  emit(29, "schedule/result", apiZeitErg(s.zeitErg), 0, now, out, cap, n);
+  emit(35, "status/sync", apiName(s.sync), 0, now, out, cap, n);   // OK: LE im Soll, PENDING: setzt den Befehl noch um, FAULT: setzt ihn nicht um
   emit(30, "safety/idle_shutdown", tf(s.leerlaufAus), 0, now, out, cap, n);   // true: Sauna hat sich ausgeschaltet, weil niemand die Tür geöffnet hat (bis zum nächsten Start)
   // Betriebssichtbarkeit: Neustarts und Speicherengpässe ohne PC erkennen (Tiefstwerte, deshalb nur alle 60 s; fallen sie, geht die Meldung hinaus)
   if (sys.resetReason && sys.resetReason[0]) emit(31, "system/reset_reason", sys.resetReason, 0, now, out, cap, n);

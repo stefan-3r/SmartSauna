@@ -16,7 +16,7 @@ void uiFields(JsonWriter& w, const UiModel& m, const char* plant, bool rw, bool 
   w.flag("veraltet", h.veraltet); w.flag("ung", h.ungeluefet); w.flag("feuchtGesperrt", m.feuchtGesperrt);
   w.flag("bus", m.status.bus); w.flag("wasser", m.status.wasser); w.flag("wlan", m.status.wlan); w.flag("mqtt", m.status.mqtt);
   w.num("sync", m.status.sync); w.flag("mqttAn", m.status.mqttAktiv); w.flag("tuer", m.status.tuer); w.num("focus", m.infoFokus); w.num("empf", m.empfohlen);
-  w.flag("steam", HAS_STEAMER != 0); w.str("heissInfo", m.heissInfo); w.str("feuchtInfo", m.feuchtInfo);
+  w.flag("steam", HAS_STEAMER != 0); w.flag("lampe", HAS_LIGHT != 0); w.flag("licht", m.status.licht); w.str("heissInfo", m.heissInfo); w.str("feuchtInfo", m.feuchtInfo);
   w.str("title", m.title); w.flag("start", m.showStart);
   w.arrayField("items");
   for (int i = 0; i < m.itemCount; i++) {
@@ -26,7 +26,7 @@ void uiFields(JsonWriter& w, const UiModel& m, const char* plant, bool rw, bool 
   }
   w.endArray();
   w.objectField("dlg");
-  w.str("l", m.dlgLabel); w.str("v", m.dlgValue); w.num("f", m.dlgFill); w.str("c", colors[(int)m.dlgColor]);
+  w.str("l", m.dlgLabel); w.str("v", m.dlgValue); if (m.dlgInfo[0][0]) { w.str("i", m.dlgInfo[0]); w.str("i2", m.dlgInfo[1]); } w.num("f", m.dlgFill); w.str("c", colors[(int)m.dlgColor]);
   w.endObject();
   w.flag("kisi", m.kindersicherung); w.num("pinN", m.pinLen); w.flag("pinF", m.pinFehler); w.num("sperre", m.pinSperreSek);
   w.str("msg", m.message); w.num("msgArt", (int)m.messageArt); w.num("light", m.backlight);

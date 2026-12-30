@@ -170,9 +170,9 @@ void test_meldungen_und_sperren() {
   Rig r(Source::WEB);   // Web-UI ist Fernstart: gesperrt
   r.door.present = true; r.door.open = true;
   r.ev(UiEventType::HOME_HEISS);
-  TEST_ASSERT_EQUAL_STRING("Tür nicht geschlossen", r.m().message);
+  TEST_ASSERT_EQUAL_STRING("Tür offen", r.m().message);
   r.run(4);
-  TEST_ASSERT_EQUAL_STRING("Tür nicht geschlossen", r.m().message);
+  TEST_ASSERT_EQUAL_STRING("Tür offen", r.m().message);
   r.run(2);
   TEST_ASSERT_EQUAL_STRING("", r.m().message);   // verschwindet von selbst
   r.door.open = false;
@@ -239,11 +239,11 @@ void test_fehler_weckt_display() {
 void test_uhr_bei_aus() {
   Rig r;
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);
-  TEST_ASSERT_EQUAL_STRING("Uhr bei aus", r.m().items[4].label);
-  TEST_ASSERT_EQUAL_STRING("Ein", r.m().items[4].value);   // Standard
-  r.ev(UiEventType::ITEM, 4);
-  TEST_ASSERT_EQUAL_STRING("Aus", r.m().items[4].value);
-  r.ev(UiEventType::ITEM, 4);
+  TEST_ASSERT_EQUAL_STRING("Uhr bei aus", r.m().items[5].label);
+  TEST_ASSERT_EQUAL_STRING("Ein", r.m().items[5].value);   // Standard
+  r.ev(UiEventType::ITEM, 5);
+  TEST_ASSERT_EQUAL_STRING("Aus", r.m().items[5].value);
+  r.ev(UiEventType::ITEM, 5);
   r.ui.setUhr(10 * 3600 + 9 * 60 + 37);
   r.run(200);
   TEST_ASSERT_TRUE(r.m().sleeping);
@@ -266,10 +266,10 @@ void test_system_und_lueften_manuell() {
   TEST_ASSERT_EQUAL_STRING("1:00", r.m().items[0].value);
   r.ev(UiEventType::ITEM, 0); r.plus(1); r.ev(UiEventType::FERTIG);
   TEST_ASSERT_EQUAL_UINT32(65, r.ctl.config().wartetimerMin);
-  r.ev(UiEventType::ITEM, 5); r.minus(2); r.ev(UiEventType::FERTIG);   // Helligkeit normal 100 -> 80
+  r.ev(UiEventType::ITEM, 6); r.minus(2); r.ev(UiEventType::FERTIG);   // Helligkeit normal 100 -> 80
   TEST_ASSERT_EQUAL(80, r.m().backlight);
   TEST_ASSERT_EQUAL(1, r.cfgs);   // Anzeige-Einstellungen gehen nicht an den Controller
-  TEST_ASSERT_EQUAL(8, r.m().itemCount);   // Info steht im Menü, nicht mehr in System; letzte Zeile: Neustart
+  TEST_ASSERT_EQUAL(9, r.m().itemCount);   // Info steht im Menü, nicht mehr in System; letzte Zeile: Neustart
   r.ev(UiEventType::BACK); r.ev(UiEventType::BACK);
   TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 4);
@@ -604,7 +604,7 @@ void test_programmwerte_im_menue_starten_nichts() {   // Heiß/Feucht nur Werte;
 
 void test_ui_namen_eindeutig_und_wie_web_api() {   // POST /ui/event und `ui <name>` hängen an diesen Namen (webui_sauna.h)
   static const char* const API[] = {"touch", "heiss", "feucht", "aus", "lueften", "skip", "abbrechen", "gear", "back", "item", "plus", "minus",
-                                    "fertig", "start", "soll", "status", "zeit", "pin", "show"};
+                                    "fertig", "start", "soll", "status", "zeit", "pin", "licht", "show"};
   TEST_ASSERT_EQUAL(UI_EVENT_TYPES, (int)(sizeof API / sizeof API[0]));
   for (int i = 0; i < UI_EVENT_TYPES; i++) {
     TEST_ASSERT_EQUAL_STRING(API[i], uiEventName((UiEventType)i));
@@ -653,20 +653,75 @@ void test_zeitstart_menue_liste_dialog() {   // Menüzeile hinter Programm, Ein/
   TEST_ASSERT_EQUAL_STRING("20:55", r.m().items[1].value);   // Menüzeile zeigt die Zielzeit
 }
 
+void test_licht_taste_und_automatik() {
+  Rig r; r.run(2);
+  r.ev(UiEventType::LICHT); r.run(1);
+  TEST_ASSERT_TRUE(r.plant.licht); TEST_ASSERT_TRUE(r.m().status.licht);
+  r.ev(UiEventType::LICHT); r.run(1);
+  TEST_ASSERT_FALSE(r.plant.licht); TEST_ASSERT_FALSE(r.m().status.licht);
+  r.ev(UiEventType::HOME_HEISS); r.run(1);
+  TEST_ASSERT_TRUE(r.plant.licht);                      // Automatik: an beim Start
+  r.ev(UiEventType::HOME_AUS); r.run(9 * 60);
+  TEST_ASSERT_TRUE(r.plant.licht);
+  r.run(2 * 60);
+  TEST_ASSERT_FALSE(r.plant.licht);                     // aus 10 min nach Programmende
+}
+
+void test_licht_von_hand_hat_vorrang_und_automatik_abschaltbar() {
+  Rig r; r.run(2);
+  r.ev(UiEventType::HOME_HEISS); r.run(1); r.ev(UiEventType::HOME_AUS); r.run(1);
+  r.ev(UiEventType::LICHT); r.ev(UiEventType::TOUCH); r.run(1); r.ev(UiEventType::LICHT); r.run(1);   // nach dem Ende aus und wieder an
+  r.run(20 * 60);
+  TEST_ASSERT_TRUE(r.plant.licht);
+  Rig o; o.run(2);
+  o.ctl.config().lichtNachMin = -1;
+  o.ev(UiEventType::HOME_HEISS); o.run(2);
+  TEST_ASSERT_FALSE(o.plant.licht);
+}
+
+void test_licht_bei_busausfall_abgelehnt() {
+  Rig r; r.run(2);
+  r.plant.busUp = false; r.run(1);
+  TEST_ASSERT_TRUE(CmdResult::BUS_AUSGEFALLEN == r.ctl.submit(Cmd::licht(true, Source::MQTT), r.now));
+}
+
+void test_lichtautomatik_dialog_aus_und_null() {
+  Rig r; r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3); r.ev(UiEventType::ITEM, 3);
+  TEST_ASSERT_EQUAL_STRING("10 min", r.m().dlgValue);
+  TEST_ASSERT_EQUAL_STRING("10 min nach Ende: Licht aus", r.m().dlgInfo[1]);
+  r.minus(2);
+  TEST_ASSERT_EQUAL_STRING("0 min", r.m().dlgValue);
+  TEST_ASSERT_EQUAL_STRING("Ende: Licht aus", r.m().dlgInfo[1]);
+  r.minus(2);
+  TEST_ASSERT_EQUAL_STRING("aus", r.m().dlgValue);
+  TEST_ASSERT_EQUAL_STRING("Lichtautomatik aus", r.m().dlgInfo[0]);
+  TEST_ASSERT_EQUAL_STRING("", r.m().dlgInfo[1]);
+  TEST_ASSERT_EQUAL(0, r.m().dlgFill);
+  r.plus(1);
+  TEST_ASSERT_EQUAL_STRING("0 min", r.m().dlgValue);
+  r.ev(UiEventType::FERTIG);
+  TEST_ASSERT_EQUAL(0, r.ctl.config().lichtNachMin);
+  r.ev(UiEventType::BACK); r.ev(UiEventType::BACK); r.ev(UiEventType::BACK);
+  r.ev(UiEventType::HOME_HEISS); r.run(2);
+  TEST_ASSERT_TRUE(r.plant.licht);
+  r.ev(UiEventType::HOME_AUS); r.run(2);
+  TEST_ASSERT_FALSE(r.plant.licht);   // 0 min: aus mit dem Ende
+}
+
 void setUp() {}
 void tearDown() {}
 
 void test_helligkeit_wirkt_im_dialog_sofort() {
   Rig r;
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);   // Menü -> System
-  r.ev(UiEventType::ITEM, 5);                            // Hell normal (100 %)
+  r.ev(UiEventType::ITEM, 6);                            // Hell normal (100 %)
   TEST_ASSERT_TRUE(UiScreen::WERT_DIALOG == r.m().screen);
   TEST_ASSERT_EQUAL(9, r.m().dlgSteps);                  // 10..100 in Zehnerschritten
   r.minus(3);
   TEST_ASSERT_EQUAL(70, r.m().backlight);                // Vorschau schon vor Fertig
   r.ev(UiEventType::BACK);
   TEST_ASSERT_EQUAL(100, r.m().backlight);               // ohne Fertig zurück auf den gespeicherten Wert
-  r.ev(UiEventType::ITEM, 6);                            // Hell gedimmt (20 %)
+  r.ev(UiEventType::ITEM, 7);                            // Hell gedimmt (20 %)
   r.plus(2);
   TEST_ASSERT_EQUAL(30, r.m().backlight);                // der gedimmte Wert ist auch im wachen Zustand zu sehen
   r.ev(UiEventType::FERTIG);
@@ -676,13 +731,13 @@ void test_helligkeit_wirkt_im_dialog_sofort() {
 void test_neustart_braucht_zwei_tipps() {
   Rig r;
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);   // Menü -> System
-  r.ev(UiEventType::ITEM, 7);                            // erster Tipp: scharf
+  r.ev(UiEventType::ITEM, 8);                            // erster Tipp: scharf
   TEST_ASSERT_EQUAL(0, r.restarts);
-  TEST_ASSERT_EQUAL_STRING("nochmal tippen", r.m().items[7].value);
+  TEST_ASSERT_EQUAL(1, r.m().items[8].level);
   r.run(6);                                              // nach 4 s nicht mehr scharf
-  r.ev(UiEventType::ITEM, 7);
+  r.ev(UiEventType::ITEM, 8);
   TEST_ASSERT_EQUAL(0, r.restarts);
-  r.ev(UiEventType::ITEM, 7);                            // zweiter Tipp innerhalb von 4 s
+  r.ev(UiEventType::ITEM, 8);                            // zweiter Tipp innerhalb von 4 s
   TEST_ASSERT_EQUAL(1, r.restarts);
 }
 
@@ -769,16 +824,16 @@ void test_pin_vergeben_und_ausschalten() {
   PinLock lock;
   r.ui.setPinLock(&lock);
   r.ev(UiEventType::GEAR); r.ev(UiEventType::ITEM, 3);
-  TEST_ASSERT_EQUAL(9, r.m().itemCount);
-  TEST_ASSERT_EQUAL_STRING("Kindersicherung", r.m().items[7].label);
-  r.ev(UiEventType::ITEM, 7); code(r, 4711); code(r, 4712);
+  TEST_ASSERT_EQUAL(10, r.m().itemCount);
+  TEST_ASSERT_EQUAL_STRING("Kindersicherung", r.m().items[8].label);
+  r.ev(UiEventType::ITEM, 8); code(r, 4711); code(r, 4712);
   TEST_ASSERT_FALSE(lock.aktiv());
   TEST_ASSERT_TRUE(r.m().pinFehler);
   code(r, 4711); code(r, 4711);
   TEST_ASSERT_TRUE(lock.aktiv());
   TEST_ASSERT_TRUE(UiScreen::SYSTEM_LISTE == r.m().screen);
   TEST_ASSERT_TRUE(r.m().kindersicherung);
-  r.ev(UiEventType::ITEM, 7); code(r, 1111);
+  r.ev(UiEventType::ITEM, 8); code(r, 1111);
   TEST_ASSERT_TRUE(lock.aktiv());
   code(r, 4711);
   TEST_ASSERT_FALSE(lock.aktiv());
@@ -815,7 +870,7 @@ void test_pin_fernstart_prueft_erst_die_tuer() {
   r.door.present = true; r.door.known = true; r.door.open = true; r.run(1);
   r.ev(UiEventType::HOME_HEISS);
   TEST_ASSERT_TRUE(UiScreen::HOME == r.m().screen);
-  TEST_ASSERT_EQUAL_STRING("Tür nicht geschlossen", r.m().message);
+  TEST_ASSERT_EQUAL_STRING("Tür offen", r.m().message);
   r.door.open = false; r.run(1);
   r.ev(UiEventType::HOME_HEISS);
   TEST_ASSERT_TRUE(UiScreen::PIN == r.m().screen);
@@ -854,6 +909,10 @@ int main() {
   RUN_TEST(test_wartet_bleibt_an_und_nur_gedimmt);
   RUN_TEST(test_fehler_weckt_display);
   RUN_TEST(test_uhr_bei_aus);
+  RUN_TEST(test_licht_taste_und_automatik);
+  RUN_TEST(test_licht_von_hand_hat_vorrang_und_automatik_abschaltbar);
+  RUN_TEST(test_licht_bei_busausfall_abgelehnt);
+  RUN_TEST(test_lichtautomatik_dialog_aus_und_null);
   RUN_TEST(test_system_und_lueften_manuell);
   RUN_TEST(test_status_tipp_oeffnet_info_mit_details);
   RUN_TEST(test_info_zeigt_wasser_und_tuer);

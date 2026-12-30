@@ -2,6 +2,27 @@
 
 Versions follow [Semantic Versioning](https://semver.org). German: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## 0.9.0
+
+### Breaking Changes ⚠️
+* **Enable write mode again:** the switch moved from the separate file write_mode.ini to `[write_mode]` in `firmware/platformio.ini`
+* **MQTT `status/plant`:** `bus-live` is now `LIVE`, `bus-observation` is now `OBSERVATION`
+* **`GET /state`:** now structured like the MQTT topics, with the same names and values. Example: `"state":"AUFHEIZEN"` becomes `"status":{"state":"HEATING_UP"}`
+* **ArduinoOTA (espota) and the `ota` env are removed:** updates go over HTTP-OTA only (`fw.py ota`)
+* **Own translations:** the language keys were reorganised. Files made for 0.8.0 must be adapted, otherwise the build fails
+
+### New Features 💫
+* Sauna light: button on display and web UI and automatic mode (on at program start, off after the program ends), MQTT `cmd/light` and `output/light`
+* Fan and light are now configurable at build time (`HAS_FAN`, `HAS_LIGHT`)
+* The scheduled start preselects the "next" program once a session reaches ready
+
+### Other Changes ☀️
+* The box shown while waiting for ventilation is pale yellow instead of warning yellow
+* The contributing guide explains how to add translations
+
+### Bug Fixes 🐛
+* A scheduled start lapses if the sauna is already running at its start time, instead of staying armed
+
 ## 0.8.0
 
 ### New Features 💫

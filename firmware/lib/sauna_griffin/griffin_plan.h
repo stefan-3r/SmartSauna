@@ -20,6 +20,7 @@ struct LeState {
   bool ofen() const { return statusOfen(sw); }
   bool verdampfer() const { return statusVerdampfer(sw); }
   bool luefter() const { return statusLuefter(sw); }
+  bool licht() const { return statusLicht(sw); }
   bool nachlauf() const { return statusNachlauf(sw); }
 };
 

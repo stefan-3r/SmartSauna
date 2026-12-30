@@ -10,7 +10,7 @@ Zusammenfassung der verbindlichen Regeln. Maßgeblich ist `SAFETY.md`; hier steh
 - Der ESP startet immer im Empfangsmodus (Sender aus, DE LOW). Gesendet wird nur über `TxGate`.
 
 ## 2. Verhalten im Betrieb
-Die Tabelle gilt bei eingeschaltetem Schreibmodus (`firmware/write_mode.ini`); in der Standardfassung der veröffentlichten Firmware ist er aus und die Steuerung zeigt nur an.
+Die Tabelle gilt bei eingeschaltetem Schreibmodus (`[write_mode]` in `firmware/platformio.ini`); in der Standardfassung der veröffentlichten Firmware ist er aus und die Steuerung zeigt nur an.
 
 | Situation | Verhalten |
 | --- | --- |
@@ -24,7 +24,7 @@ Die Tabelle gilt bei eingeschaltetem Schreibmodus (`firmware/write_mode.ini`); i
 | Ausschalten | LE-Nachlauf wird sofort mit `8C` beendet; Lüften startet nur gezielt durch den Controller |
 | Niemand öffnet die Tür | Im Fenster Start + 10 min bis Bereit + 30 min keine Türöffnung: Abschaltung wie beim normalen Ausschalten (Wartezeit, automatisches Lüften); ohne Türsensor oder bei unbekanntem Zustand entfällt sie; Flag `safety/idle_shutdown`; Tests `test_leerlauf_*` |
 | Controller und LE laufen auseinander (Befehl noch nicht umgesetzt) | Der Controller springt sofort in den neuen Zustand, die Anzeige folgt ihm (kein Sperren der Bedienung). Die Statusleiste zeigt ein blinkendes Licht, solange die LE das Soll nicht umgesetzt hat (`PlantStatus.sync`, nur im Schreibmodus mit gültigem Bus). Nach 45 s ohne Wirkung: rotes Dauerlicht. Aus gewinnt: eine begonnene, noch nicht gesendete Startfolge wird verworfen, der Planer zieht Aus nach, sobald das Ofenbit kommt (auch Lüften/Nachlauf per `8C`); MQTT `status/sync`; Tests `test_sync_*` |
-| Zeitstart (Zielzeit, einmalig) | Start bei Zielzeit − Heizprognose über den normalen Fernstart (Tür, Bus, Wasser geprüft); jeder abgelehnte Versuch: kein Start, kein Nachholen (Ergebnis `schedule/result`); Startzeit schon vorbei (auch nach Neustart des ESP): sofort starten; ohne Uhrzeit: kein Start; Test `test_zeitstart_*` in `test_core` |
+| Zeitstart (Zielzeit, einmalig) | Start bei Zielzeit − Heizprognose über den normalen Fernstart (Tür, Bus, Wasser geprüft); jeder abgelehnte Versuch: kein Start, kein Nachholen (Ergebnis `schedule/result`); Startzeit schon vorbei (auch nach Neustart des ESP): sofort starten; Sauna läuft zur Startzeit schon: verfällt (`EXPIRED_STATE`); ohne Uhrzeit: kein Start; Test `test_zeitstart_*` in `test_core` |
 | Schreibmodus von Hand beenden | `live aus`, `POST /live` mit Body `aus`, `tx lock` |
 
 ## 3. Grenzen

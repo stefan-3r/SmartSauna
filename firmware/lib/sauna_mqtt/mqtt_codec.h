@@ -40,7 +40,7 @@ struct MqttSysInfo { const char* ip; const char* firmware; uint32_t tagSek = 0xF
 // Zustand veröffentlichen: nur Änderungen, Ist-Werte und Restzeit gedrosselt. update liefert die neuen Nachrichten.
 class StatePublisher {
  public:
-  static constexpr size_t FIELDS = 36;
+  static constexpr size_t FIELDS = 37;
   explicit StatePublisher(const char* prefix) : prefix_(prefix) {}
   void reset();   // nach (Wieder-)Verbindung: beim nächsten update alles neu senden
   size_t update(const SaunaSnapshot& s, const char* plant, const MqttSysInfo& sys, uint32_t nowMs, MqttMsg* out, size_t cap);

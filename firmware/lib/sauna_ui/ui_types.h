@@ -9,7 +9,7 @@ namespace sauna {
 enum class UiScreen : uint8_t { HOME, PROGRAMM_WAHL, WERT_LISTE, WERT_DIALOG, SYSTEM_LISTE, INFO, MENU,   // MENU: Ziel des Zahnrads in jedem Zustand
                            ZEITSTART, ZEIT_DIALOG, PIN };   // PIN: Code-Eingabe der Kindersicherung; Zeitstart: Liste (Ein/Aus, Programm, Zielzeit) und Uhrzeit-Dialog mit Stunden/Minuten-Pfeilen
 enum class EditCtx : uint8_t { HEISS, FEUCHT, FREI, BETRIEB, SYSTEM };
-enum class EditTarget : uint8_t { TEMP, FEUCHTE, LAUFZEIT, RESTZEIT, WARTETIMER, LUEFTDAUER, NACHHEIZ_T, SLEEP_AFTER, BRIGHT_NORMAL, BRIGHT_DIM };
+enum class EditTarget : uint8_t { TEMP, FEUCHTE, LAUFZEIT, RESTZEIT, WARTETIMER, LUEFTDAUER, NACHHEIZ_T, SLEEP_AFTER, BRIGHT_NORMAL, BRIGHT_DIM, LICHT_NACH };
 enum class UiColor : uint8_t { SCHWARZ, ORANGE, BLAU };
 // Art einer Meldung: erledigt (weiß auf Schwarz), nicht ausgeführt und behebbar (Gelb), Anlage nicht erreichbar (Rot)
 enum class MsgArt : uint8_t { INFO, WARNUNG, STOERUNG };
@@ -23,6 +23,7 @@ enum class UiEventType : uint8_t {
   STATUS,                                          // Tipp auf ein Leistensymbol: öffnet Info, index = Zeile (0 Bus, 1 Wasser, 2 Tür, 3 WLAN, 5 MQTT); 6 = Zeitstart-Chip: öffnet die Zeitsteuerung, 8 = Schloss: öffnet System
   ZEIT,                                            // Uhrzeit-Dialog (Zeitstart): index 0 Stunde +, 1 Stunde -, 2 Minute +, 3 Minute - (Minuten im 5er-Raster)
   PIN,                                             // Code-Eingabe: index 0..9 Ziffer, 10 letzte Ziffer löschen (Abbrechen: BACK); Ziffern nie loggen
+  LICHT,                                           // Lampe in der Leiste: Saunalicht an/aus
   SHOW                                             // nur DevMode: Modell ausgeben
 };
 struct UiEvent { UiEventType type = UiEventType::TOUCH; int index = 0; };
@@ -36,7 +37,7 @@ inline const char* uiEventName(UiEventType t) {
     case UiEventType::HOME_ABBRECHEN: return "abbrechen"; case UiEventType::GEAR: return "gear"; case UiEventType::BACK: return "back";
     case UiEventType::ITEM: return "item"; case UiEventType::PLUS: return "plus"; case UiEventType::MINUS: return "minus";
     case UiEventType::FERTIG: return "fertig"; case UiEventType::START: return "start"; case UiEventType::SOLL: return "soll";
-    case UiEventType::STATUS: return "status"; case UiEventType::ZEIT: return "zeit"; case UiEventType::PIN: return "pin"; case UiEventType::SHOW: return "show";
+    case UiEventType::STATUS: return "status"; case UiEventType::ZEIT: return "zeit"; case UiEventType::PIN: return "pin"; case UiEventType::LICHT: return "licht"; case UiEventType::SHOW: return "show";
   }
   return "?";
 }
@@ -51,7 +52,7 @@ inline const char* uiScreenName(UiScreen s) {
 
 // Sprachneutrale Kennung einer Listenzeile (Symbol, Verhalten); label und value sind nur Anzeige und je Sprache verschieden.
 #define UI_ITEM_IDS(X) X(NONE) X(HOT) X(HUMID) X(FREE) X(VENT_NOW) X(VENT_ABORT) X(PROGRAM) X(TIMER) X(READY_AT) X(SYSTEM) X(INFO) X(WATER_FILLED) \
-  X(TEMP) X(HUMIDITY) X(DURATION) X(REMAINING) X(VENT_AFTER) X(VENT_DURATION) X(AFTERHEAT) X(SLEEP_AFTER) X(CLOCK_OFF) X(BRIGHT_NORMAL) X(BRIGHT_DIM) X(RESTART) X(CHILD_LOCK)
+  X(TEMP) X(HUMIDITY) X(DURATION) X(REMAINING) X(VENT_AFTER) X(VENT_DURATION) X(AFTERHEAT) X(SLEEP_AFTER) X(CLOCK_OFF) X(BRIGHT_NORMAL) X(BRIGHT_DIM) X(RESTART) X(CHILD_LOCK) X(LIGHT_AFTER)
 #define UI_ID_ENUM(n) n,
 enum class UiId : uint8_t { UI_ITEM_IDS(UI_ID_ENUM) };
 #undef UI_ID_ENUM
@@ -81,6 +82,7 @@ struct SystemInfo {                                // Angaben für die Info-Seit
 
 struct StatusBar {                                 // bus: Störung (rote Leiste), wasser/tuer: Warnung (gelb), wlan/mqtt: false = grau durchgestrichen (Hinweis)
   bool bus = false, wasser = false, wlan = true, mqtt = true;
+  bool licht = false;                              // Saunalicht an (Lampe nur mit HAS_LIGHT)
   bool tuer = false;                               // Tür offen, nur in AUS und BETRIEBSBEREIT sichtbar (sonst ist Ein- und Ausgehen normal)
   bool mqttAktiv = false;                          // MQTT einkompiliert und eingeschaltet: nur dann gibt es ein Symbol
   uint8_t sync = 0;                                // Abgleich mit der Leistungseinheit: 0 im Soll (kein Licht), 1 setzt den Befehl noch um (Licht blinkt, 1 Hz), 2 setzt ihn nicht um (Dauerlicht rot)
@@ -94,11 +96,12 @@ struct UiModel {
   char heissInfo[24] = "";                         // Beschriftung der Starttaste: "90 °C · 3:00 h"
   char feuchtInfo[32] = "";                        // "55 °C · 75 % · 3:00 h"
   char title[24] = "";
-  UiItem items[9];
+  UiItem items[10];
   uint8_t itemCount = 0;
   bool showStart = false;                          // große Taste "Starten" (Frei starten)
   char dlgLabel[16] = "";
   char dlgValue[12] = "";
+  char dlgInfo[2][48] = {};                        // Wert-Dialog: Erklärung in zwei Zeilen, leer = keine
   uint8_t dlgFill = 0;                             // Ring: Lage im erlaubten Bereich 0..100
   uint8_t dlgSteps = 0;                            // Anzahl Schritte über den ganzen Bereich, bis 255 (Winkel je Schritt der Kreisgeste); uint8_t, weil die View das Modell mit memcmp vergleicht und Füllbytes jeden Vergleich scheitern ließen
   UiColor dlgColor = UiColor::SCHWARZ;

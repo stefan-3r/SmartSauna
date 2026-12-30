@@ -41,6 +41,7 @@ class UiView {
   void emit(UiEventType t, int index = 0);
   void wirken(const UiModel& m);        // Dauer-Effekte (Glühen, Blasen) und Konfetti aus dem Modell ableiten; bei jedem update()
   void setDlgValue(const char* v);      // Zahl groß, Einheit klein daneben
+  void setDlgInfo(const UiModel& m);
   void dial(lv_event_code_t c);
   static void onBlink(lv_timer_t* t);
   UiEffects fx_;

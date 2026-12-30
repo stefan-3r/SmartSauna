@@ -104,10 +104,10 @@ const lv_image_dsc_t* bandText() {
   if (flat && glyph) {
     memset(flat, 0, BAND_W * BAND_H);
     lv_point_t sz;
-    lv_text_get_size(&sz, TR_VIEW_NEXT, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    lv_text_get_size(&sz, TR_BUTTON_NEXT, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     int x = (BAND_W - sz.x) / 2;
     const int base = (BAND_H - f->line_height) / 2 + f->line_height - f->base_line;
-    for (const char* s = TR_VIEW_NEXT; *s;) {
+    for (const char* s = TR_BUTTON_NEXT; *s;) {
       lv_font_glyph_dsc_t g;
       if (!lv_font_get_glyph_dsc(f, &g, utf8(s), 0)) continue;
       const lv_draw_buf_t* b = g.box_w && g.box_h ? (const lv_draw_buf_t*)lv_font_get_glyph_bitmap(&g, glyph) : nullptr;
@@ -139,10 +139,10 @@ intptr_t code(UiEventType t, int index = 0) { return ((int)t << 8) | (index & 0x
 // Schrift der großen Zahl in den Karten: dreistellige Zahlen kleiner (ein Wechsel ändert das Layout und baut neu auf)
 const lv_font_t* kartenFont(const char* num) { return (strlen(num) > 2 && !strchr(num, ':')) ? numFont(48) : numFont(68); }
 void vonText(const ViewModel& v, char* b, size_t n) {   // Unterzeile der Restzeitkarte
-  if (v.etaAnzeige) { if (v.bereitUm[0]) snprintf(b, n, TR_VIEW_READY_AT, v.bereitUm); else snprintf(b, n, TR_VIEW_UNTIL_READY); }   // Prognose des Heizmodells statt Restlaufzeit
-  else snprintf(b, n, TR_VIEW_OF_HOURS, v.gesamt);
+  if (v.etaAnzeige) { if (v.bereitUm[0]) snprintf(b, n, TR_MAIN_READY_AT, v.bereitUm); else snprintf(b, n, TR_MAIN_UNTIL_READY); }   // Prognose des Heizmodells statt Restlaufzeit
+  else snprintf(b, n, TR_MAIN_OF_HOURS, v.gesamt);
 }
-void wartetText(const ViewModel& v, char* b, size_t n) { snprintf(b, n, TR_VIEW_VENT_STARTS, (unsigned)((v.restSek + 59) / 60)); }
+void wartetText(const ViewModel& v, char* b, size_t n) { snprintf(b, n, TR_VENT_STARTS_IN, (unsigned)((v.restSek + 59) / 60)); }
 void setzeText(lv_obj_t* l, const char* t) { if (l && strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); }   // nur bei Änderung (LVGL legt den Text neu an)
 void setzeBalken(lv_obj_t* b, int pct) { if (b && lv_bar_get_value(b) != pct) lv_bar_set_value(b, pct, LV_ANIM_OFF); }
 void setzeIcon(lv_obj_t* img, const char* name, int px) { const lv_image_dsc_t* d = icons::find(name, px); if (img && d && lv_image_get_src(img) != d) lv_image_set_src(img, d); }
@@ -285,6 +285,7 @@ void UiView::update(const UiModel& m) {
     lv_arc_set_value(arc_, m.dlgFill);
     prev_ = m;
     setDlgValue(m.dlgValue);
+    setDlgInfo(m);
     return;
   }
   // Uhrzeit-Dialog: nur die beiden Zahlen nachführen (gehaltene Pfeiltasten bleiben bestehen)
@@ -424,7 +425,7 @@ void UiView::bar(const UiModel& m) {
     const ViewModel& v = m.home;
     const bool tropfen = v.modus == Symbol::TROPFEN;
 #if HAS_STEAMER
-    const char* name = tropfen ? TR_VIEW_HUMID : TR_VIEW_HOT;
+    const char* name = tropfen ? TR_PROGRAM_STEAM : TR_PROGRAM_DRY;
 #endif
     lv_obj_set_style_pad_left(b, 12, 0);
     lv_obj_set_style_pad_gap(b, 3, 0);
@@ -432,19 +433,19 @@ void UiView::bar(const UiModel& m) {
       icon(b, tropfen ? "tropfen" : "flamme", 28, tropfen ? theme::BLAU : theme::ORANGE);
       char t[40];
 #if HAS_STEAMER
-      snprintf(t, sizeof t, "%s · %s", name, v.screen == State::AUFHEIZEN ? TR_VIEW_HEATING : TR_VIEW_READY);
+      snprintf(t, sizeof t, "%s · %s", name, v.screen == State::AUFHEIZEN ? TR_STATUS_HEATING : TR_STATUS_READY);
 #else
-      snprintf(t, sizeof t, "%s", v.screen == State::AUFHEIZEN ? TR_VIEW_HEATING_ONLY : TR_VIEW_READY_ONLY);
+      snprintf(t, sizeof t, "%s", v.screen == State::AUFHEIZEN ? TR_STATUS_HEATING : TR_STATUS_READY);
 #endif
       lv_obj_t* l = label(b, t, &sauna_text_16, theme::FG);
       lv_obj_set_flex_grow(l, 1); lv_label_set_long_mode(l, LV_LABEL_LONG_DOT); wachsend = true;
     } else if (v.screen == State::LUEFTEN_NACHHEIZEN) {
       icon(b, "luefter", 28, theme::FG);
-      lv_obj_t* l = label(b, TR_VIEW_AFTERHEAT, &sauna_text_16, theme::FG);
+      lv_obj_t* l = label(b, TR_STATUS_DRYING, &sauna_text_16, theme::FG);
       lv_obj_set_flex_grow(l, 1); lv_label_set_long_mode(l, LV_LABEL_LONG_DOT); wachsend = true;
     } else if (v.zeitstart[0]) {   // Zeitstart scharf: gelber Chip mit Wecker, Zielzeit und Programmsymbol
       lv_obj_t* c = flex(b, LV_SIZE_CONTENT, 34, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, 6);
-      lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(c, col(0xFFF3C4), 0); lv_obj_set_style_radius(c, 12, 0);
+      lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(c, col(theme::GELB_BLASS), 0); lv_obj_set_style_radius(c, 12, 0);
       lv_obj_set_style_pad_left(c, 6, 0); lv_obj_set_style_pad_right(c, 8, 0);
       icon(c, "wecker", 28, theme::FG);
       label(c, v.zeitstart, &sauna_text_19, theme::FG);
@@ -459,7 +460,7 @@ void UiView::bar(const UiModel& m) {
         klick(s, UiEventType::STATUS, 8);
         lv_obj_set_ext_click_area(s, 10);   // nur halb sichtbar, Tippfläche größer
       }
-    } else { lv_obj_t* l = label(b, TR_VIEW_OFF, &sauna_text_19, theme::GRAU); lv_obj_set_flex_grow(l, 1); wachsend = true; }
+    } else { lv_obj_t* l = label(b, TR_STATE_OFF, &sauna_text_19, theme::GRAU); lv_obj_set_flex_grow(l, 1); wachsend = true; }
   }
   if (!wachsend) spacer(b);
   const StatusBar& st = m.status;
@@ -472,10 +473,13 @@ void UiView::bar(const UiModel& m) {
     if (st.sync == 1) { syncDot_ = l; setBlink(blinkHell_); }
   }
   if (m.kindersicherung && !(start && !red && m.home.screen == State::AUS && m.home.zeitstart[0])) slot("schloss", fg, false, UiEventType::STATUS, 8, start);
+  const bool voll = (m.kindersicherung || st.sync) && (m.home.screen != State::AUS || m.home.zeitstart[0]);
+  const bool eng = HAS_LIGHT && start && (st.wasser || st.tuer || voll);   // dann ist kein Platz für WLAN/MQTT "alles gut"
   if (st.wasser) slot("wasser-leer", theme::FG, true, UiEventType::STATUS, 1, start);
   if (st.tuer) slot("tuer-offen", theme::FG, true, UiEventType::STATUS, 2, start);
-  if (st.mqttAktiv) slot(st.mqtt ? "mqtt" : "mqtt-x", st.mqtt ? fg : nok, false, UiEventType::STATUS, 5, start);
-  slot(st.wlan ? "wlan" : "wlan-x", st.wlan ? fg : nok, false, UiEventType::STATUS, 3, start);
+  if (st.mqttAktiv && !(eng && st.mqtt)) slot(st.mqtt ? "mqtt" : "mqtt-x", st.mqtt ? fg : nok, false, UiEventType::STATUS, 5, start);
+  if (!(eng && st.wlan)) slot(st.wlan ? "wlan" : "wlan-x", st.wlan ? fg : nok, false, UiEventType::STATUS, 3, start);
+  if (HAS_LIGHT && start) slot(st.licht ? "lampe-an" : "lampe", st.licht && !red ? 0xC77700 : fg, false, UiEventType::LICHT, 0, true);
   if (start || (m.screen != UiScreen::MENU && m.screen != UiScreen::WERT_DIALOG && m.screen != UiScreen::ZEIT_DIALOG)) slot("zahnrad", fg, false, UiEventType::GEAR, 0, true);   // Menü von jeder Seite, nicht im Wert-Dialog
 }
 
@@ -533,12 +537,12 @@ void UiView::home(const UiModel& m) {
 #endif
     lv_obj_t* r = flex(c, INNEN, HT, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, 12);
     char zt[24], zf[24];
-    snprintf(zt, sizeof zt, TR_VIEW_TARGET_TEMP, v.sollTemp); snprintf(zf, sizeof zf, TR_VIEW_TARGET_HUMIDITY, v.sollFeuchte);
+    snprintf(zt, sizeof zt, TR_MAIN_TARGET_TEMP, v.sollTemp); snprintf(zf, sizeof zf, TR_MAIN_TARGET_HUMIDITY, v.sollFeuchte);
 #if !HAS_STEAMER
     karte(r, INNEN, HT, 0, v.istTemp, "°C", v.heiztOfen ? "thermo-voll" : "thermo", theme::ORANGE, v.ziele ? zt : "", v.balkenTemp, true, 0, true, false, strlen(v.istTemp) > 2 ? numFont(76) : numFont(100));   // volle Breite, ohne Feuchte: große Zahl
 #else
     karte(r, KW, HT, 0, v.istTemp, "°C", v.heiztOfen ? "thermo-voll" : "thermo", theme::ORANGE, v.ziele ? zt : "", v.balkenTemp, true, 0, false);
-    karte(r, KW, HT, 1, v.istFeuchte, "%", v.heiztVerdampfer ? "blasen-voll" : "blasen", theme::BLAU, v.wasserLeer ? TR_VIEW_WATER_EMPTY : v.ziele ? zf : "", v.balkenFeuchte, v.zeigeFeuchte, 1, false);
+    karte(r, KW, HT, 1, v.istFeuchte, "%", v.heiztVerdampfer ? "blasen-voll" : "blasen", theme::BLAU, v.wasserLeer ? TR_INFO_WATER_EMPTY : v.ziele ? zf : "", v.balkenFeuchte, v.zeigeFeuchte, 1, false);
 #endif
     char von[40];
     vonText(v, von, sizeof von);
@@ -561,11 +565,11 @@ void UiView::home(const UiModel& m) {
   switch (v.screen) {
     case State::AUS:
 #if !HAS_STEAMER
-      taste(202 * 2 + 12, "flamme", 104, theme::ORANGE, TR_VIEW_START_ONLY, &sauna_text_34, m.heissInfo, false, UiEventType::HOME_HEISS);   // ohne Verdampfer: eine große Taste statt Heiß und Feucht
+      taste(202 * 2 + 12, "flamme", 104, theme::ORANGE, TR_BUTTON_START_BIG, &sauna_text_34, m.heissInfo, false, UiEventType::HOME_HEISS);   // ohne Verdampfer: eine große Taste statt Heiß und Feucht
       break;
 #endif
-      taste(202, "flamme", 104, theme::ORANGE, TR_VIEW_HOT, &sauna_text_34, m.heissInfo, false, UiEventType::HOME_HEISS, m.empfohlen == 1);
-      taste(202, "tropfen", 104, theme::BLAU, TR_VIEW_HUMID, &sauna_text_34, m.feuchtGesperrt ? TR_VIEW_WATER_EMPTY : m.feuchtInfo, m.feuchtGesperrt, UiEventType::HOME_FEUCHT, m.empfohlen == 2);
+      taste(202, "flamme", 104, theme::ORANGE, TR_PROGRAM_DRY, &sauna_text_34, m.heissInfo, false, UiEventType::HOME_HEISS, m.empfohlen == 1);
+      taste(202, "tropfen", 104, theme::BLAU, TR_PROGRAM_STEAM, &sauna_text_34, m.feuchtGesperrt ? TR_INFO_WATER_EMPTY : m.feuchtInfo, m.feuchtGesperrt, UiEventType::HOME_FEUCHT, m.empfohlen == 2);
       if (m.empfohlen) {   // Klebeband "Nächster" schräg über der rechten oberen Ecke der Kachel: Schatten, gelbe Fläche, Text (A8-Bitmaps, 45° vorgedreht)
         const int top = m.empfohlen == 2 ? 48 + 202 + 12 : 48, mx = 16 + INNEN - 32, my = top + 34;
         auto bild = [&](const char* name, int px, int dy, uint32_t color, lv_opa_t opa) {
@@ -592,26 +596,26 @@ void UiView::home(const UiModel& m) {
         if (gesperrt) abblenden(t); else klick(t, ev);
       };
 #if HAS_STEAMER
-      kurz("flamme", theme::ORANGE, TR_VIEW_HOT, false, UiEventType::HOME_HEISS);
-      kurz("tropfen", theme::BLAU, TR_VIEW_HUMID, m.feuchtGesperrt, UiEventType::HOME_FEUCHT);
+      kurz("flamme", theme::ORANGE, TR_PROGRAM_DRY, false, UiEventType::HOME_HEISS);
+      kurz("tropfen", theme::BLAU, TR_PROGRAM_STEAM, m.feuchtGesperrt, UiEventType::HOME_FEUCHT);
 #else
-      kurz("flamme", theme::ORANGE, TR_VIEW_START_ONLY, false, UiEventType::HOME_HEISS);
+      kurz("flamme", theme::ORANGE, TR_BUTTON_START_BIG, false, UiEventType::HOME_HEISS);
 #endif
       lv_obj_t* h = flex(c, INNEN, LV_SIZE_CONTENT, LV_FLEX_FLOW_COLUMN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, 8);
-      lv_obj_set_style_bg_color(h, col(theme::GELB), 0); lv_obj_set_style_bg_opa(h, LV_OPA_COVER, 0); lv_obj_set_style_radius(h, 12, 0); lv_obj_set_style_pad_all(h, 12, 0);
+      lv_obj_set_style_bg_color(h, col(theme::GELB_BLASS), 0); lv_obj_set_style_bg_opa(h, LV_OPA_COVER, 0); lv_obj_set_style_radius(h, 12, 0); lv_obj_set_style_pad_all(h, 12, 0);
       lv_obj_t* r1 = flex(h, INNEN - 24, LV_SIZE_CONTENT, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, 8);
-      icon(r1, "luefter", 28, theme::FG); label(r1, TR_VIEW_UNAIRED, &sauna_text_19, theme::FG);
+      icon(r1, "luefter", 28, theme::FG); label(r1, TR_VENT_NOT_VENTILATED, &sauna_text_19, theme::FG);
       lv_obj_t* r2 = flex(h, INNEN - 24, LV_SIZE_CONTENT, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, 6);
       char t[40]; wartetText(v, t, sizeof t);
       icon(r2, "timer", 28, theme::FG); dyn_[WARTET] = label(r2, t, &sauna_text_19, theme::FG);
       lv_obj_t* r3 = flex(h, INNEN - 24, 52, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, 8);
-      lv_obj_t* k1 = flex(r3, 128, 52, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER); rahmen(k1, theme::FG, 14); label(k1, TR_VIEW_VENT_NOW, &sauna_text_16, theme::FG); klick(k1, UiEventType::HOME_LUEFTEN);
-      lv_obj_t* k2 = flex(r3, 128, 52, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER); rahmen(k2, 0x8A7A00, 14); label(k2, TR_VIEW_SKIP, &sauna_text_16, theme::FG); klick(k2, UiEventType::HOME_SKIP);
+      lv_obj_t* k1 = flex(r3, 128, 52, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER); rahmen(k1, theme::FG, 14); label(k1, TR_VENT_NOW, &sauna_text_16, theme::FG); klick(k1, UiEventType::HOME_LUEFTEN);
+      lv_obj_t* k2 = flex(r3, 128, 52, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER); rahmen(k2, 0x8A7A00, 14); label(k2, TR_BUTTON_SKIP, &sauna_text_16, theme::FG); klick(k2, UiEventType::HOME_SKIP);
       break;
     }
     case State::AUFHEIZEN: case State::BETRIEBSBEREIT:
       wertezeile();
-      unten("aus", TR_VIEW_STOP, 120, UiEventType::HOME_AUS);
+      unten("aus", TR_BUTTON_OFF, 120, UiEventType::HOME_AUS);
       break;
     case State::LUEFTEN_NACHHEIZEN: {
       werteBereich();
@@ -620,14 +624,14 @@ void UiView::home(const UiModel& m) {
       lv_obj_t* z = flex(p, INNEN, LV_SIZE_CONTENT, LV_FLEX_FLOW_COLUMN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, 6);
       lv_obj_t* r = flex(z, INNEN, LV_SIZE_CONTENT, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, 8);
       icon(r, "timer", 44, theme::FG); dyn_[REST] = label(r, v.restzeit, numFont(100), zahl);
-      char u[40]; snprintf(u, sizeof u, TR_VIEW_HOURS_LEFT, v.gesamt);
+      char u[64]; snprintf(u, sizeof u, "%s · " TR_MAIN_OF_HOURS, TR_MAIN_HOURS_LEFT, v.gesamt);
       label(z, u, &sauna_text_16, theme::GRAU);
       dyn_[BAR_Z] = track(z, v.balkenZeit, theme::FG, true);
       klick(z, UiEventType::SOLL, 2);   // Tipp öffnet die Lüftdauer (Einstellung für den Nachlauf)
       lv_obj_t* t = flex(p, INNEN, LV_SIZE_CONTENT, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, 8);
       icon(t, "thermo", 44, theme::FG); dyn_[IST_T] = label(t, v.istTemp, numFont(64), zahl); label(t, "°C", &sauna_text_34, zahl);
       p = c;
-      unten(nullptr, TR_VIEW_CANCEL, 140, UiEventType::HOME_ABBRECHEN);
+      unten(nullptr, TR_BUTTON_CANCEL, 140, UiEventType::HOME_ABBRECHEN);
       break;
     }
   }
@@ -647,7 +651,8 @@ void UiView::liste(const UiModel& m) {
     {UiId::SYSTEM, "zahnrad", theme::FG}, {UiId::INFO, "wlan", theme::FG}, {UiId::WATER_FILLED, "blasen", theme::FG}, {UiId::TEMP, "thermo", theme::FG},
     {UiId::HUMIDITY, "blasen", theme::FG}, {UiId::DURATION, "timer", theme::FG}, {UiId::REMAINING, "timer", theme::FG}, {UiId::VENT_AFTER, "luefter", theme::FG},
     {UiId::VENT_DURATION, "luefter", theme::FG}, {UiId::AFTERHEAT, "thermo", theme::FG}, {UiId::SLEEP_AFTER, "licht-aus", theme::FG}, {UiId::CLOCK_OFF, "uhr", theme::FG},
-    {UiId::BRIGHT_NORMAL, "licht", theme::FG}, {UiId::BRIGHT_DIM, "licht-gedimmt", theme::FG}, {UiId::RESTART, "aus", theme::FG}, {UiId::CHILD_LOCK, "schloss", theme::FG}};
+    {UiId::BRIGHT_NORMAL, "licht", theme::FG}, {UiId::BRIGHT_DIM, "licht-gedimmt", theme::FG}, {UiId::RESTART, "aus", theme::FG}, {UiId::CHILD_LOCK, "schloss", theme::FG},
+    {UiId::LIGHT_AFTER, "lampe", theme::FG}};
   for (int i = 0; i < m.itemCount; i++) {
     const UiItem& it = m.items[i];
     if (it.kind == 3) {   // Kacheln Heiß | Feucht, die gewählte farbig umrandet
@@ -659,7 +664,7 @@ void UiView::liste(const UiModel& m) {
         rahmen(k, gew ? fa : 0xCFCFCF, 14);
         if (gew) { lv_obj_set_style_bg_opa(k, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(k, col(sd ? 0xE2EAF7 : 0xFDEEDF), 0); }
         icon(k, sd ? "tropfen" : "flamme", 36, fa);
-        label(k, sd ? TR_VIEW_HUMID : TR_VIEW_HOT, &sauna_text_19, gew ? theme::FG : theme::GRAU);
+        label(k, sd ? TR_PROGRAM_STEAM : TR_PROGRAM_DRY, &sauna_text_19, gew ? theme::FG : theme::GRAU);
         klick(k, UiEventType::ITEM, 10 + sd);
       }
       continue;
@@ -671,10 +676,10 @@ void UiView::liste(const UiModel& m) {
       rahmen(b, scharf ? theme::GELB : theme::FG, 14);
       if (scharf) { lv_obj_set_style_bg_opa(b, LV_OPA_COVER, 0); lv_obj_set_style_bg_color(b, col(theme::GELB), 0); }
       icon(b, scharf ? "achtung" : "aus", 28, theme::FG);
-      lv_obj_t* t = label(b, scharf ? TR_VIEW_RESTART_CONFIRM : it.label, &sauna_text_19, theme::FG);
+      lv_obj_t* t = label(b, scharf ? TR_SETTING_RESTART_CONFIRM : it.label, &sauna_text_19, theme::FG);
       if (scharf) { lv_obj_set_width(t, 220); lv_label_set_long_mode(t, LV_LABEL_LONG_WRAP); lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0); }
       klick(b, UiEventType::ITEM, i);
-      if (!scharf) { lv_obj_t* h = label(l, TR_VIEW_TAP_TWICE, &sauna_text_16, theme::GRAU); lv_obj_set_width(h, INNEN); lv_obj_set_style_text_align(h, LV_TEXT_ALIGN_CENTER, 0); }
+      if (!scharf) { lv_obj_t* h = label(l, TR_SETTING_TAP_TWICE, &sauna_text_16, theme::GRAU); lv_obj_set_width(h, INNEN); lv_obj_set_style_text_align(h, LV_TEXT_ALIGN_CENTER, 0); }
       continue;
     }
     lv_obj_t* r = flex(l, INNEN, kompakt ? 46 : 56, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, 8);
@@ -694,7 +699,7 @@ void UiView::liste(const UiModel& m) {
   if (m.showStart) {
     lv_obj_t* s = flex(root_, INNEN, 64, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_pos(s, 16, 380); rahmen(s, theme::FG, 18);
-    label(s, TR_VIEW_START, &sauna_text_24, theme::FG);
+    label(s, TR_BUTTON_START, &sauna_text_24, theme::FG);
     klick(s, UiEventType::START);
   }
 }
@@ -717,6 +722,13 @@ void UiView::setDlgValue(const char* v) {
   lv_label_set_text(dlgUnit_, unit);
   int pb = nf->base_line - sauna_text_34.base_line;   // Einheit auf die Grundlinie der Zahl
   lv_obj_set_style_pad_bottom(dlgUnit_, pb > 0 ? pb : 0, 0);
+}
+
+void UiView::setDlgInfo(const UiModel& m) {   // Erklärung statt "Im Kreis wischen"; eine Zeile rückt unter den Ringknopf
+  if (!dlgHint_ || !m.dlgInfo[0][0]) return;
+  const bool zwei = m.dlgInfo[1][0];
+  lv_label_set_text_fmt(dlgHint_, zwei ? "%s\n%s" : "%s", m.dlgInfo[0], m.dlgInfo[1]);
+  lv_obj_set_width(dlgHint_, W); lv_obj_set_pos(dlgHint_, 0, zwei ? 258 : 278);
 }
 
 void UiView::onDial(lv_event_t* e) {
@@ -782,8 +794,9 @@ void UiView::dialog(const UiModel& m) {
   dlgValue_ = label(row, "", &sauna_num_64, theme::FG);
   dlgUnit_ = label(row, "", &sauna_text_34, theme::FG);
   setDlgValue(m.dlgValue);
-  dlgHint_ = label(root_, TR_VIEW_SWIPE_CIRCLE, &sauna_text_16, theme::GRAU);
+  dlgHint_ = label(root_, TR_MAIN_SWIPE_CIRCLE, &sauna_text_16, theme::GRAU);
   lv_obj_set_width(dlgHint_, 240); lv_obj_set_style_text_align(dlgHint_, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_pos(dlgHint_, 40, 262);
+  setDlgInfo(m);
   for (int i = 0; i < 2; i++) {
     const bool plus = i == 1;
     lv_obj_t* b = flex(root_, 120, 88, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -797,7 +810,7 @@ void UiView::dialog(const UiModel& m) {
   }
   lv_obj_t* f = flex(root_, INNEN, 56, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_pos(f, 16, 404); rahmen(f, theme::FG, 14);
-  label(f, TR_VIEW_DONE, &sauna_text_24, theme::FG);
+  label(f, TR_BUTTON_DONE, &sauna_text_24, theme::FG);
   klick(f, UiEventType::FERTIG);
 }
 
@@ -826,7 +839,7 @@ void UiView::zeitDialog(const UiModel& m) {
   label(k, ":", &sauna_num_64, theme::FG);
   lv_obj_t* f = flex(root_, INNEN, 56, LV_FLEX_FLOW_ROW, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_pos(f, 16, 404); rahmen(f, theme::FG, 14);
-  label(f, TR_VIEW_DONE, &sauna_text_24, theme::FG);
+  label(f, TR_BUTTON_DONE, &sauna_text_24, theme::FG);
   klick(f, UiEventType::FERTIG);
 }
 
@@ -894,7 +907,7 @@ void UiView::pinSeite(const UiModel& m) {
     lv_obj_t* h = flex(root_, 240, 130, LV_FLEX_FLOW_COLUMN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, 8);
     lv_obj_set_pos(h, 40, 230);
     lv_obj_set_style_bg_color(h, col(theme::GELB), 0); lv_obj_set_style_bg_opa(h, LV_OPA_COVER, 0); lv_obj_set_style_radius(h, 14, 0);
-    label(h, TR_VIEW_LOCKED, &sauna_text_24, theme::FG);
+    label(h, TR_MAIN_LOCKED, &sauna_text_24, theme::FG);
     pinZeit_ = label(h, "", &sauna_num_48, theme::FG);
   }
   pinNachfuehren(m);
@@ -955,8 +968,8 @@ void UiView::otaBildschirm(bool an) {
     lv_obj_set_style_text_font(l, f, 0); lv_obj_set_style_text_color(l, c, 0);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, y);
   };
-  text(TR_VIEW_UPDATE_RUNNING, &sauna_text_34, 280, lv_color_black());
-  text(TR_VIEW_UPDATE_OTA, &sauna_text_18, 334, lv_color_hex(0x777777));
-  text(TR_VIEW_UPDATE_REBOOT, &sauna_text_18, 362, lv_color_hex(0x777777));
+  text(TR_UPDATE_RUNNING, &sauna_text_34, 280, lv_color_black());
+  text(TR_UPDATE_OTA, &sauna_text_18, 334, lv_color_hex(0x777777));
+  text(TR_UPDATE_REBOOT, &sauna_text_18, 362, lv_color_hex(0x777777));
 }
 }  // namespace sauna

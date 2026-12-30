@@ -13,6 +13,11 @@ Please also read the [Code of Conduct](CODE_OF_CONDUCT.md).
 - Keep PRs small, one topic each, no unrelated reformatting. Code comments are German, identifiers English/German as in the surrounding code.
 - Anything touching the write path (`firmware/lib/sauna_griffin`, `platform/esp32/griffin_tx.*`) needs a test and an explanation of what can go wrong.
 
+## Translations
+A new language for display and web page is one file, `firmware/lang/<code>.txt`; no code changes are needed. Steps and rules (length limits, characters the display font can show): [firmware/lang/README.md](firmware/lang/README.md). Please look at the screens and say in the PR how you checked them.
+
+A translated readme (`README.<code>.md` in the root folder, linked from the top of `README.md`) is welcome but optional. `README.md` stays authoritative; a translation that falls far behind may be removed. Safety texts (`SAFETY.md`) are only translated if the translator can vouch for the wording; otherwise link to the English version.
+
 ## Hardware testing
 The maintainer has one installation (Harvia Combi with Griffin). PRs are tested in the host test suite and the simulator; changes that need the real heater are tested by the maintainer when time permits, or you test them and describe the result in the PR. Never test write-mode changes on a sauna that is not under your supervision.
 

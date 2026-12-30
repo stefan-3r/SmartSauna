@@ -9,12 +9,12 @@ static bool same(const SaunaSnapshot& a, const SaunaSnapshot& b) {   // ohne seq
          feq(a.hSoll, b.hSoll) && feq(a.tStart, b.tStart) && feq(a.hStart, b.hStart) && a.feuchteAktiv == b.feuchteAktiv &&
          a.restSek == b.restSek && a.gesamtSek == b.gesamtSek && a.etaSek == b.etaSek && a.etaLaeufe == b.etaLaeufe && a.etaModell == b.etaModell && a.etaStartSek == b.etaStartSek && a.modellAktiv == b.modellAktiv && a.ungeluefet == b.ungeluefet && a.letzterGang == b.letzterGang && a.fehler == b.fehler &&
          a.tuerSensor == b.tuerSensor && a.tuerBekannt == b.tuerBekannt && a.tuerOffen == b.tuerOffen &&
-         a.ofen == b.ofen && a.verdampfer == b.verdampfer && a.luefter == b.luefter && a.heiztOfen == b.heiztOfen && a.heiztVerdampfer == b.heiztVerdampfer &&
+         a.ofen == b.ofen && a.verdampfer == b.verdampfer && a.luefter == b.luefter && a.licht == b.licht && a.heiztOfen == b.heiztOfen && a.heiztVerdampfer == b.heiztVerdampfer &&
          a.zeitAn == b.zeitAn && a.zeitProg == b.zeitProg && a.zeitMin == b.zeitMin && a.zeitStartMin == b.zeitStartMin && a.zeitAuto == b.zeitAuto && a.zeitErg == b.zeitErg && a.leerlaufAus == b.leerlaufAus && a.sync == b.sync;
 }
 
 void SaunaController::begin(uint32_t now) {
-  ungeluefet_ = storage_.loadUngeluefet();
+  ungeluefet_ = HAS_FAN && storage_.loadUngeluefet();
   { EtaModel m; if (storage_.loadEta(m)) eta_ = m; }
   modellAktiv_ = storage_.loadModellAktiv();
   hasMemo_ = storage_.loadProgram(memo_);
@@ -49,7 +49,7 @@ void SaunaController::etaZuruecksetzen(int i) {
 }
 
 void SaunaController::ladeGespeichertes() {
-  ungeluefet_ = storage_.loadUngeluefet();
+  ungeluefet_ = HAS_FAN && storage_.loadUngeluefet();
   eta_ = EtaModel();
   { EtaModel m; if (storage_.loadEta(m)) eta_ = m; }
   letzterGang_ = storage_.loadLetzterGang();
@@ -60,9 +60,15 @@ void SaunaController::ladeGespeichertes() {
 
 void SaunaController::merkeGang() {   // Ziele erreicht (BETRIEBSBEREIT): Feucht = Programm mit Feuchteziel (wie Symbol in viewmodel.cpp), sonst Heiß
   uint8_t g = (program_ != Program::HEISS && hSoll_ > 0) ? 2 : 1;
-  if (g == letzterGang_) return;
-  letzterGang_ = g;
-  storage_.saveLetzterGang(g);
+  if (g != letzterGang_) { letzterGang_ = g; storage_.saveLetzterGang(g); }
+  naechstesVorlegen();
+}
+
+void SaunaController::naechstesVorlegen() {
+  if (!(HAS_STEAMER && NEXT_PROGRAM_HINT) || zs_.an) return;   // scharf: die Wahl gehört dem Nutzer
+  zs_.prog = letzterGang_ == 1 ? 2 : 1;
+  zsProgMs_ = 0;
+  zeitSpeichern();
 }
 
 void SaunaController::setMerker(bool v) {
@@ -90,9 +96,19 @@ void SaunaController::enter(State s, uint32_t now) {
 
 bool SaunaController::ofenLaeuft(const PlantStatus& ps) const { return ps.valid && ps.ofen; }
 
+void SaunaController::lichtSetzen(bool an, uint32_t now) {
+  lichtSoll_ = an; lichtNr_++;
+  lichtOffen_ = true; lichtBisMs_ = now + LICHT_WARTE_MS;
+}
+
 void SaunaController::switchOff(uint32_t now) {
-  setMerker(true);
+  if (HAS_LIGHT && cfg_.lichtNachMin >= 0) { lichtTimer_ = true; lichtAusMs_ = now + cfg_.lichtNachMin * 60000u; }
   program_ = Program::KEINS;
+#if !HAS_FAN
+  enter(State::AUS, now);
+  return;
+#endif
+  setMerker(true);
   totalMs_ = cfg_.wartetimerMin * 60000u;
   endMs_ = now + totalMs_;
   enter(State::WARTET_AUF_LUEFTUNG, now);
@@ -138,12 +154,15 @@ CmdResult SaunaController::startProgram(const Cmd& c, uint32_t now) {
   endMs_ = now + totalMs_;   // Annahme: eigener Timer führt die Restzeit (Quelle bei Busrückkehr offen, architektur.md Abschnitt 5)
   startMs_ = now; tDone_ = hDone_ = false; humidAtStart_ = v.hSoll > 0; learnOk_ = true; leRan_ = false; leOffSinceMs_ = 0;
   modellInit(ps, now, false);
+  lichtTimer_ = false;
+  if (HAS_LIGHT && cfg_.lichtNachMin >= 0) lichtSetzen(true, now);
   enter(State::AUFHEIZEN, now);   // Merker bleibt gesetzt
   return CmdResult::OK;
 }
 
 CmdResult SaunaController::submit(const Cmd& c, uint32_t now) {
   CmdResult r = CmdResult::OK;
+  if (!HAS_FAN && (c.type == CmdType::JETZT_LUEFTEN || c.type == CmdType::UEBERSPRINGEN || c.type == CmdType::LUEFTEN_ABBRECHEN)) return CmdResult::WERT_UNZULAESSIG;
   bool running = state_ == State::AUFHEIZEN || state_ == State::BETRIEBSBEREIT;
   switch (c.type) {
     case CmdType::START: r = startProgram(c, now); break;
@@ -197,6 +216,11 @@ CmdResult SaunaController::submit(const Cmd& c, uint32_t now) {
     case CmdType::SET_MODELL:
       if (modellAktiv_ != (c.minuten != 0)) { modellAktiv_ = c.minuten != 0; storage_.saveModellAktiv(modellAktiv_); prognoseMs_ = 0; }
       break;
+    case CmdType::LICHT:
+      if (!HAS_LIGHT) r = CmdResult::WERT_UNZULAESSIG;
+      else if (!plant_.status().valid) r = CmdResult::BUS_AUSGEFALLEN;
+      else { lichtTimer_ = false; lichtSetzen(c.minuten != 0, now); }   // von Hand hat Vorrang vor der Automatik
+      break;
     case CmdType::ZEIT_AN:
       zs_.an = c.minuten != 0;
       zsProgMs_ = 0; zsErg_ = ZE_KEIN;
@@ -230,7 +254,7 @@ bool SaunaController::reached(const PlantStatus& ps) const {
 // Neustart des ESP bei laufender Leistungseinheit (Absturz, Brownout, OTA): das Programm wird übernommen, nichts abgeschaltet. Die LE meldet ihre Sollwerte nicht;
 // sie kommen aus dem gesehenen Befehl, sonst aus dem gespeicherten Programm, sonst konservativ aus den Ist-Werten (Temperatur abgerundet, nie heißer als jetzt).
 void SaunaController::adopt(const PlantStatus& ps, uint32_t now) {
-  if (ps.valid && ps.nachlauf && !ps.ofen) {   // Lüftungsphase (Nachlauf der LE) läuft: übernehmen, Restzeit aus der LE, sonst die Lüftdauer
+  if (HAS_FAN && ps.valid && ps.nachlauf && !ps.ofen) {   // Lüftungsphase (Nachlauf der LE) läuft: übernehmen, Restzeit aus der LE, sonst die Lüftdauer
     uint32_t rest = !isnan(ps.nachlaufMin) && ps.nachlaufMin > 0 ? (uint32_t)ceilf(ps.nachlaufMin) : cfg_.luftdauerMin;
     program_ = Program::KEINS;
     totalMs_ = (rest > cfg_.luftdauerMin ? rest : cfg_.luftdauerMin) * 60000u;
@@ -283,7 +307,9 @@ void SaunaController::zeitstart(const PlantStatus& ps, uint32_t now) {
   if (!zs_.an || tagSek_ == NO_TIME || !adoptDone_) return;
   const ProgramValues& v = zs_.prog == 2 ? cfg_.feucht : cfg_.heiss;
   const bool humid = zs_.prog == 2 && v.hSoll > 0;
-  if (ps.valid && !isnan(ps.tIst) && modell_.valid() && (!zsProgMs_ || (uint32_t)(now - zsProgMs_) >= 30000)) {
+  const bool laeuft = state_ == State::AUFHEIZEN || state_ == State::BETRIEBSBEREIT;
+  // Im Betrieb bleibt die Prognose stehen: von der heißen Kabine aus gerechnet rückte die Startzeit bis an die Zielzeit.
+  if (!(laeuft && zsProgMs_) && ps.valid && !isnan(ps.tIst) && modell_.valid() && (!zsProgMs_ || (uint32_t)(now - zsProgMs_) >= 30000)) {
     HeizSim sim; sim.init(ps.tIst, ps.hIst);
     float p = heizPrognose(modell_, sim, v.tSoll, humid ? v.hSoll : 0.0f, humid, cfg_.zielToleranz);
     if (!isnan(p)) zsProgSek_ = p;
@@ -293,6 +319,10 @@ void SaunaController::zeitstart(const PlantStatus& ps, uint32_t now) {
   int32_t bis = ziel - (int32_t)tagSek_;   // Sekunden bis zur nächsten Zielzeit
   if (bis < 0) bis += 86400;
   { int32_t st = ziel - (int32_t)zsProgSek_; while (st < 0) st += 86400; zsStartMin_ = (uint16_t)((st / 60) % 1440); }
+  if (laeuft) {   // Sauna läuft zur Startzeit schon: verfällt. Mindestens 1 min vor der Zielzeit, sonst bliebe er bei Prognose 0 für morgen scharf.
+    if ((float)bis <= fmaxf(zsProgSek_, 60.0f)) { zs_.an = false; zeitSpeichern(); zsStartMin_ = 0xFFFF; zsErg_ = ZE_ZUSTAND; naechstesVorlegen(); }
+    return;
+  }
   if (state_ != State::AUS && state_ != State::WARTET_AUF_LUEFTUNG) return;
   if ((float)bis > zsProgSek_) return;   // Startzeit noch nicht erreicht
   zs_.an = false; zeitSpeichern(); zsStartMin_ = 0xFFFF;
@@ -338,6 +368,8 @@ void SaunaController::tick(uint32_t now) {
     }
   }
 
+  if (lichtTimer_ && due(now, lichtAusMs_)) { lichtTimer_ = false; lichtSetzen(false, now); }
+  if (lichtOffen_ && (due(now, lichtBisMs_) || (ps.valid && ps.licht == lichtSoll_ && due(now, lichtBisMs_ - LICHT_WARTE_MS + LICHT_STATUS_MS)))) lichtOffen_ = false;
   zeitstart(ps, now);
   if (state_ != State::AUFHEIZEN && state_ != State::BETRIEBSBEREIT) zsAuto_ = false;
 
@@ -467,12 +499,13 @@ void SaunaController::syncPlant(const PlantStatus& ps, uint32_t now) {
     default: break;   // AUS: alles aus, Lüfter bleibt aus (Offen 7: per Bus unterdrückbar?)
   }
   c.wasserQuit = wasserQuit_;
+  c.licht = lichtSoll_; c.lichtNr = lichtNr_;
   if (c.mode != PlantMode::AUS) { uint32_t m = (remainingSec(now, endMs_) + 59) / 60; c.dauerMin = (uint16_t)(m > 0xFFFF ? 0xFFFF : m); }   // Totmannfunktion: die LE beendet nach der Restzeit selbst
   // Dauer in der LE läuft mit; weicht die Restzeit des Controllers (z. B. 'ctl rest') um mehr als 1 min ab, Befehl neu senden
   bool drift = haveSent_ && c.mode != PlantMode::AUS && lastCmd_.mode != PlantMode::AUS &&
                abs((int)lastCmd_.dauerMin - (int)((now - lastCmdMs_) / 60000u) - (int)c.dauerMin) > 1;
   // Senden bei Änderung und nach Wiederkehr des Busses (Bus-Ausfall selbst: kein Eingriff, nur nachführen)
-  if (!haveSent_ || c != lastCmd_ || drift || (ps.valid && !lastValid_)) {
+  if (!haveSent_ || c != lastCmd_ || c.lichtNr != lastCmd_.lichtNr || drift || (ps.valid && !lastValid_)) {
     plant_.command(c);
     lastCmd_ = c; lastCmdMs_ = now; haveSent_ = true;
   }
@@ -498,6 +531,7 @@ void SaunaController::publish(const PlantStatus& ps, uint32_t now) {
   s.tuerBekannt = s.tuerSensor && sensors_.doorKnown();
   s.tuerOffen = s.tuerBekannt && sensors_.doorOpen();
   s.ofen = ps.ofen; s.verdampfer = ps.verdampfer; s.luefter = ps.luefter;
+  s.licht = HAS_LIGHT && (lichtOffen_ ? lichtSoll_ : ps.licht);
   s.sync = ps.valid ? ps.sync : SyncState::OK;
   s.heiztOfen = ps.valid && ps.heiztOfen; s.heiztVerdampfer = ps.valid && ps.heiztVerdampfer;
   s.zeitAn = zs_.an; s.zeitProg = zs_.prog; s.zeitMin = zs_.min; s.zeitStartMin = zsStartMin_; s.zeitAuto = zsAuto_; s.zeitErg = zsErg_; s.leerlaufAus = leerlaufAus_;

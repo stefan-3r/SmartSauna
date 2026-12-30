@@ -1,7 +1,7 @@
 #include "net.h"
 #include <Arduino.h>
 #include <WiFi.h>
-#include <ArduinoOTA.h>
+#include <ESPmDNS.h>
 #include <WebServer.h>
 #include "log.h"
 #include "values_json.h"
@@ -135,7 +135,7 @@ static void setupRoutes() {
     sauna::SaunaSnapshot sn; ControlInfo ci;
     control->get(sn, ci);
     sendJson([&](JsonWriter& w) {
-      w.begin(); stateFields(w, sn, plantModeText(ci.sim), ci.speed, ci.suppressed);
+      w.begin(); stateFields(w, sn, plantModeText(ci.sim), netTagSek(), ci.speed, ci.suppressed);
       w.unum("heap_frei", ESP.getFreeHeap()); w.unum("heap_max", ESP.getMaxAllocHeap()); w.unum("heap_min", ESP.getMinFreeHeap());   // Speicher-Telemetrie (OTA-Diagnose)
       diag::appendJson(w);
       w.end();
@@ -218,12 +218,7 @@ void netBegin(SharedValues& values, ControlRunner& ctl, UiRunner* ui) {
   WiFi.setAutoReconnect(true);
   startSntp();   // blockiert nicht, holt die Zeit nach der Verbindung
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);   // nicht blockierend: der Busempfang läuft sofort
-  ArduinoOTA.setHostname(OTA_HOSTNAME);
-  ArduinoOTA.setPassword(OTA_PASSWORD);
-  ArduinoOTA.onStart([]() { netOtaPrepare("ArduinoOTA"); });
-  ArduinoOTA.onEnd([]() { Con.printf("# OTA fertig, Neustart\n"); });
-  ArduinoOTA.onError([](ota_error_t e) { lvglUiOta(false); Con.printf("# OTA-Fehler %u\n", e); });
-  ArduinoOTA.begin();
+  if (MDNS.begin(OTA_HOSTNAME)) MDNS.addService("http", "tcp", 80);   // <hostname>.local
   // HTTP-OTA (ElegantOTA): Benutzer "sauna", Passwort = OTA_PASSWORD (Basic Auth)
   ElegantOTA.begin(&httpServer, "sauna", OTA_PASSWORD);
   ElegantOTA.onStart([]() { netOtaPrepare("HTTP-OTA"); });
@@ -242,7 +237,6 @@ static void wifiInfoUpdate();
 void netLoop() {
   tagSekUpdate();
   wifiInfoUpdate();
-  ArduinoOTA.handle();
   httpServer.handleClient();
   ElegantOTA.loop();
   if (scanPending) {

@@ -16,7 +16,7 @@ jobs:
       - run: python firmware/scripts/gen_lang.py --check
       - name: Host-Tests (mit Verdampfer, Schreibweg, ohne Verdampfer)
         working-directory: firmware
-        run: pio test -e native -e native_tx -e native_nosteam -e native_nohint
+        run: pio test -e native -e native_tx -e native_nosteam -e native_nohint -e native_nooptions
   web-ui:
     runs-on: ubuntu-latest
     steps:

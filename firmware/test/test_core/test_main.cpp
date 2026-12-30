@@ -65,6 +65,42 @@ void test_zeitstart_startet_rueckgerechnet_vor_der_zielzeit() {
   TEST_ASSERT_FALSE(r.c.snapshot().zeitAuto);   // Flag fällt mit dem Programmende
 }
 
+void test_zeitstart_verfaellt_wenn_die_sauna_schon_laeuft() {
+  Rig r; uint32_t tag = 10 * 3600;
+  r.c.setTagSek(tag);
+  r.go(Cmd::zeitUhr(12 * 60, T)); r.go(Cmd::zeitAn(true, T));
+  TEST_ASSERT_TRUE(CmdResult::OK == r.go(Cmd::start(Program::HEISS, T)));
+  laufTag(r, tag, 1800);   // 10:30: Startzeit noch nicht erreicht
+  TEST_ASSERT_TRUE(r.c.snapshot().zeitAn);
+  laufTag(r, tag, 3000);   // 11:20: Startzeit vorbei, Sauna läuft
+  TEST_ASSERT_FALSE(r.c.snapshot().zeitAn);
+  TEST_ASSERT_TRUE(ZE_ZUSTAND == r.c.snapshot().zeitErg);
+  TEST_ASSERT_TRUE(Program::HEISS == r.c.snapshot().program);
+  r.go(Cmd::simple(CmdType::AUS, T)); laufTag(r, tag, 60);
+  TEST_ASSERT_TRUE(State::WARTET_AUF_LUEFTUNG == r.st());   // kein neuer Start
+}
+
+void test_zeitstart_bleibt_wenn_vorher_ausgeschaltet() {
+  Rig r; uint32_t tag = 10 * 3600;
+  r.c.setTagSek(tag);
+  r.go(Cmd::zeitUhr(12 * 60, T)); r.go(Cmd::zeitAn(true, T));
+  r.go(Cmd::start(Program::HEISS, T)); laufTag(r, tag, 600);
+  r.go(Cmd::simple(CmdType::AUS, T));
+  TEST_ASSERT_TRUE(r.c.snapshot().zeitAn);
+  laufTag(r, tag, 6600);   // bis 12:00: der Zeitstart hat normal gestartet
+  TEST_ASSERT_TRUE(ZE_GESTARTET == r.c.snapshot().zeitErg);
+}
+
+void test_zeitstart_legt_nach_bereit_das_naechste_programm_vor() {
+  Rig r;
+  r.go(Cmd::start(Program::HEISS, T)); r.run(3600);
+  TEST_ASSERT_TRUE(State::BETRIEBSBEREIT == r.st());
+  TEST_ASSERT_EQUAL_UINT8(2, r.c.snapshot().zeitProg);
+  r.go(Cmd::simple(CmdType::AUS, T));
+  r.go(Cmd::zeitProg(Program::HEISS, T)); r.go(Cmd::zeitAn(true, T)); r.run(5);
+  TEST_ASSERT_EQUAL_UINT8(1, r.c.snapshot().zeitProg);   // eigene Wahl bleibt
+}
+
 void test_sync_vom_plant_in_snapshot_und_viewmodel() {
   Rig r; r.run(2);
   TEST_ASSERT_TRUE(SyncState::OK == r.c.snapshot().sync);
@@ -882,6 +918,9 @@ int main() {
   RUN_TEST(test_zeitstart_verfaellt_bei_offener_tuer_bus_und_wasser);
   RUN_TEST(test_zeitstart_im_zeitfenster_startet_sofort_auch_nach_neustart);
   RUN_TEST(test_zeitstart_ohne_uhrzeit_und_ungueltige_werte);
+  RUN_TEST(test_zeitstart_verfaellt_wenn_die_sauna_schon_laeuft);
+  RUN_TEST(test_zeitstart_bleibt_wenn_vorher_ausgeschaltet);
+  RUN_TEST(test_zeitstart_legt_nach_bereit_das_naechste_programm_vor);
   RUN_TEST(test_leerlauf_abschaltung_niemand_oeffnet_die_tuer);
   RUN_TEST(test_leerlauf_keine_abschaltung_wenn_tuer_im_fenster_geoeffnet);
   RUN_TEST(test_leerlauf_tuer_in_den_ersten_10_minuten_zaehlt_nicht);
