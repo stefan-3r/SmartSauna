@@ -2,12 +2,19 @@
 #include "lvgl.h"
 #include "../sauna_ui/ui_types.h"
 #include "effects.h"
+#include "../sauna_core/sauna_features.h"
+#if HAS_HAPTIC
+#include "../sauna_ui/haptic.h"
+#endif
 
 // LVGL-View der Sauna-UI. Rendert nur das UiModel (Presenter-Muster, docs/de/architektur.md Abschnitt 4), kennt keine Hardware.
 // Eingaben (Tipps) kommen als UiEvent über den Callback zurück. Aufruf nur aus dem ui-Task.
 // Gleiche Seiten und Maße wie die Web-UI (webui_sauna.h); Symbole daraus als A8-Bitmaps (icons_gen.cpp).
 namespace sauna {
 using EventCb = void (*)(const UiEvent&, void* user);
+#if HAS_HAPTIC
+using HapticCb = void (*)(HapticEvent);
+#endif
 class UiView {
  public:
   void build(lv_obj_t* screen, EventCb cb, void* user);
@@ -15,6 +22,10 @@ class UiView {
   void update(const UiModel& m);   // baut die Seite nur bei geändertem Modell neu; der Wert-Dialog wird an Ort und Stelle aktualisiert (Dauerdruck auf Plus/Minus)
  static void onClick(lv_event_t* e);   // intern (LVGL-Callback)
   static void onPress(lv_event_t* e);
+#if HAS_HAPTIC
+  void setHaptic(HapticCb cb) { haptic_ = cb; }   // Rückmeldung an den Treiber; ohne Aufruf passiert nichts
+  static void onHaptic(lv_event_t* e);            // intern: Farbwechsel einer Taste (Drücken, Loslassen)
+#endif
   void otaBildschirm(bool an);      // Vollbild "Update läuft" über allem (lv_layer_sys), nicht antippbar
   UiEffects& effects() { return fx_; }  // Simulator und Tests
   static void onDial(lv_event_t* e);    // Kreisgeste im Wert-Dialog
@@ -66,5 +77,10 @@ class UiView {
   static uint32_t clicks_;
   uint32_t aufschubSeit_ = 0;   // Neuaufbau wartet seit (lv_tick), solange der Touch gedrückt ist; 0 = kein Aufschub
   EventCb cb_ = nullptr; void* user_ = nullptr;
+#if HAS_HAPTIC
+  void vibriere(HapticEvent e) { if (haptic_) haptic_(e); }
+  HapticCb haptic_ = nullptr;
+  uint32_t drehSchritt_ = 0;   // lv_tick des letzten Drehrad-Schritts, 0 = keiner
+#endif
 };
 }  // namespace sauna

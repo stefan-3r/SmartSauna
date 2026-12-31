@@ -21,7 +21,7 @@ Alle Bohrungen sind groß genug (Spiel mindestens 0,24 mm, übliche Faustregel B
 | (Reserve) | `RLD60P110XF` | Scheibe Ø11,6 × 2,5, 17,8 | 0,75 | 5,35 | – | 1,1 | 0,35 |
 | (Reserve) | `RLD60P075XF` | Scheibe Ø9,3 × 2,2, 13,15 | 0,5 | 5,6 | – | 1,1 | 0,6 |
 | J1 | RJ10 Encitech RJJU-44-143-E7V-011 | 20,5 tief, 11 breit, Kragen 13,6, 15,8 hoch; Pfosten Ø3,0, Abstand 7,65 | Fahne 0,35 dick, 0,5 breit | – | im Generator (Herstellerzeichnung) | Ø0,9 / Pfosten 3,2 | 0,4 / 0,2 |
-| JP1, J2, J5, U3 | Stiftleisten `ECON SL40G1` gerade, `SL 1X40W 2,54` gewinkelt | Kunststoff 2,5 hoch; Stift 0,64 quadratisch (Diagonale 0,9), lang 6, kurz 3 (gewinkelt: 3,8 bis zur Kante des geraden Stifts) | 0,64 | 2,54 | `PinHeader_…2.54mm`, U3 im Generator | 1,0 | 0,1 diagonal |
+| JP1, J5, J6, U3 | Stiftleisten `ECON SL40G1` gerade, `SL 1X40W 2,54` gewinkelt | Kunststoff 2,5 hoch; Stift 0,64 quadratisch (Diagonale 0,9), lang 6, kurz 3 (gewinkelt: 3,8 bis zur Kante des geraden Stifts) | 0,64 | 2,54 | `PinHeader_…2.54mm`, U3 im Generator | 1,0 | 0,1 diagonal |
 | U1, U2 | DIP-Fassung GS8 / GS16 | GS8 10,1 × 10,2, GS16 10,1 × 20,3, je 5 mm hoch; Fahne 0,18 | 0,18 | 2,54 / 7,62 | `DIP-8_W7.62mm`, `DIP-16_W7.62mm` | 0,8 | ≥ 0,3 |
 | D1–D4, U1/U2 ohne Fassung | Dioden/ICs (Datenblatt) | DIP-16 Bein 0,5, DO-15 0,56–0,86, DO-41 0,71–0,864 | – | – | – | – | – |
 

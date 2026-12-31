@@ -89,6 +89,8 @@ Eine große Taste **Start** (Standardprogramm), keine Feuchtekarte: Temperatur i
 
 **Licht** (Standard, abschalten mit `-DHAS_LIGHT=0`): Lampe in der Statusleiste der Startseite, Tipp schaltet um, ohne Code. „System“ → „Lichtautomatik“: Das Licht geht beim Programmstart an und so viele Minuten nach Programmende aus (Vorgabe 10 min; Stufen „aus“, 0 bis 60 min; 0 = aus mit dem Programmende, „aus“ = keine Automatik); der Wert-Dialog erklärt den gewählten Wert. Außerhalb eines Programms von Hand eingeschaltetes Licht bleibt an. Schalten von Hand hat Vorrang und beendet die laufende Nachlaufzeit. Nach einem Neustart der Steuerung bleibt das Licht, wie es ist. Sind Warnsymbole, Schloss oder Abgleichslicht sichtbar und wird der Platz knapp, fehlen „WLAN ok“ und „MQTT ok“ in der Leiste.
 
+**Haptik** (Standard aus, `-DHAS_HAPTIC=1`, nur Display): Vibration beim Drücken und Loslassen jeder Taste, die dabei die Farbe ändert (Heiß und Feucht auf der Startseite und beim Warten aufs Lüften mit eigenem Effekt), und beim Drehrad je Wertänderung, höchstens alle 70 ms. Gesperrte Tasten, die weckende Berührung, Bedienung über Web oder MQTT und „bereit“ vibrieren nicht. Effekte: `firmware/lib/sauna_ui/haptic.h`.
+
 ## 10. Schlafmodus
 - In AUS geht das Display nach der eingestellten Zeit aus (Backlight), eine Berührung weckt es. Mit „Uhr bei aus“ zeigt es stattdessen gedimmt eine Analoguhr (weiß auf schwarz, Sekundenzeiger rot); ohne gültige Uhrzeit bleibt es aus. In WARTET und in allen laufenden Zuständen wird nur gedimmt.
 - Die weckende Berührung (und jede weitere in den folgenden 800 ms) löst **keine** Taste aus, damit kein Tipp auf das dunkle Display ein Programm startet (`UiController::tastenGesperrt`).

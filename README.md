@@ -36,9 +36,9 @@ Controlling the heater requires write mode to be enabled (see below). Door displ
 ![Display UI without steam generator](docs/img/ui-display-ohne-verdampfer.png)
 *Variant for heaters without steam generator (`-DHAS_STEAMER=0`).*
 
-<img src="docs/img/platine-v0.5.1-vorne.png" width="420" alt="SmartSauna PCB v0.5.1, component side (KiCad render)"> <img src="docs/img/platine-v0.5.1-hinten.png" width="420" alt="SmartSauna PCB v0.5.1, solder side (KiCad render)">
+<img src="docs/img/platine-v0.6-vorne.png" width="420" alt="SmartSauna PCB v0.6, component side (KiCad render)"> <img src="docs/img/platine-v0.6-hinten.png" width="420" alt="SmartSauna PCB v0.6, solder side (KiCad render)">
 
-*PCB v0.5.1, 80 × 95 mm, through-hole only: component side and solder side (KiCad render).*
+*PCB v0.6, 80 × 95 mm, through-hole only: component side and solder side (KiCad render). **v0.6 is untested** (the author has not had it made and does not plan to); tested are v0.5 and the haptic feedback on v0.5 ([test status and changes, German](docs/de/platine.md#revisionen)).*
 
 <img src="docs/img/gehaeuse-front-vorne.png" width="420" alt="Enclosure front panel, outside"> <img src="docs/img/gehaeuse-front-hinten.png" width="420" alt="Enclosure front panel, inside"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="420" alt="Enclosure body, outside"> <img src="docs/img/gehaeuse-korpus-innen.png" width="420" alt="Enclosure body, inside">
 

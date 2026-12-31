@@ -2,6 +2,19 @@
 
 Versions follow [Semantic Versioning](https://semver.org). German: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## 0.10.0
+
+### Breaking Changes ⚠️
+* **PCB v0.6 drops J2 (pin header for the display cable):** the display connects via the pogo pads only, no longer by cable. If you need the cable, use PCB v0.5.1 from release 0.9.1
+* **J5 pin 8 (spare header for future extensions, PCB v0.6):** now IO19 instead of GND; GND is still on J5 pin 1
+
+### New Features 💫
+* Optional haptic feedback on the display (`HAS_HAPTIC`, DRV2605L and coin motor on the touch I²C bus). Tested on the device, on PCB v0.5
+* PCB v0.6 (**untested, not built by the author**): 4-pin header J6 (3V3, GND, SCL, SDA), e.g. for the haptic module; J5 moved down so angled headers with Dupont plugs fit
+
+### Bug Fixes 🐛
+* The configured hostname is now sent to the router via DHCP (before, the device showed up as `esp32-XXXXXX`)
+
 ## 0.9.1
 
 ### Bug Fixes 🐛

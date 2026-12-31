@@ -10,9 +10,9 @@ Reihenfolge: ① Sicherheit lesen → ② Platine bestellen → ③ Bauteile bes
 
 ## 2. Platine bestellen
 Platine 80 × 95 mm, 2 Lagen FR4, 1,6 mm, 35 µm Kupfer. Quelle: `hardware/schaltplan/pcb/`.
-- **AISLER:** Die Datei `sauna.kicad_pcb` direkt im AISLER-Dienst hochladen (Beautiful Boards, nur Leiterplatte). **Empfohlen: ENIG** (Oberfläche Chemisch Nickel/Gold) und das Display über die Pogo-Pads J4 anschließen: so ist es gebaut und erprobt. Die Federkontakte brauchen die ebene ENIG-Oberfläche; HASL ist dafür zu uneben. HASL ginge nur mit dem Kabelanschluss J2 und ist **nicht erprobt**.
+- **AISLER:** Die Datei `sauna.kicad_pcb` direkt im AISLER-Dienst hochladen (Beautiful Boards, nur Leiterplatte). **Empfohlen: ENIG** (Oberfläche Chemisch Nickel/Gold): das Display wird über die Pogo-Pads J4 angeschlossen. Die Federkontakte brauchen die ebene ENIG-Oberfläche; HASL ist dafür zu uneben.
 - **Andere Hersteller (JLCPCB, PCBWay, …):** `hardware/schaltplan/pcb/sauna-gerber.zip` hochladen. Die Platine hält diese Regeln ein: min. Leiterbahn 0,2 mm, Abstand 0,2 mm, Via 0,8/0,4 mm (Übersicht: `docs/de/fertigerregeln.md`). Auslieferung ohne Bestückung.
-- Platinenrevision: **v0.5.1** (Siebdruck „SAUNA-STEUERUNG v0.5.1 …“).
+- Platinenrevision: **v0.6** (Siebdruck „SAUNA-STEUERUNG v0.6 …“). **v0.6 ist nicht getestet** (vom Autor weder gefertigt noch bestückt); getestet ist v0.5 (gleiches Kupfer: v0.5.1 aus [Release 0.9.1](https://github.com/stefan-3r/SmartSauna/releases/tag/v0.9.1)). Die Haptik ist getestet, aber an v0.5. Unterschiede und Teststand: `docs/de/platine.md`, Abschnitt Revisionen. Diese Anleitung beschreibt v0.6.
 - **Platine ändern (optional):** Veröffentlicht sind die fertigen Dateien (`sauna.kicad_pcb`, Gerber, Bestückungsdaten). Änderungen am Layout machst du direkt in KiCad 9; der Generator, mit dem die Platine entstanden ist, gehört nicht zum Repo.
 
 ## 3. Bauteile
@@ -33,10 +33,12 @@ Vollständige Liste mit Footprints: `hardware/schaltplan/bom.csv` (Datenblätter
 | C1 470 µF/16 V, C6 10 µF, C8 220 µF/10 V | Elkos radial | Maße in `bom.csv` |
 | C4, C5, C7 | 100 nF Keramik RM 5 | |
 | JP1 (1×2) | Stiftleiste mit Jumper | trennt die 5 V vom D1 mini32 beim USB-Flashen (Jumper stecken = Platinenversorgung am ESP, abziehen = nur USB) |
-| J2 (1×13, gewinkelt) | Stiftleiste für das Display-Kabel | nur nötig, wenn du das Display **per Kabel** (mitgeliefertes GH1.25-Kabel mit 13 Pins) statt über die Pogo-Pads J4 anschließt; nicht beide gleichzeitig benutzen |
-| J5 (1×8) | Reserve-Stiftleiste | **optional**, nur bestücken, wenn du sie brauchst: Erweiterungen (IO4, IO13 mit 3,3 V; IO39 analog; 3V3/5V/GND) und der Anschluss eines **Reed-Türkontakts** (IN1, 5-V-tauglicher Eingang). Sonst bleibt sie leer |
+| J6 (1×4, gewinkelt) | Stiftleiste 3V3, GND, SCL, SDA | **optional**, für die Haptik (`docs/de/hardware.md`) |
+| – | **Haptik-Treiber:** DRV2605L-Modul (getestet: [Fafeicy, 2 Stück](https://www.amazon.de/dp/B0DMKTX6PT)) | **optional**, mit geschäumtem Doppelklebeband auf die Displayplatine |
+| – | **Haptik-Motor:** flacher Münz-Vibrationsmotor 1027, 10 × 2,7 mm, DC 3 V, 80 mA (getestet: [GERUI, 10 Stück](https://www.amazon.de/dp/B0F42P63PW)) | **optional**, mit seiner eigenen Klebefolie |
+| J5 (1×8) | Reserve-Stiftleiste | **optional**, nur bestücken, wenn du sie brauchst: Erweiterungen (IO4, IO13 mit 3,3 V; IO39 analog; IO19; 3V3/5V/GND) und der Anschluss eines **Reed-Türkontakts** (IN1, 5-V-tauglicher Eingang). Sonst bleibt sie leer |
 | TP2–TP7 | Testpunkte | Messpunkte (5 V, GND, Bus A/B, 3V3, DE/RE) |
-| – | **Display** Waveshare 3,5″ RPi LCD (F), SKU 30896 (ST7796S + GT911), [Produktseite](https://www.waveshare.com/wiki/3.5inch_RPi_LCD_(F)) | per Pogo-Pads J4 (empfohlen, so gebaut) oder Kabel an J2; Befestigungsschrauben M2,5 liegen bei |
+| – | **Display** Waveshare 3,5″ RPi LCD (F), SKU 30896 (ST7796S + GT911), [Produktseite](https://www.waveshare.com/wiki/3.5inch_RPi_LCD_(F)) | per Pogo-Pads J4; Befestigungsschrauben M2,5 liegen bei |
 | – | **5-V-Netzteil**, z. B. Hutschienen-Netzteil HDR-15-5 (5 V, 2,4 A), Kabel 2 × 0,75 mm² | Jedes 5-V-Netzteil geht, wenn die Ausgangsspannung auf **5,1–5,2 V einstellbar** ist (D2 und das 75176 brauchen Reserve) und es **mindestens 1,5 A (ca. 8 W)** liefert; der PTC F1 begrenzt die Platine auf etwa 1,1–1,35 A. Die Werte sind Empfehlungen, kein Messprotokoll. |
 
 Passprobe vor dem Löten: RJ10, Elkos, J3 und Display lose auflegen.
@@ -49,7 +51,7 @@ Vorbereitung: Lupe, Multimeter, Entlötlitze, Isopropanol. Reihenfolge flach →
 4. IC-Fassungen U1 (GS8), U2 (GS16): zuerst eine Ecke löten, plan drücken, Rest löten. **ICs noch nicht einsetzen.**
 5. PTC F1 liegend: Beine 3 mm hinter dem Körper um 90° abwinkeln, kurz und heiß löten (2–3 s je Bein), ggf. Wärmesenke.
 6. Elkos C6, C8, C1 (langes Bein = Plus an Pad 1; Minus-Streifen auf die andere Seite).
-7. Stiftleisten JP1, ggf. J2 (nur mit Display-Kabel) und J5 (nur falls genutzt); Testpunkte TP2–TP7. **Hinweis:** Die gewinkelten Stiftleisten J2 und J5 (nur falls bestückt) kommen auf die **Lötseite** (Rückseite, Seite des Displays): Du setzt sie von dort ein, verlötest sie auf der Vorderseite, die langen Stifte zeigen in der Platinenebene nach innen; Pin 1 ist das quadratische Pad. Auf der Bestückungsseite ist für gewinkelte Leisten mit Dupont-Steckern kein Platz (bei J2 liegen D1 mini32 bzw. U2 und JP1 im Weg, bei J5 D2, D4, R3 und R4). Zwischen Platine und Display sind 8 mm Luft (Standoffs), ein Dupont-Stecker (ca. 4 mm) passt dort; nicht am Gerät erprobt. Bei Pogo-Anschluss bleiben die Pads J4 frei.
+7. Stiftleisten JP1, J5 und J6 nur falls genutzt; Testpunkte TP2–TP7. **Hinweis:** Die gewinkelten Stiftleisten J5 und J6 (nur falls bestückt) kommen auf die **Lötseite** (Rückseite, Seite des Displays): Du setzt sie von dort ein, verlötest sie auf der Vorderseite, die langen Stifte liegen in der Platinenebene: bei J5 nach innen, bei J6 zur (von der Bestückungsseite gesehen) rechten Platinenkante. Pin 1 ist das quadratische Pad. J5 kann auch auf der Bestückungsseite sitzen. Zwischen Platine und Display sind 8 mm Luft (Standoffs), ein Dupont-Stecker passt dort; auf v0.6 noch nicht am Gerät erprobt.
 8. J3 und J1.
 9. **Spannungstest ohne ICs und ohne ESP:** J3 (Pin 1 = +5 V). Zuerst Netzteil aus und 5 V ↔ GND an TP2/TP3 auf Kurzschluss messen. Dann Netzteil ein und an TP2 **5,1–5,2 V** einstellen (erwartet: Eingangsspannung minus 0,3…0,45 V durch D2). Wird etwas warm oder riecht: sofort aus.
 10. ICs einsetzen (Kerbe zu Pin 1), zuletzt U3 (D1 mini32).
@@ -89,5 +91,6 @@ Dateien in `hardware/gehaeuse/`: `slicer/*.3mf` (druckfertige PrusaSlicer-Projek
 - **Ofen ohne Verdampfer:** in `firmware/platformio.ini` unter `[sauna_options]` `flags = -DHAS_STEAMER=0` eintragen. Dann gibt es ein Programm „Start“, keine Feuchte-Anzeige und keine Feuchte-Befehle (am Gerät nicht erprobt).
 - **Ohne Lüfter:** `-DHAS_FAN=0`. Nach dem Ausschalten geht die Steuerung direkt auf „Aus“, ohne Lüften und Nachheizen (am Gerät nicht erprobt).
 - **Saunalicht:** Die Leistungseinheit hat einen Lichtausgang; die Steuerung schaltet ihn über eine Lampe in der Statusleiste und automatisch mit dem Programm. Ohne Licht: `-DHAS_LIGHT=0`. Mehrere Optionen stehen in einer Zeile: `flags = -DHAS_FAN=0 -DHAS_LIGHT=0`. Geprüft ist nur der Befehl am Bus, nicht mit angeschlossener Lampe.
+- **Haptik:** `-DHAS_HAPTIC=1` für eine Vibration beim Bedienen am Display (DRV2605L und Münzmotor, Anschluss: [hardware.md](hardware.md)). Standard ist aus.
 - Web-UI: `http://<gerätename>/`; MQTT: [mqtt.md](mqtt.md) (mit Hinweisen und Skript für ioBroker); Optionen (Reed-Türkontakt, NTP): `firmware/include/config.h`.
 - Hilfe zur Fehlersuche (Bus-Logs): `tools/wlanlog.py` (Log per WLAN mitschreiben, nur mit den DevTools-Envs, z. B. `d1mini32_display_dev`), Protokollbeschreibung in `docs/de/protokoll.md`.

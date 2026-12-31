@@ -7,6 +7,7 @@
 #include "log.h"
 #include "ui_view.h"
 #include "diag.h"
+#include "haptic_drv2605.h"
 
 static UiRunner* runner = nullptr;
 static sauna::UiView view;
@@ -79,6 +80,9 @@ void lvglUiBegin(UiRunner& ui) {
   runner = &ui;
   if (!st7796::begin()) { Con.printf("# display: ST7796S nicht verfügbar, läuft ohne Display\n"); return; }
   if (!gt911::begin()) Con.printf("# display: GT911 antwortet nicht (Touch aus, Anzeige läuft)\n");
+#if HAS_HAPTIC
+  haptic::begin();
+#endif
   lv_init();
   lv_tick_set_cb([]() -> uint32_t { return millis(); });
   void* buf = malloc(320 * PUFFER_ZEILEN * 2);
@@ -90,6 +94,9 @@ void lvglUiBegin(UiRunner& ui) {
   lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
   lv_indev_set_read_cb(in, touchRead);
   view.build(lv_screen_active(), onViewEvent, nullptr);
+#if HAS_HAPTIC
+  view.setHaptic(haptic::play);
+#endif
   ready = true;
   Con.printf("# display: LVGL bereit (Heap frei %u B)\n", (unsigned)ESP.getFreeHeap());
 }

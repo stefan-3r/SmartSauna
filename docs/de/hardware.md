@@ -26,6 +26,25 @@ Die Masse des ESP hängt immer am GND-Kontakt. Beim USB-Flashen den Bus abziehen
 - Kein Abschluss, kein eigener Bias (die LE biast). Keine Bus-Versorgung der Platine: **5 V vom Hutschienennetzteil HDR-15-5** (J3, `docs/de/platine.md`).
 - Pins (`firmware/include/config.h`): Bus RX 16, TX 17, DE 26.
 
+## Haptik (optional, `-DHAS_HAPTIC=1`)
+Ein DRV2605L-Modul mit flachem ERM-Münzmotor gibt beim Bedienen am Display eine kurze Vibration. Es hängt am I²C-Bus des Touch-Controllers (Adresse 0x5A):
+
+Die Haptik ist am Gerät getestet, und zwar an einer Platine v0.5 (Anschluss siehe unten). Die Tabelle gilt für J6 der Platine v0.6, die nicht getestet ist. Vor dem Anstecken die Beschriftung deines Moduls mit der Tabelle vergleichen.
+
+| DRV2605L | Platine |
+|---|---|
+| SCL | J6 Pin 3 (IO22) |
+| SDA | J6 Pin 4 (IO21) |
+| GND | J6 Pin 2 |
+| VIN | J6 Pin 1 (3V3) |
+
+- **Nie an 5 V:** Die Pull-ups des Moduls liegen an VIN und damit an SDA und SCL des ESP32.
+- **Ein stromloses Modul an SCL/SDA stört den Touch.** Zum Trennen immer alle vier Leitungen abziehen.
+- Motor an die beiden Motorausgänge des Moduls löten. Das Modul mit geschäumtem Doppelklebeband auf die Displayplatine kleben (zwischen Platine und Display sind 8 mm), den Motor mit seiner eigenen Klebefolie.
+- Getestete Teile: `docs/de/bauanleitung.md`, Abschnitt Bauteile.
+- **Platine v0.5/v0.5.1 (so getestet):** Hier gibt es J6 nicht; SCL/SDA liegen dort an J2 Pin 3/4, GND/3V3 an J5 Pin 1/2 (J5 dann auf der Bestückungsseite, auf der Lötseite stößt der Display-Standoff an).
+- Der Chip wird beim Start gesucht. Fehlt er, bleibt die Haptik still aus.
+
 ## Display: Waveshare 3.5inch RPi LCD (F), SKU 30896
 3,5" IPS 320×480, ST7796S (SPI) und GT911 (I²C, 5-Punkt), gehärtetes Glas, 5 V Versorgung, Logik 3,3 V; Glas 61,00 × 92,44 mm, Modul 85 × 56 mm, Standoffs 8 mm, Lochbild 58 × 49 mm (Maßskizzen `docs/img/display-30896-*.jpg`, Datenblatt, Wiki und 3D-Modell beim Hersteller). Gewählt wurde ein SPI-Display am klassischen ESP32, weil integrierte Waveshare-Boards (4,3B, 5B) nur einen Buspegel aktiv treiben, keine freien GPIOs haben und DSI-/RGB-Displays den ESP32-S3/P4 verlangen. Backlight direkt per 3,3-V-PWM.
 
@@ -41,7 +60,7 @@ Die Masse des ESP hängt immer am GND-Kontakt. Beim USB-Flashen den Bus abziehen
 | 8 | LCD_CS | grün | IO5 |
 | 9 | SCLK | orange | IO18 |
 | 10 | MOSI | gelb | IO23 |
-| 11 | MISO | blau | IO19 (im Code gesetzt, nicht gebraucht) |
+| 11 | MISO | blau | IO19 (im Code gesetzt, nicht gebraucht; bei v0.6 nicht mit dem Display verbunden, sondern auf J5 Pin 8) |
 | 12 | GND | schwarz | GND |
 | 13 | VCC | rot | 5V |
 
@@ -64,8 +83,8 @@ D1-mini32-Pinout (Ansicht von oben, Antenne oben, USB unten):
 Meiden: IO0/2/12/15 (Strapping), 6–11 (Flash), IO35 (auf D32-Boards am Akku-Teiler), ADC2-Pins mit WLAN. 34–39 sind nur Eingang.
 
 ## Platine
-- **J2** (1×13): Display in der Reihenfolge der Tabelle (Pin 1 = TP_RST … Pin 13 = VCC); **J4** Pogo-Pins mit eigener Nummerierung; Kabelfarben auf der Rückseite.
-- **J5** (1×8, nur Löcher): 1 GND, 2 3V3, 3 5V, 4 IO4, 5 IO13, 6 IN1, 7 IO39, 8 GND. IN1: 5-V-tauglicher Eingang über Gatter 2 des 74HC4049 (invertierend, 10 kΩ Pull-up R8 nach 3V3), am D1 mini32 IO34; IO39 direkt auf den ADC (0–3,3 V, ungeschützt); IO4/IO13 direkt, 3,3 V.
+- **J4** Pogo-Pads für das Display, eigene Nummerierung nach der Tabelle; **J6** (1×4, nur Löcher): 1 3V3, 2 GND, 3 SCL, 4 SDA.
+- **J5** (1×8, nur Löcher): 1 GND, 2 3V3, 3 5V, 4 IO4, 5 IO13, 6 IN1, 7 IO39, 8 IO19 (bis v0.5.1: GND). IN1: 5-V-tauglicher Eingang über Gatter 2 des 74HC4049 (invertierend, 10 kΩ Pull-up R8 nach 3V3), am D1 mini32 IO34; IO39 direkt auf den ADC (0–3,3 V, ungeschützt); IO4/IO13 direkt, 3,3 V; IO19 direkt, 3,3 V (in der Firmware noch als ungenutztes MISO eingerichtet).
 - Kein Busabschluss und keine I²C-Pull-ups (das Display hat eigene). Unbenutzte Eingänge des U2 liegen an GND.
 - Platine 80 × 95 mm, nur THT (RJ10 seitlich, Kabel nach unten; Display hochkant hinter der Platine, Bauteile nach hinten).
 - Footprint-Maße gemessen: `docs/de/bauteilmasse.md`; Datenblätter bei den Herstellern.

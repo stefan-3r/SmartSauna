@@ -2,6 +2,19 @@
 
 Versionen nach [Semantic Versioning](https://semver.org). Englisch: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.10.0
+
+### Inkompatible Änderungen ⚠️
+* **Platine v0.6 ohne J2 (Stiftleiste für das Display-Kabel):** Das Display wird nur noch über die Pogo-Pads angeschlossen, nicht mehr per Kabel. Wer das Kabel braucht, nimmt die Platine v0.5.1 aus Release 0.9.1
+* **J5 Pin 8 (Reserveleiste für künftige Erweiterungen, Platine v0.6):** jetzt IO19 statt GND; GND liegt weiter auf J5 Pin 1
+
+### Neue Funktionen 💫
+* Optionales haptisches Feedback am Display (`HAS_HAPTIC`, DRV2605L und Münzmotor am I²C-Bus des Touch-Controllers). Am Gerät getestet, an einer Platine v0.5
+* Platine v0.6 (**nicht getestet, vom Autor nicht gefertigt**): 4-poliger Stecker J6 (3V3, GND, SCL, SDA), z. B. für die Haptik; J5 sitzt tiefer, damit gewinkelte Leisten mit Dupont-Steckern passen
+
+### Fehlerbehebungen 🐛
+* Der eingestellte Hostname wird jetzt per DHCP an den Router gemeldet (vorher erschien das Gerät als `esp32-XXXXXX`)
+
 ## 0.9.1
 
 ### Fehlerbehebungen 🐛

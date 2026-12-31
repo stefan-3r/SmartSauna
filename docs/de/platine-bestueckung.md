@@ -1,5 +1,7 @@
 # Platine: Bestückung (Reihenfolge, Polung, Löttipps)
 
+Gilt für Platine **v0.6**, die vom Autor **nicht** gefertigt und bestückt wurde; Teststand: `docs/de/platine.md`, Abschnitt Revisionen.
+
 Grundlage: `hardware/schaltplan/bom.csv`, Hinweise am Teil im Siebdruck, Schaltung und Entscheidungen in `docs/de/platine.md`, Maße in `docs/de/bauteilmasse.md`.
 
 ## Vorbereitung
@@ -14,7 +16,7 @@ Grundlage: `hardware/schaltplan/bom.csv`, Hinweise am Teil im Siebdruck, Schaltu
 4. **IC-Fassungen** U1 (GS8), U2 (GS16): erst eine Eckfassung löten, plan drücken, Rest löten. Kerbe der Fassung wie Siebdruck: U1 Pin 1 unten rechts (Platine um 180° gedreht), U2 Pin 1 oben links. **ICs noch nicht einsetzen.**
 5. **PTC F1:** liegend (Kühlung siehe unten).
 6. **Elkos:** C6 (10 µF), C8 (220 µF), C1 (470 µF). Plus (Pad 1, langes Bein) an 5 V; der Minus-Streifen am Becher gehört auf die andere Seite. C6/C8 haben RM 1,4/1,8 gegen Footprint 2,0, Beine leicht spreizen.
-7. **Stiftleisten:** JP1 (gerade 1×2), J2 (gewinkelt 1×13) nur, wenn du das Display per Kabel statt über die Pogo-Pads anschließt, und J5 (gewinkelt 1×8) nur bei Bedarf. **Gewinkelte Leisten kommen auf die Lötseite** (von dort einsetzen, auf der Vorderseite verlöten, Stifte in der Platinenebene nach innen): Auf der Bestückungsseite ist für Dupont-Stecker kein Platz. J4 sind nur Pads.
+7. **Stiftleisten:** JP1 (gerade 1×2), J5 (gewinkelt 1×8) und J6 (gewinkelt 1×4) nur bei Bedarf. **Gewinkelte Leisten kommen auf die Lötseite** (von dort einsetzen, auf der Vorderseite verlöten, Stifte in der Platinenebene: J5 nach innen, J6 zur von der Bestückungsseite gesehen rechten Kante). J5 kann auch auf der Bestückungsseite sitzen. J4 sind nur Pads.
 8. **Testpunkte:** TP2–TP7.
 9. **Hohe Teile:** J3 (Schraubklemme, Drahteinführung zur Platinenkante), J1 (RJ10, Pfosten mit Fahnen).
 10. **Spannungstest ohne ICs und ohne ESP** (siehe unten), danach ICs in die Fassungen (Kerbe zu Pin 1).

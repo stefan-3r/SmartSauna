@@ -213,8 +213,8 @@ void netBegin(SharedValues& values, ControlRunner& ctl, UiRunner* ui) {
   (void)ui;
 #endif
   WiFi.onEvent(wifiEvent);
+  WiFi.setHostname(OTA_HOSTNAME);   // muss vor mode() stehen, sonst meldet sich der ESP per DHCP als esp32-XXXXXX
   WiFi.mode(WIFI_STA);
-  WiFi.setHostname(OTA_HOSTNAME);
   WiFi.setAutoReconnect(true);
   startSntp();   // blockiert nicht, holt die Zeit nach der Verbindung
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);   // nicht blockierend: der Busempfang läuft sofort

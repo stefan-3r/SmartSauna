@@ -53,11 +53,12 @@ flowchart LR
     ESP -->|"DE GPIO26<br/>R1 100 k nach GND"| U1
     U1 -->|"RO"| U2["U2 74HC4049<br/>invertierender Pegelwandler<br/>5 V nach 3,3 V"]
     U2 -->|"RX invertiert, GPIO16"| ESP
-    ESP <-->|"SPI und I2C"| J2["J2 1x13 oder J4 Pogo-Pads<br/>Display Waveshare 30896<br/>ST7796S + GT911"]
-    ESP --- J5["J5 Reserve 1x8<br/>IN1 (über U2), IO4, IO13, IO39"]
+    ESP <-->|"SPI und I2C"| J4["J4 Pogo-Pads<br/>Display Waveshare 30896<br/>ST7796S + GT911"]
+    ESP --- J5["J5 Reserve 1x8<br/>IN1 (über U2), IO4, IO13, IO39, IO19"]
+    ESP --- J6["J6 1x4 (optional)<br/>I²C: Haptik"]
 ```
 
-Pins: `firmware/include/config.h`, J2-Belegung: `docs/de/hardware.md`, Details: `docs/de/platine.md`.
+Pins: `firmware/include/config.h`, Anschlussbelegung: `docs/de/hardware.md`, Details: `docs/de/platine.md`.
 
 ## 2. Firmware-Schichten
 

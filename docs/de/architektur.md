@@ -97,7 +97,7 @@ firmware/
   lib/sauna_ui/       UiController, UiModel, Theme, Ports
   lib/sauna_lvgl/     LVGL-Views, Schriften, Icons (nur Env d1mini32_display*)
   lib/sauna_mqtt/     Topics, Befehls-Parser, StatePublisher (rein)
-  platform/esp32/     bus_uart, griffin_tx, display_st7796, touch_gt911, nvs, mqtt_adapter, net, control_runner, ui_runner, *_json, webui_sauna.h
+  platform/esp32/     bus_uart, griffin_tx, display_st7796, touch_gt911, haptic_drv2605, nvs, mqtt_adapter, net, control_runner, ui_runner, *_json, webui_sauna.h
   platform/sim/       SimPlant, SimSensors, MemStorage
   devtools/           Konsole, Analyzer-Routen, tx_replay, adc_probe
   src/main.cpp        nur Verdrahtung und Tasks
