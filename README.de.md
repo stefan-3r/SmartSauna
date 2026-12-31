@@ -36,9 +36,9 @@ Zum Steuern des Ofens muss der Schreibmodus eingeschaltet sein (siehe unten). T�
 ![Display-Oberfläche ohne Verdampfer](docs/img/ui-display-ohne-verdampfer.de.png)
 *Variante für Öfen ohne Verdampfer (`-DHAS_STEAMER=0`).*
 
-<img src="docs/img/platine-v0.5.1-vorne.png" width="420" alt="SmartSauna-Platine v0.5.1, Bestückungsseite (KiCad-Rendering)"> <img src="docs/img/platine-v0.5.1-hinten.png" width="420" alt="SmartSauna-Platine v0.5.1, Lötseite (KiCad-Rendering)">
+<img src="docs/img/platine-v0.6-vorne.png" width="420" alt="SmartSauna-Platine v0.6, Bestückungsseite (KiCad-Rendering)"> <img src="docs/img/platine-v0.6-hinten.png" width="420" alt="SmartSauna-Platine v0.6, Lötseite (KiCad-Rendering)">
 
-*Platine v0.5.1, 80 × 95 mm, nur Durchsteckbauteile: Bestückungsseite und Lötseite (KiCad-Rendering).*
+*Platine v0.6, 80 × 95 mm, nur Durchsteckbauteile: Bestückungsseite und Lötseite (KiCad-Rendering). **v0.6 ist nicht getestet** (vom Autor nicht gefertigt); getestet sind v0.5 und die Haptik an v0.5 ([Teststand und Änderungen](docs/de/platine.md#revisionen)).*
 
 <img src="docs/img/gehaeuse-front-vorne.png" width="420" alt="Gehäusefront, Außenseite"> <img src="docs/img/gehaeuse-front-hinten.png" width="420" alt="Gehäusefront, Innenseite"> <img src="docs/img/gehaeuse-korpus-aussen.png" width="420" alt="Gehäusekorpus, Außenseite"> <img src="docs/img/gehaeuse-korpus-innen.png" width="420" alt="Gehäusekorpus, Innenseite">
 

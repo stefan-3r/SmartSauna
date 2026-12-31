@@ -23,9 +23,9 @@ C7;100 nF (U2);Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm;-
 R7;2k (DNP, Fallback-Teiler Rb);Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal;Fallback ohne U2: Ra 1k in U2-Loecher 3/2, Rb hier, R2 weglassen
 R8;10k (Pull-up IN1);Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal;offener Eingang IN1 schwebt nicht, Reedkontakt gegen GND geht direkt
 U3;D1 mini32 (eingeloetet);Sauna:D1mini32 (im PCB-Generator, vermessen);Foto/Messung: 31,4 x 39,2 mm, Reihen innen 22,86 / aussen 27,94 mm
-J2;Displayanschluss Stiftleiste 1x13 (2,54 mm), Reihenfolge wie am Display-Modul (Pin 1 = TP_RST, Pin 13 = VCC);Connector_PinHeader_2.54mm:PinHeader_1x13_P2.54mm_Vertical;"13 Loecher im 2,54-mm-Raster; Reihenfolge umgekehrt, Netze bleiben an ihrer Lage"
-J4;"Display-Pogo-Pads (12 Kontaktflaechen auf der Loetseite, parallel zu J2; nur eine der beiden Verbindungen benutzen)";Sauna:Display_Pogo_12 (im PCB-Generator, PLATZHALTER);"; Padlage = Pi-40-Pin-Header-Raster (HAT+-Spezifikation S. 14, deckt sich mit Waveshare-STEP PIN-01); Pin-Nummern wie J2, MISO (3) hat kein Pad"
-J5;Reserve-Stiftleiste 1x8 (nur Loecher): GND, 3V3, 5V, IO4, IO13, IN1 (5-V-Eingang ueber U2), IO39 (analog), GND;Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical;IO39 direkt, 0-3,3 V ohne Schutz
+J4;Display-Pogo-Pads (12 Kontaktflaechen auf der Loetseite);Sauna:Display_Pogo_12 (im PCB-Generator, PLATZHALTER);"; Padlage = Pi-40-Pin-Header-Raster (HAT+-Spezifikation S. 14, deckt sich mit Waveshare-STEP PIN-01); Pin-Nummern in der Reihenfolge des Display-Moduls, MISO (11) hat kein Pad"
+J5;Reserve-Stiftleiste 1x8 (nur Loecher): GND, 3V3, 5V, IO4, IO13, IN1 (5-V-Eingang ueber U2), IO39 (analog), IO19;Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical;IO39 direkt, 0-3,3 V ohne Schutz
+J6;Stiftleiste 1x4 gewinkelt auf der Loetseite, optional (Haptik DRV2605L): 3V3, GND, SCL, SDA;Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical;I2C-Bus des Touch-Controllers
 C8;220 uF/10 V (am D1 mini);Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;gemessen 220 uF/10 V D5,2 x 11,6, Bein 0,5, RM 1,8 (Footprint RM 2,0, Beine leicht spreizen)
 TP4;TP Bus A;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm;-
 TP5;TP Bus B;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm;-

@@ -1,4 +1,5 @@
 // Native Tests: UI-Navigation, Wert-Dialoge, Summenregel, Meldungen, Schlafmodus (gegen echten Controller und SimPlant).
+#include "haptic.h"
 #include <stdio.h>
 #include <string.h>
 #include <unity.h>
@@ -901,6 +902,25 @@ void test_meldungsarten() {
   TEST_ASSERT_TRUE(MsgArt::INFO == r.m().messageArt);
 }
 
+// ---- Haptik (sauna_ui/haptic.h): gewählte Effekte und Drehrad-Drosselung ----
+void test_haptik_effekte() {
+  TEST_ASSERT_EQUAL_UINT8(1, hapticEffect(HapticEvent::PRESS));
+  TEST_ASSERT_EQUAL_UINT8(5, hapticEffect(HapticEvent::RELEASE));
+  TEST_ASSERT_EQUAL_UINT8(17, hapticEffect(HapticEvent::PRESS_BIG));
+  TEST_ASSERT_EQUAL_UINT8(19, hapticEffect(HapticEvent::RELEASE_BIG));
+  TEST_ASSERT_EQUAL_UINT8(24, hapticEffect(HapticEvent::DIAL));
+}
+void test_haptik_drehrad_gedrosselt() {
+  HapticThrottle d;
+  TEST_ASSERT_TRUE(d.allow(HapticEvent::DIAL, 0));
+  TEST_ASSERT_FALSE(d.allow(HapticEvent::DIAL, 69));
+  TEST_ASSERT_TRUE(d.allow(HapticEvent::PRESS, 69));   // Tasten nie gedrosselt
+  TEST_ASSERT_TRUE(d.allow(HapticEvent::DIAL, 70));
+  TEST_ASSERT_FALSE(d.allow(HapticEvent::DIAL, 100));
+  TEST_ASSERT_TRUE(d.allow(HapticEvent::DIAL, 0xFFFFFFF0u));
+  TEST_ASSERT_TRUE(d.allow(HapticEvent::DIAL, 0x40u));   // Überlauf von millis()
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_home_start_heiss_feucht);
@@ -953,6 +973,8 @@ int main() {
   RUN_TEST(test_pin_vergeben_und_ausschalten);
   RUN_TEST(test_pin_schloss_oeffnet_system);
   RUN_TEST(test_meldungsarten);
+  RUN_TEST(test_haptik_effekte);
+  RUN_TEST(test_haptik_drehrad_gedrosselt);
   RUN_TEST(test_pin_sperre_nach_fehlversuchen);
   RUN_TEST(test_pin_abbruch_nach_leerlauf_und_zustandswechsel);
   return UNITY_END();

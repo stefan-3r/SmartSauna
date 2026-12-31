@@ -14,6 +14,11 @@
 #ifndef HAS_LIGHT
 #define HAS_LIGHT 1
 #endif
+// HAS_HAPTIC:  1 = DRV2605L + ERM-Motor am I2C-Bus des Touch-Controllers: Vibration bei Tasten und Drehrad (nur mit Display).
+//              0 = ohne (Standard): kein Haptik-Code und kein I2C-Zugriff auf den Treiber.
+#ifndef HAS_HAPTIC
+#define HAS_HAPTIC 0
+#endif
 // NEXT_PROGRAM_HINT: 1 = In AUS trägt das Programm, das nicht zuletzt bis "bereit" gekommen ist, das Band "Nächster" (stetiger Programmwechsel Heiß/Feucht).
 //                    0 = keine Anzeige. Standard: an bei Verdampfer (HAS_STEAMER=1), sonst aus; ohne Verdampfer gibt es nur ein Programm.
 #ifndef NEXT_PROGRAM_HINT

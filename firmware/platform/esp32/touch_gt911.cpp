@@ -3,6 +3,7 @@
 #include <Wire.h>
 #include "config.h"
 #include "log.h"
+#include "haptic_drv2605.h"
 
 namespace gt911 {
 namespace {
@@ -54,6 +55,9 @@ bool read(int& x, int& y) {
     letzterVersuch = millis(); fehler = 0; down = false;
     bool geklappt = begin();
     Con.printf("# touch: GT911 antwortete nicht, neu gestartet (%s)\n", geklappt ? "ok" : "ohne Antwort");
+#if HAS_HAPTIC && FEATURE_DISPLAY
+    haptic::begin();   // der Bus wurde neu aufgesetzt
+#endif
   }
   if (ok && (st & 0x80)) {
     uint8_t n = st & 0x0F;

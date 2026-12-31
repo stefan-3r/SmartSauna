@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include <initializer_list>
 #include "icons.h"
 #include "fonts.h"
 #include "lang_gen.h"
@@ -241,9 +242,24 @@ void UiView::onClick(lv_event_t* e) {
 }
 void UiView::onPress(lv_event_t* e) { onClick(e); }   // PRESSED und Wiederholung beim Halten (Plus/Minus)
 
+#if HAS_HAPTIC
+void UiView::onHaptic(lv_event_t* e) {
+  UiView* self = (UiView*)lv_obj_get_user_data(lv_screen_active());
+  if (!self) return;
+  const bool gross = lv_event_get_user_data(e) != nullptr, drueckt = lv_event_get_code(e) == LV_EVENT_PRESSED;
+  self->vibriere(drueckt ? (gross ? HapticEvent::PRESS_BIG : HapticEvent::PRESS) : (gross ? HapticEvent::RELEASE_BIG : HapticEvent::RELEASE));
+}
+#endif
+
 // Rückmeldung beim Drücken: Flächen leicht abdunkeln, durchsichtige Zeilen grau hinterlegen; Aktionen an die Anlage mit dickerem Rahmen.
 // Kein Verkleinern: transform_scale braucht in LVGL eine Zwischenebene (RAM). Der Wartezustand ergibt sich von selbst: die Ansicht wird beim nächsten Modell neu aufgebaut.
-static void druckStil(lv_obj_t* o, bool aktion) {
+static void druckStil(lv_obj_t* o, bool aktion, bool gross = false) {
+#if HAS_HAPTIC   // vibriert genau dort, wo sich beim Drücken die Farbe ändert
+  for (lv_event_code_t c : {LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST})
+    lv_obj_add_event_cb(o, UiView::onHaptic, c, (void*)(intptr_t)gross);
+#else
+  (void)gross;
+#endif
   if (lv_obj_get_style_bg_opa(o, LV_PART_MAIN) == LV_OPA_TRANSP) {
     lv_obj_set_style_bg_color(o, lv_color_hex(0xEBEBEB), LV_STATE_PRESSED); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, LV_STATE_PRESSED);
   } else {
@@ -266,7 +282,8 @@ static void abblenden(lv_obj_t* o) {
 static void klick(lv_obj_t* o, UiEventType t, int index = 0) {
   lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
   druckStil(o, t == UiEventType::HOME_HEISS || t == UiEventType::HOME_FEUCHT || t == UiEventType::HOME_AUS || t == UiEventType::HOME_LUEFTEN ||
-               t == UiEventType::HOME_SKIP || t == UiEventType::HOME_ABBRECHEN || t == UiEventType::START);
+               t == UiEventType::HOME_SKIP || t == UiEventType::HOME_ABBRECHEN || t == UiEventType::START,
+            t == UiEventType::HOME_HEISS || t == UiEventType::HOME_FEUCHT);
   lv_obj_add_event_cb(o, UiView::onClick, LV_EVENT_CLICKED, (void*)code(t, index));
 }
 
@@ -283,6 +300,9 @@ void UiView::update(const UiModel& m) {
   if (have_ && arc_ && m.screen == UiScreen::WERT_DIALOG && prev_.screen == UiScreen::WERT_DIALOG && !strcmp(prev_.dlgLabel, m.dlgLabel) &&
       prev_.dlgColor == m.dlgColor && !memcmp(&prev_.status, &m.status, sizeof m.status) && !strcmp(prev_.message, m.message) && prev_.sleeping == m.sleeping) {
     lv_arc_set_value(arc_, m.dlgFill);
+#if HAS_HAPTIC   // nur eigene Drehrad-Schritte, die den Wert ändern (nicht Web/MQTT, nicht am Anschlag); Modell folgt dem Schritt verzögert
+    if (drehSchritt_ && lv_tick_elaps(drehSchritt_) < 200 && strcmp(prev_.dlgValue, m.dlgValue)) vibriere(HapticEvent::DIAL);
+#endif
     prev_ = m;
     setDlgValue(m.dlgValue);
     setDlgInfo(m);
@@ -768,6 +788,9 @@ void UiView::dial(lv_event_code_t c) {
   if (!n) return;
   gestAcc_ -= n * per;
   int k = n < 0 ? -n : n; if (k > 8) k = 8;   // Warteschlange schonen
+#if HAS_HAPTIC
+  drehSchritt_ = lv_tick_get() | 1;
+#endif
   for (int i = 0; i < k; i++) emit(n > 0 ? UiEventType::PLUS : UiEventType::MINUS);
 }
 
@@ -784,6 +807,9 @@ void UiView::dialog(const UiModel& m) {
   lv_obj_set_style_bg_opa(a, LV_OPA_COVER, LV_PART_KNOB); lv_obj_set_style_bg_color(a, col(farbe), LV_PART_KNOB);   // Knopf als Griff, immer sichtbar
   lv_obj_set_style_pad_all(a, 4, LV_PART_KNOB); lv_obj_set_style_pad_all(a, 7, (lv_style_selector_t)LV_PART_KNOB | LV_STATE_USER_1);
   arc_ = a;
+#if HAS_HAPTIC
+  drehSchritt_ = 0;
+#endif
   lv_obj_t* g = box(root_, 288, 252);   // Gestenfläche über dem Ring, unterhalb der Leiste, über den Tasten endend
   lv_obj_set_pos(g, 16, 44);
   lv_obj_add_flag(g, LV_OBJ_FLAG_CLICKABLE);
